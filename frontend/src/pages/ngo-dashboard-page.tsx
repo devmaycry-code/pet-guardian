@@ -13,6 +13,8 @@ import {
 } from '../services/dashboard-service';
 import { apiErrorMessage } from '../api/http';
 import { formatCurrency } from '../utils/format';
+import { sexLabels, speciesLabels } from '../data/labels';
+import type { Pet, PetSpecies } from '../types/domain';
 
 type Task = 'update' | 'need' | 'pet';
 
@@ -51,8 +53,10 @@ export function NgoDashboardPage() {
   );
 
   const [petName, setPetName] = useState('');
-  const [petSpecies, setPetSpecies] = useState<'dog' | 'cat'>('dog');
-  const [petSex, setPetSex] = useState<'female' | 'male'>('female');
+  const [petSpecies, setPetSpecies] = useState<PetSpecies>('dog');
+  const [petSpeciesName, setPetSpeciesName] = useState('');
+  const [petWild, setPetWild] = useState(false);
+  const [petSex, setPetSex] = useState<Pet['sex']>('female');
   const [petAge, setPetAge] = useState('');
   const [petSize, setPetSize] = useState<'small' | 'medium' | 'large'>(
     'medium',
@@ -127,10 +131,17 @@ export function NgoDashboardPage() {
     }
   };
 
+  const namedSpecies = petSpecies !== 'dog' && petSpecies !== 'cat';
+  // The API enforces this rule; here it only explains it before submitting.
+  const canRegisterWild =
+    organization !== undefined && currentUser.responsibleVerified === true;
+
   const createPet = async () => {
     await dashboardService.createPet({
       name: petName,
       species: petSpecies,
+      speciesName: namedSpecies ? petSpeciesName.trim() : undefined,
+      wild: namedSpecies && canRegisterWild && petWild,
       sex: petSex,
       age: petAge,
       size: petSize,
@@ -143,6 +154,8 @@ export function NgoDashboardPage() {
     });
 
     setPetName('');
+    setPetSpeciesName('');
+    setPetWild(false);
     setPetAge('');
     setPetSummary('');
     setPetStory('');
@@ -396,16 +409,19 @@ export function NgoDashboardPage() {
                 </FormField>
               </div>
               <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-                <FormField label="Espécie">
+                <FormField label="Animal">
                   <select
                     className="field"
                     value={petSpecies}
                     onChange={(event) =>
-                      setPetSpecies(event.target.value as typeof petSpecies)
+                      setPetSpecies(event.target.value as PetSpecies)
                     }
                   >
-                    <option value="dog">Cão</option>
-                    <option value="cat">Gato</option>
+                    {Object.entries(speciesLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </FormField>
                 <FormField label="Sexo">
@@ -416,8 +432,11 @@ export function NgoDashboardPage() {
                       setPetSex(event.target.value as typeof petSex)
                     }
                   >
-                    <option value="female">Fêmea</option>
-                    <option value="male">Macho</option>
+                    {Object.entries(sexLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </FormField>
                 <FormField label="Porte">
@@ -434,6 +453,47 @@ export function NgoDashboardPage() {
                   </select>
                 </FormField>
               </div>
+              {namedSpecies ? (
+                <>
+                  <FormField
+                    hint={
+                      petSpecies === 'other'
+                        ? 'Exemplo: furão'
+                        : 'Se souber, conte qual é. Exemplo: calopsita, hamster, jabuti'
+                    }
+                    label="Qual animal?"
+                  >
+                    <input
+                      className="field"
+                      maxLength={60}
+                      value={petSpeciesName}
+                      onChange={(event) =>
+                        setPetSpeciesName(event.target.value)
+                      }
+                      required={petSpecies === 'other'}
+                    />
+                  </FormField>
+                  <label className="flex items-start gap-3">
+                    <input
+                      checked={canRegisterWild && petWild}
+                      className="mt-1 size-5 shrink-0 accent-care"
+                      disabled={!canRegisterWild}
+                      type="checkbox"
+                      onChange={(event) => setPetWild(event.target.checked)}
+                    />
+                    <span>
+                      <span className="block font-semibold">
+                        É um animal silvestre
+                      </span>
+                      <span className="block text-sm text-muted">
+                        {canRegisterWild
+                          ? 'Papagaio, jabuti e macaco, por exemplo. Cuidar deles exige autorização do órgão ambiental.'
+                          : 'Só ONGs verificadas podem cadastrar animais silvestres, como papagaio, jabuti e macaco.'}
+                      </span>
+                    </span>
+                  </label>
+                </>
+              ) : null}
               <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
                 <FormField label="Cidade">
                   <input

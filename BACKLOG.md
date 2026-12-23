@@ -14,6 +14,13 @@ Este documento lista os proximos passos reais do projeto. O que ja foi entregue 
 - Definir o repasse as ONGs e lares: hoje todo o dinheiro cairia na conta da plataforma.
 - Avaliar com contador a tributacao das doacoes e se o Stripe Tax se aplica.
 
+## Rede social
+
+- Permitir que tutores comuns criem o perfil do proprio animal, sem receber doacoes nem apoio.
+- Gerar endereco unico para pets com o mesmo nome. Hoje um segundo "Thor" e recusado.
+- Paginar a lista de pets, que mostra apenas os 12 mais recentes.
+- Comentarios nas novidades, com denuncia e moderacao.
+
 ## Prioridade 1
 
 - Criar painel de meus apoios com eventos financeiros mais ricos e status de conciliacao.

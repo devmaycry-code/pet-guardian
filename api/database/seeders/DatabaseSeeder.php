@@ -92,6 +92,9 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Fred', 'slug' => 'fred', 'species' => 'dog', 'gender' => 'male', 'age' => '5 anos', 'size' => 'medium', 'urgency_level' => 'HIGH'],
             ['name' => 'Amora', 'slug' => 'amora', 'species' => 'cat', 'gender' => 'female', 'age' => '4 meses', 'size' => 'small', 'urgency_level' => 'MEDIUM'],
             ['name' => 'Zeca', 'slug' => 'zeca', 'species' => 'dog', 'gender' => 'male', 'age' => '10 anos', 'size' => 'medium', 'urgency_level' => 'CRITICAL'],
+            ['name' => 'Pipoca', 'slug' => 'pipoca', 'species' => 'rabbit', 'gender' => 'female', 'age' => '1 ano', 'size' => 'small', 'urgency_level' => 'LOW'],
+            ['name' => 'Kiko', 'slug' => 'kiko', 'species' => 'bird', 'species_name' => 'Calopsita', 'gender' => 'unknown', 'age' => '2 anos', 'size' => 'small', 'urgency_level' => 'MEDIUM'],
+            ['name' => 'Tuga', 'slug' => 'tuga', 'species' => 'reptile', 'species_name' => 'Jabuti', 'wild' => true, 'gender' => 'unknown', 'age' => 'Cerca de 20 anos', 'size' => 'medium', 'urgency_level' => 'HIGH'],
         ])->map(function (array $item, int $index) use ($ongs, $homes): Pet {
             return Pet::create($item + [
                 'organization_id' => $ongs[$index % $ongs->count()]->id,

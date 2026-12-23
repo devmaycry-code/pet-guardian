@@ -12,4 +12,9 @@ class TimelinePost extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function likes()
+    {
+        return $this->belongsToMany(User::class, 'timeline_post_likes')->withTimestamps();
+    }
 }

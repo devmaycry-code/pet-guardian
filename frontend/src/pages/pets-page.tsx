@@ -6,11 +6,11 @@ import { SearchFilterBar } from '../components/ui/search-filter-bar';
 import { usePetStore } from '../context/pet-store';
 import { useRequest } from '../hooks/use-request';
 import { petsService } from '../services/pets-service';
-import type { NeedPriority, PetStatus } from '../types/domain';
+import type { NeedPriority, PetSpecies, PetStatus } from '../types/domain';
 
 export function PetsPage() {
   const [query, setQuery] = useState('');
-  const [species, setSpecies] = useState<'all' | 'dog' | 'cat'>('all');
+  const [species, setSpecies] = useState<'all' | PetSpecies>('all');
   const [status, setStatus] = useState<'all' | PetStatus>('all');
   const [urgency, setUrgency] = useState<'all' | NeedPriority>('all');
   const catalog = usePetStore((state) => state.pets);
@@ -79,7 +79,7 @@ export function PetsPage() {
         </div>
       ) : (
         <EmptyState
-          description="Tente outro nome ou cidade, ou tire algum filtro."
+          description="Tente outro nome, cidade ou animal, ou tire algum filtro."
           title="Nenhum pet com esses filtros"
         />
       )}

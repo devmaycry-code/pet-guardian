@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\RuntimeController;
 use App\Http\Controllers\Api\SponsorshipController;
 use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\TimelineController;
+use App\Http\Controllers\Api\TimelineLikeController;
 use App\Http\Controllers\Api\TransparencyController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,8 @@ Route::middleware('auth:api')->group(function (): void {
     Route::post('pets/{pet:slug}/follow', [PetFollowController::class, 'store']);
     Route::delete('pets/{pet:slug}/follow', [PetFollowController::class, 'destroy']);
     Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
+    Route::post('timeline/{post}/like', [TimelineLikeController::class, 'store']);
+    Route::delete('timeline/{post}/like', [TimelineLikeController::class, 'destroy']);
     Route::post('pets/{pet:slug}/needs', [NeedController::class, 'store']);
     Route::post('donations', [DonationController::class, 'store']);
     Route::post('donations/simulate', [DonationController::class, 'simulate']);

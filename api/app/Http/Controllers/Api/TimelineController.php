@@ -9,6 +9,7 @@ use App\Models\Pet;
 use App\Services\Timeline\TimelineService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class TimelineController extends Controller
 {
@@ -16,9 +17,9 @@ class TimelineController extends Controller
 
     public function __construct(private readonly TimelineService $timelineService) {}
 
-    public function index(Pet $pet): JsonResponse
+    public function index(Request $request, Pet $pet): JsonResponse
     {
-        return $this->success(TimelinePostResource::collection($this->timelineService->list($pet)));
+        return $this->success(TimelinePostResource::collection($this->timelineService->list($pet, $request->user('api'))));
     }
 
     public function store(StoreTimelinePostRequest $request, Pet $pet): JsonResponse

@@ -59,6 +59,7 @@ return [
 
     'custom' => [
         'cnpj' => ['regex' => 'O CNPJ deve ter 14 números, sem pontos nem traços.'],
+        'species_name' => ['required_if' => 'Escreva qual é o animal.', 'required' => 'Escreva qual é o animal.'],
         'avatar_file' => ['max' => 'A foto deve ter no máximo 5 MB.'],
     ],
 
@@ -92,6 +93,7 @@ return [
         'size' => 'porte',
         'slug' => 'endereço do perfil',
         'species' => 'espécie',
+        'species_name' => 'nome da espécie',
         'state' => 'estado',
         'status' => 'situação',
         'story' => 'história',
@@ -103,5 +105,6 @@ return [
         'urgency_level' => 'urgência',
         'verified' => 'verificação',
         'website' => 'site',
+        'wild' => 'animal silvestre',
     ],
 ];

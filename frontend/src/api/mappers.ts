@@ -14,6 +14,7 @@ import type {
   User,
   UserRole,
 } from '../types/domain';
+import { speciesLabels } from '../data/labels';
 
 type ApiPet = {
   id: number | string;
@@ -22,6 +23,8 @@ type ApiPet = {
   name: string;
   slug: string;
   species: string;
+  species_name?: string | null;
+  wild?: boolean | null;
   gender: string;
   age: string;
   size: string;
@@ -104,6 +107,8 @@ type ApiTimelinePost = {
   type: string;
   created_at: string;
   image?: string | null;
+  likes_count?: number;
+  liked?: boolean;
 };
 
 type ApiLetter = {
@@ -199,12 +204,16 @@ const resolveOrganizationId = (pet: ApiPet): string => {
   return '';
 };
 
+const isPetSpecies = (value: string): value is Pet['species'] => value in speciesLabels;
+
 export const mapRemotePetToPet = (pet: ApiPet): Pet => ({
   id: String(pet.id),
   remoteId: String(pet.id),
   slug: pet.slug,
   name: pet.name,
-  species: pet.species.toLowerCase() === 'cat' ? 'cat' : 'dog',
+  species: isPetSpecies(pet.species) ? pet.species : 'other',
+  speciesName: pet.species_name ?? (isPetSpecies(pet.species) ? undefined : pet.species),
+  wild: pet.wild ?? false,
   breed: 'SRD',
   size:
     pet.size.toLowerCase().includes('peq') || pet.size.toLowerCase().includes('small')
@@ -212,7 +221,7 @@ export const mapRemotePetToPet = (pet: ApiPet): Pet => ({
       : pet.size.toLowerCase().includes('gr') || pet.size.toLowerCase().includes('large')
         ? 'large'
         : 'medium',
-  sex: pet.gender.toLowerCase().includes('f') ? 'female' : 'male',
+  sex: /^f/i.test(pet.gender) ? 'female' : /^m/i.test(pet.gender) ? 'male' : 'unknown',
   estimatedAge: pet.age,
   city: pet.city,
   state: pet.state,
@@ -325,6 +334,8 @@ export const mapRemoteTimelinePost = (post: ApiTimelinePost): TimelinePost => ({
   content: post.content,
   type: timelineTypeMap[post.type] ?? 'update',
   createdAt: post.created_at,
+  likesCount: post.likes_count ?? 0,
+  liked: post.liked ?? false,
 });
 
 export const mapRemotePetLetter = (letter: ApiLetter): PetLetter => ({

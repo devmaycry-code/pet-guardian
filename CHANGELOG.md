@@ -13,6 +13,10 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Cadastro, filtro e desenhos para qualquer animal, com nome livre quando ele nao esta na lista.
+- Animais silvestres so podem ser cadastrados por ONG verificada.
+- Curtidas nas novidades dos pets, na caderneta e no feed.
+- Busca de pets por nome, cidade ou animal, sem diferenciar maiusculas.
 - E-mails com a identidade do PetGuardian: marca, ilustracoes e primeiros passos conforme o tipo de conta.
 - Envio de e-mails pelo Resend; fora de producao, todos vao para o endereco de teste em `MAIL_TEST_TO`.
 - Tela de cadastro de conta e formulario para criar o perfil de ONG ou lar temporario.
@@ -58,6 +62,7 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Excluir um pet respondia erro 500.
 - Porte dos pets de exemplo aparece certo (antes todos apareciam como medio).
 - Erros 403, 404, 405 e 429 da API seguem o mesmo formato dos demais e nao expoem nomes internos.
 - Selo de verificacao do pet e da ONG mostra a decisao da equipe, e nao uma faixa de pontuacao.

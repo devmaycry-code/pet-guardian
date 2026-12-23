@@ -3,6 +3,7 @@ import type { Pet, TimelinePost, TimelinePostType } from '../../types/domain';
 import { formatDate } from '../../utils/format';
 import { timelineTypeLabels } from '../../data/labels';
 import { Icon, type IconName } from './icons';
+import { LikeButton } from './like-button';
 
 const icons: Partial<Record<TimelinePostType, IconName>> = {
   vaccine: 'syringe',
@@ -44,6 +45,7 @@ export function Timeline({
               </p>
               <h3 className="mt-0.5 text-xl">{post.title}</h3>
               <p className="mt-1 max-w-prose">{post.content}</p>
+              <LikeButton post={post} />
             </div>
           </li>
         );

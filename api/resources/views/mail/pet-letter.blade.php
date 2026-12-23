@@ -1,4 +1,4 @@
-<x-mail::message :mail="$message" :illustration="$pet->species === 'cat' ? 'cat' : 'dog'" :preview="'Chegou uma cartinha de '.$pet->name.'.'">
+<x-mail::message :mail="$message" :illustration="$pet->species->value" :preview="'Chegou uma cartinha de '.$pet->name.'.'">
 <x-mail::panel>
 # {{ $letter->title }}
 

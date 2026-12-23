@@ -117,6 +117,8 @@ export interface TimelinePost {
   content: string;
   type: TimelinePostType;
   createdAt: string;
+  likesCount?: number;
+  liked?: boolean;
 }
 
 export interface PetLetter {
@@ -194,15 +196,30 @@ export interface Report {
   createdAt: string;
 }
 
+export type PetSpecies =
+  | 'dog'
+  | 'cat'
+  | 'rabbit'
+  | 'bird'
+  | 'rodent'
+  | 'horse'
+  | 'reptile'
+  | 'fish'
+  | 'farm'
+  | 'other';
+
 export interface Pet {
   id: string;
   remoteId?: string;
   slug: string;
   name: string;
-  species: 'dog' | 'cat';
+  species: PetSpecies;
+  /** Specific animal, such as "Calopsita"; always present when the species is `other`. */
+  speciesName?: string;
+  wild?: boolean;
   breed: string;
   size: 'small' | 'medium' | 'large';
-  sex: 'female' | 'male';
+  sex: 'female' | 'male' | 'unknown';
   estimatedAge: string;
   city: string;
   state: string;

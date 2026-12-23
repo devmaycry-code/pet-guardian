@@ -17,10 +17,10 @@ import { apiErrorMessage } from '../api/http';
 import { petsService } from '../services/pets-service';
 import { canFollowPets } from '../utils/access';
 import {
+  petAnimal,
   petStatusLabels,
   sexLabels,
   sizeLabels,
-  speciesLabels,
 } from '../data/labels';
 
 export function PetProfilePage() {
@@ -87,7 +87,7 @@ export function PetProfilePage() {
   };
 
   const facts = [
-    ['Espécie', speciesLabels[pet.species]],
+    ['Animal', `${petAnimal(pet)}${pet.wild ? ' (silvestre)' : ''}`],
     ['Sexo', sexLabels[pet.sex]],
     ['Idade', pet.estimatedAge],
     ['Porte', sizeLabels[pet.size]],

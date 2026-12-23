@@ -1,8 +1,12 @@
-import type { NeedPriority, PetStatus } from '../../types/domain';
-import { needPriorityLabels, petStatusLabels } from '../../data/labels';
+import type { NeedPriority, PetSpecies, PetStatus } from '../../types/domain';
+import {
+  needPriorityLabels,
+  petStatusLabels,
+  speciesLabels,
+} from '../../data/labels';
 import { Icon } from './icons';
 
-type Species = 'all' | 'dog' | 'cat';
+type Species = 'all' | PetSpecies;
 
 interface SearchFilterBarProps {
   query: string;
@@ -16,12 +20,6 @@ interface SearchFilterBarProps {
   onUrgencyChange: (value: 'all' | NeedPriority) => void;
 }
 
-const speciesOptions: [Species, string][] = [
-  ['all', 'Todos'],
-  ['dog', 'Cães'],
-  ['cat', 'Gatos'],
-];
-
 export function SearchFilterBar(props: SearchFilterBarProps) {
   return (
     <div
@@ -34,35 +32,29 @@ export function SearchFilterBar(props: SearchFilterBarProps) {
           name="search"
         />
         <input
-          aria-label="Buscar por nome ou cidade"
+          aria-label="Buscar por nome, cidade ou animal"
           className="field pl-11"
-          placeholder="Nome ou cidade"
+          placeholder="Nome, cidade ou animal"
           type="search"
           value={props.query}
           onChange={(event) => props.onQueryChange(event.target.value)}
         />
       </div>
-      <div
-        aria-label="Espécie"
-        className="flex rounded-xl border border-[#8fa497] bg-card p-1 col-span-2 lg:col-span-1"
-        role="group"
+      <select
+        aria-label="Animal"
+        className="field col-span-2 lg:col-span-1"
+        value={props.species}
+        onChange={(event) =>
+          props.onSpeciesChange(event.target.value as Species)
+        }
       >
-        {speciesOptions.map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={props.species === value}
-            className={`min-h-10 flex-1 rounded-lg px-4 font-semibold transition-colors ${
-              props.species === value
-                ? 'bg-care text-white'
-                : 'hover:bg-care-soft'
-            }`}
-            onClick={() => props.onSpeciesChange(value)}
-            type="button"
-          >
+        <option value="all">Todos os animais</option>
+        {Object.entries(speciesLabels).map(([value, label]) => (
+          <option key={value} value={value}>
             {label}
-          </button>
+          </option>
         ))}
-      </div>
+      </select>
       <select
         aria-label="Situação"
         className="field"

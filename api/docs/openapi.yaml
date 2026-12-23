@@ -27,9 +27,9 @@ paths:
       summary: Expose runtime flags
   /api/pets:
     get:
-      summary: List public pets
+      summary: List public pets, filtered by species, status and urgency_level, searching name, city and animal
     post:
-      summary: Create a pet for an organization or temporary home owned by the user
+      summary: Create a pet of any species; wild animals require a verified organization
       security:
         - bearerAuth: []
   /api/pets/{slug}:
@@ -48,6 +48,15 @@ paths:
       summary: List timeline posts for a pet
     post:
       summary: Create a timeline post (UPDATE, milestone, vaccine or treatment_completed)
+      security:
+        - bearerAuth: []
+  /api/timeline/{post}/like:
+    post:
+      summary: Like a timeline post
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Remove the like from a timeline post
       security:
         - bearerAuth: []
   /api/pets/{slug}/needs:

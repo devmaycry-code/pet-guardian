@@ -2,6 +2,7 @@ import { usePetStore } from '../context/pet-store';
 import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from '../api/mappers';
 import { slugify } from '../utils/format';
 import { http } from '../api/http';
+import type { Pet, PetSpecies } from '../types/domain';
 
 type PetOwner =
   | { organizationId: string; temporaryHomeId?: undefined }
@@ -9,8 +10,10 @@ type PetOwner =
 
 type DashboardPetPayload = PetOwner & {
   name: string;
-  species: 'dog' | 'cat';
-  sex?: 'female' | 'male';
+  species: PetSpecies;
+  speciesName?: string;
+  wild?: boolean;
+  sex?: Pet['sex'];
   age?: string;
   size?: 'small' | 'medium' | 'large';
   city: string;
@@ -70,6 +73,8 @@ const buildPetRequestBody = (
       name: payload.name,
       slug: draft.slug,
       species: payload.species,
+      species_name: payload.speciesName || null,
+      wild: payload.wild ?? false,
       gender: draft.sex,
       age: draft.estimatedAge,
       size: draft.size,
@@ -86,6 +91,8 @@ const buildPetRequestBody = (
   formData.append('name', payload.name);
   formData.append('slug', draft.slug);
   formData.append('species', payload.species);
+  formData.append('species_name', payload.speciesName ?? '');
+  formData.append('wild', payload.wild ? '1' : '0');
   formData.append('gender', draft.sex);
   formData.append('age', draft.estimatedAge);
   formData.append('size', draft.size);

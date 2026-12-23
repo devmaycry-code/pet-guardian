@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PetSpecies;
 use App\Enums\PetStatus;
 use App\Enums\UrgencyLevel;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ class Pet extends Model
         'name',
         'slug',
         'species',
+        'species_name',
+        'wild',
         'gender',
         'age',
         'size',
@@ -32,6 +35,8 @@ class Pet extends Model
     protected function casts(): array
     {
         return [
+            'species' => PetSpecies::class,
+            'wild' => 'boolean',
             'status' => PetStatus::class,
             'urgency_level' => UrgencyLevel::class,
             'adopted_at' => 'datetime',

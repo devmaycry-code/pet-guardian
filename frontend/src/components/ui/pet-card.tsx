@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
 import type { Pet } from '../../types/domain';
-import { needPriorityLabels, petStatusLabels } from '../../data/labels';
+import {
+  needPriorityLabels,
+  petAnimal,
+  petStatusLabels,
+} from '../../data/labels';
 import { Icon } from './icons';
 import { PetPhoto } from './pet-photo';
 
@@ -28,7 +32,7 @@ export function PetCard({ pet }: { pet: Pet }) {
           </Link>
         </h3>
         <p className="text-sm text-muted">
-          {pet.estimatedAge} · {pet.city}, {pet.state}
+          {petAnimal(pet)} · {pet.estimatedAge} · {pet.city}, {pet.state}
         </p>
         <p className="mt-3 line-clamp-3 flex-1">{pet.summary}</p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">

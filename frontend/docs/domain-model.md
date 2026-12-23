@@ -2,11 +2,11 @@
 
 ## Entidades centrais
 
-- `Pet`: identidade, historia, status, carteira de vacinacao, arvore genealogica, vinculo com responsavel, transparencia, feed e base de seguidores.
+- `Pet`: animal de qualquer especie, com nome livre fora da lista e marcacao de silvestre; identidade, historia, status, carteira de vacinacao, arvore genealogica, vinculo com responsavel, transparencia, feed e base de seguidores.
 - `Organization`: ONG ou lar temporario responsavel pelos pets, com perfil publico e lista de pets vinculados.
 - `User`: visitante autenticado, Pawdrinho, tutor, responsavel por lar temporario ou representante de ONG, com pets seguidos e pets apadrinhados.
 - `Need`: necessidade ligada a um pet com prioridade, progresso e status.
-- `TimelinePost`: atualizacao publica da jornada do pet em ordem cronologica.
+- `TimelinePost`: atualizacao publica da jornada do pet em ordem cronologica, que pode receber curtidas.
 - `PetLetter`: mensagem simbolica ligada a um evento real.
 - `Donation`: registro de apoio financeiro ou de item.
 - `Report`: denuncia sobre pet, campanha ou organizacao.

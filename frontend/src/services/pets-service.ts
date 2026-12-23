@@ -4,11 +4,12 @@ import type {
   NeedPriority,
   Pet,
   PetLetter,
+  PetSpecies,
   PetStatus,
   TimelinePost,
   TransparencyRecord,
 } from '../types/domain';
-import { publicHttp } from '../api/http';
+import { http, publicHttp } from '../api/http';
 import {
   mapRemoteNeed,
   mapRemotePetLetter,
@@ -19,7 +20,7 @@ import {
 
 export interface PetFilters {
   query?: string;
-  species?: 'all' | 'dog' | 'cat';
+  species?: 'all' | PetSpecies;
   status?: 'all' | PetStatus;
   urgency?: 'all' | NeedPriority;
 }
@@ -57,7 +58,7 @@ const filterPets = (pets: Pet[], filters: PetFilters = {}) =>
   pets.filter((pet) => {
     const matchesQuery =
       !filters.query ||
-      `${pet.name} ${pet.breed} ${pet.city}`.toLowerCase().includes(filters.query.toLowerCase());
+      `${pet.name} ${pet.speciesName ?? ''} ${pet.city}`.toLowerCase().includes(filters.query.toLowerCase());
     const matchesSpecies =
       !filters.species || filters.species === 'all' || pet.species === filters.species;
     const matchesStatus =
@@ -74,6 +75,7 @@ export const petsService = {
       const response = await publicHttp.get<ApiEnvelope<ApiPetListResponse>>('/pets', {
         params: {
           search: filters.query || undefined,
+          species: filters.species && filters.species !== 'all' ? filters.species : undefined,
           status:
             filters.status && filters.status !== 'all' ? filters.status.toUpperCase() : undefined,
           urgency_level:
@@ -118,7 +120,8 @@ export const petsService = {
         await Promise.all([
           publicHttp.get<ApiEnvelope<ApiPet>>(`/pets/${slug}`),
           publicHttp.get<ApiEnvelope<ApiNeed[]>>(`/pets/${slug}/needs`),
-          publicHttp.get<ApiEnvelope<ApiTimelinePost[]>>(`/pets/${slug}/timeline`),
+          // Public route; the token only tells which posts the user liked.
+          http.get<ApiEnvelope<ApiTimelinePost[]>>(`/pets/${slug}/timeline`),
           publicHttp.get<ApiEnvelope<ApiTransparencyRecord[]>>(`/pets/${slug}/transparency`),
         ]);
 

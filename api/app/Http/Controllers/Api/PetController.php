@@ -13,6 +13,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -64,7 +65,7 @@ class PetController extends Controller
 
     public function destroy(Pet $pet): JsonResponse
     {
-        $this->authorize('delete', $pet);
+        Gate::authorize('delete', $pet);
         $this->petService->delete($pet);
 
         return $this->success(null, 200, 'Pet removido');

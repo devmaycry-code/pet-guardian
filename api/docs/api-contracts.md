@@ -28,7 +28,13 @@ Runtime: `GET /api/runtime`.
 
 Pets: `GET /api/pets`, `GET /api/pets/{slug}`, `POST /api/pets`, `PUT /api/pets/{slug}`, `DELETE /api/pets/{slug}`.
 
-Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`.
+- `species`: `dog`, `cat`, `rabbit`, `bird`, `rodent`, `horse`, `reptile`, `fish`, `farm` ou `other`. Com `other`, `species_name` e obrigatorio.
+- `wild: true` exige uma ONG verificada como responsavel (422 nos outros casos).
+- Filtros da lista: `species`, `status`, `urgency_level` e `search` (nome, cidade ou animal).
+
+Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
+
+- Cada novidade traz `likes_count`; com login, traz tambem `liked`.
 
 Needs: `GET /api/pets/{slug}/needs`, `POST /api/pets/{slug}/needs`.
 

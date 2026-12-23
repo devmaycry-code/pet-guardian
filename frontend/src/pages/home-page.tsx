@@ -8,7 +8,7 @@ import { TrustBadge } from '../components/ui/trust-badge';
 import { usePetStore } from '../context/pet-store';
 import type { Need, NeedPriority, Pet } from '../types/domain';
 import { formatCurrency } from '../utils/format';
-import { sexLabels, speciesLabels } from '../data/labels';
+import { petAnimal, sexLabels } from '../data/labels';
 
 const priorityOrder: Record<NeedPriority, number> = {
   critical: 0,
@@ -42,8 +42,13 @@ function FeaturedRecord({ pet, need }: { pet: Pet; need?: Need }) {
           <TrustBadge level={pet.trustLevel} owner />
         </div>
         <p className="text-muted">
-          {speciesLabels[pet.species]}, {sexLabels[pet.sex].toLowerCase()},{' '}
-          {pet.estimatedAge} · {pet.city}, {pet.state}
+          {[
+            petAnimal(pet),
+            pet.sex === 'unknown' ? null : sexLabels[pet.sex].toLowerCase(),
+            pet.estimatedAge,
+          ]
+            .filter(Boolean)
+            .join(', ')} · {pet.city}, {pet.state}
         </p>
         {need ? (
           <div className="mt-4 border-t border-line pt-4">

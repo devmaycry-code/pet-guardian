@@ -11,9 +11,16 @@ use Illuminate\Database\Eloquent\Collection;
 
 class TimelineService
 {
-    public function list(Pet $pet): Collection
+    public function list(Pet $pet, ?User $viewer = null): Collection
     {
-        return $pet->timelinePosts()->with('user')->latest()->get();
+        return $pet->timelinePosts()
+            ->with('user')
+            ->withCount('likes')
+            ->when($viewer, fn ($query) => $query->withExists([
+                'likes as liked' => fn ($likes) => $likes->whereKey($viewer->id),
+            ]))
+            ->latest()
+            ->get();
     }
 
     public function create(Pet $pet, User $user, array $data): TimelinePost

@@ -73,9 +73,27 @@ export const reportStatusLabels: Record<Report['status'], string> = {
   dismissed: 'Improcedente',
 };
 
-export const speciesLabels: Record<Pet['species'], string> = { dog: 'Cão', cat: 'Gato' };
+export const speciesLabels: Record<Pet['species'], string> = {
+  dog: 'Cão',
+  cat: 'Gato',
+  rabbit: 'Coelho',
+  bird: 'Ave',
+  rodent: 'Roedor',
+  horse: 'Cavalo',
+  reptile: 'Réptil',
+  fish: 'Peixe',
+  farm: 'Animal de fazenda',
+  other: 'Outro animal',
+};
 
-export const sexLabels: Record<Pet['sex'], string> = { female: 'Fêmea', male: 'Macho' };
+export const petAnimal = (pet: Pick<Pet, 'species' | 'speciesName'>): string =>
+  pet.speciesName || speciesLabels[pet.species];
+
+export const sexLabels: Record<Pet['sex'], string> = {
+  female: 'Fêmea',
+  male: 'Macho',
+  unknown: 'Não sabemos',
+};
 
 export const sizeLabels: Record<Pet['size'], string> = {
   small: 'Pequeno',

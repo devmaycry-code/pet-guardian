@@ -88,4 +88,43 @@ describe('NgoDashboardPage', () => {
     expect(html).toContain('PetDaOng');
     expect(html).not.toContain('PetDoLar');
   });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    'asks which animal it is and limits wild ones (verified: %s)',
+    (responsibleVerified, wildDisabled) => {
+      renderFor({
+        role: 'ngo_manager',
+        organizationId: '1',
+        responsibleVerified,
+      });
+      const openForm = [...container.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Cadastrar pet',
+      );
+      act(() => openForm?.click());
+
+      const species = [...container.querySelectorAll('select')].find((select) =>
+        select.querySelector('option[value="other"]'),
+      )!;
+      expect(container.textContent).not.toContain('Qual animal?');
+
+      act(() => {
+        species.value = 'other';
+        species.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      expect(container.textContent).toContain('Qual animal?');
+      expect(
+        container.querySelector<HTMLInputElement>(
+          'input[maxlength="60"][required]',
+        ),
+      ).not.toBeNull();
+      expect(
+        container.querySelector<HTMLInputElement>('input[type=checkbox]')
+          ?.disabled,
+      ).toBe(wildDisabled);
+    },
+  );
 });

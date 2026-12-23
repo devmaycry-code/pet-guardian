@@ -3,16 +3,29 @@
 namespace App\Http\Requests\Pet\Concerns;
 
 use App\Enums\UserRole;
+use App\Models\Organization;
 use App\Models\Pet;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
+use Illuminate\Validation\Validator;
 
 trait ValidatesPetOwnership
 {
     protected function isAdmin(): bool
     {
         return $this->user()?->role === UserRole::ADMIN;
+    }
+
+    protected function requireVerifiedOrganizationForWild(Validator $validator, bool $wild, mixed $organizationId): void
+    {
+        if (! $wild || $this->isAdmin()) {
+            return;
+        }
+
+        if (! $organizationId || ! Organization::query()->whereKey($organizationId)->where('verified', true)->exists()) {
+            $validator->errors()->add('wild', 'Só uma ONG verificada pode cadastrar animais silvestres.');
+        }
     }
 
     /**
