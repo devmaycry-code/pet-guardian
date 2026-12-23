@@ -12,11 +12,14 @@ import { PetPhoto } from '../components/ui/pet-photo';
 import { Timeline } from '../components/ui/timeline';
 import { TrustBadge } from '../components/ui/trust-badge';
 import { useAuthStore } from '../context/auth-store';
+import { usePaymentsEnabled } from '../context/runtime-store';
 import { useRequest } from '../hooks/use-request';
+import { dashboardService } from '../services/dashboard-service';
 import { followService } from '../services/follow-service';
 import { apiErrorMessage } from '../api/http';
 import { petsService } from '../services/pets-service';
-import { canFollowPets } from '../utils/access';
+import type { TimelinePost } from '../types/domain';
+import { canFollowPets, managesPet } from '../utils/access';
 import { count } from '../utils/format';
 import {
   petAnimal,
@@ -27,13 +30,16 @@ import {
 
 export function PetProfilePage() {
   const { slug = '' } = useParams();
+  const paymentsEnabled = usePaymentsEnabled();
   const currentUser = useAuthStore((state) => state.currentUser);
   const [following, setFollowing] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [followError, setFollowError] = useState<string | null>(null);
   const {
     loading,
     data: profile,
     failed,
+    reload,
   } = useRequest(useCallback(() => petsService.profile(slug), [slug]));
   const followedPetIds = currentUser?.followedPetIds ?? [];
 
@@ -66,6 +72,9 @@ export function PetProfilePage() {
 
   const { pet, organization, needs, timeline, letters, transparency } = profile;
   const isFollowing = followedPetIds.includes(pet.id);
+  const receivesMoney = paymentsEnabled && !pet.tutor;
+  const canDeletePosts =
+    currentUser?.role === 'admin' || managesPet(currentUser, pet);
   const awaitingVerification = pet.trustLevel !== 'verified';
 
   const handleFollowToggle = async () => {
@@ -85,6 +94,22 @@ export function PetProfilePage() {
       );
     } finally {
       setFollowing(false);
+    }
+  };
+
+  const deletePost = async (post: TimelinePost) => {
+    if (!window.confirm(`Excluir "${post.title}"? Não dá para desfazer.`)) {
+      return;
+    }
+    setDeleteError(null);
+
+    try {
+      await dashboardService.removeTimelinePost(post);
+      reload();
+    } catch (requestError) {
+      setDeleteError(
+        apiErrorMessage(requestError, 'Não foi possível excluir agora.'),
+      );
     }
   };
 
@@ -153,7 +178,7 @@ export function PetProfilePage() {
           </dl>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {pet.tutor ? null : awaitingVerification ? (
+            {!receivesMoney ? null : awaitingVerification ? (
               <button className="btn btn-act" disabled type="button">
                 Apoiar {pet.name}
               </button>
@@ -188,7 +213,7 @@ export function PetProfilePage() {
             )}
           </div>
           <div className="mt-3 space-y-3">
-            {awaitingVerification && !pet.tutor ? (
+            {awaitingVerification && receivesMoney ? (
               <Notice>
                 O apoio será liberado quando a equipe verificar quem cuida deste
                 pet.
@@ -198,9 +223,9 @@ export function PetProfilePage() {
             <p className="text-sm text-muted">
               {pet.followerCount}{' '}
               {pet.followerCount === 1 ? 'pessoa segue' : 'pessoas seguem'}
-              {pet.tutor
-                ? ''
-                : ` · ${count(pet.sponsorCount, 'Pawdrinho', 'Pawdrinhos')}`}
+              {receivesMoney
+                ? ` · ${count(pet.sponsorCount, 'Pawdrinho', 'Pawdrinhos')}`
+                : ''}
             </p>
           </div>
         </div>
@@ -222,7 +247,7 @@ export function PetProfilePage() {
             </div>
           </section>
 
-          {pet.tutor ? null : (
+          {!receivesMoney ? null : (
             <section>
               <h2 className="mb-5 text-3xl">Do que precisa</h2>
               {needs.length ? (
@@ -241,8 +266,19 @@ export function PetProfilePage() {
 
           <section>
             <h2 className="mb-6 text-3xl">Jornada</h2>
+            <FormError message={deleteError} />
             {timeline.length ? (
-              <Timeline posts={timeline} />
+              <Timeline
+                petSlug={pet.slug}
+                posts={timeline}
+                onDelete={
+                  canDeletePosts
+                    ? (post) => {
+                        void deletePost(post);
+                      }
+                    : undefined
+                }
+              />
             ) : (
               <p className="text-muted">
                 A primeira atualização ainda não foi publicada. Siga {pet.name}{' '}
@@ -253,7 +289,7 @@ export function PetProfilePage() {
         </div>
 
         <aside className="space-y-10">
-          {pet.tutor ? null : (
+          {!receivesMoney ? null : (
             <section className="panel">
               <h2 className="mb-4 text-2xl">Uso do dinheiro</h2>
               {transparency.length ? (

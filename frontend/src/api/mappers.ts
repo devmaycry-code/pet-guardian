@@ -86,6 +86,7 @@ type ApiUser = {
   organization_id?: number | string | null;
   temporary_home_id?: number | string | null;
   responsible_verified?: boolean | null;
+  email_verified?: boolean;
   followed_pet_ids?: Array<number | string>;
   sponsored_pet_ids?: Array<number | string>;
 };
@@ -114,6 +115,7 @@ type ApiTimelinePost = {
   pet?: { name: string; slug: string };
   likes_count?: number;
   liked?: boolean;
+  fundraiser?: { url: string; site: string; published_by?: string | null } | null;
 };
 
 type ApiLetter = {
@@ -319,6 +321,7 @@ export const mapApiUserToLocalUser = (user: ApiUser, fallback: User | null): Use
       ? String(user.temporary_home_id)
       : fallback?.temporaryHomeId,
     responsibleVerified: user.responsible_verified ?? undefined,
+    emailVerified: user.email_verified,
     followedPetIds: user.followed_pet_ids
       ? user.followed_pet_ids.map((id) => normalizePetId(id))
       : baseFollowedPetIds,
@@ -351,6 +354,13 @@ export const mapRemoteTimelinePost = (post: ApiTimelinePost): TimelinePost => ({
   pet: post.pet,
   likesCount: post.likes_count ?? 0,
   liked: post.liked ?? false,
+  fundraiser: post.fundraiser
+    ? {
+        url: post.fundraiser.url,
+        site: post.fundraiser.site,
+        publishedBy: post.fundraiser.published_by ?? undefined,
+      }
+    : undefined,
 });
 
 export const mapRemotePetLetter = (letter: ApiLetter): PetLetter => ({

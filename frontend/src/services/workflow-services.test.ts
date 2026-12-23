@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
+import { useRuntimeStore } from '../context/runtime-store';
 import { initialAppData } from '../test/app-data';
 import { authService } from './auth-service';
 import { followService } from './follow-service';
@@ -197,5 +198,43 @@ describe('workflow services', () => {
 
     httpMock.publicHttp.get.mockRejectedValueOnce(new Error('offline'));
     await expect(petsService.show('thor')).rejects.toThrow('offline');
+  });
+});
+
+describe('payments switch in the services', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    usePetStore.getState().clearCatalog();
+    httpMock.publicHttp.get.mockReturnValue(response([]));
+  });
+
+  it.each([true, false])('asks for money data only when payments are on: %s', async (paymentsEnabled) => {
+    useRuntimeStore.setState({ paymentsEnabled });
+    httpMock.http.get.mockReturnValue(Promise.reject(Object.assign(new Error(), { response: { status: 404 } })));
+
+    await publicCatalogService.sync();
+    await petsService.profile('luna');
+
+    const urls = [...httpMock.publicHttp.get.mock.calls, ...httpMock.http.get.mock.calls].map(([url]) => url as string);
+    expect(urls.includes('/transparency')).toBe(paymentsEnabled);
+    expect(urls.includes('/pets/luna/needs')).toBe(paymentsEnabled);
+    expect(urls.includes('/pets/luna/transparency')).toBe(paymentsEnabled);
+    useRuntimeStore.setState({ paymentsEnabled: false });
+  });
+
+  it('forwards the values of the e-mail link and separates invalid links from failures', async () => {
+    const link = new URLSearchParams({ id: '7', hash: 'abc', expires: '99', signature: 'xyz' });
+    httpMock.publicHttp.post.mockReturnValueOnce(response(null));
+    await expect(authService.confirmEmail(link)).resolves.toBe('confirmed');
+    expect(httpMock.publicHttp.post).toHaveBeenCalledWith('/auth/email/verify/7/abc', undefined, {
+      params: { expires: '99', signature: 'xyz' },
+    });
+
+    const refused = Object.assign(new Error('refused'), { response: { status: 403 } });
+    httpMock.publicHttp.post.mockReturnValueOnce(Promise.reject(refused));
+    await expect(authService.confirmEmail(link)).resolves.toBe('invalid');
+
+    httpMock.publicHttp.post.mockReturnValueOnce(Promise.reject(new Error('offline')));
+    await expect(authService.confirmEmail(link)).rejects.toThrow('offline');
   });
 });

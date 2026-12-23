@@ -23,7 +23,7 @@ class TimelineService
     public function feed(User $user): LengthAwarePaginator
     {
         $posts = TimelinePost::query()
-            ->with('pet')
+            ->with(['pet.organization.user', 'pet.temporaryHome.user', 'pet.tutor'])
             ->whereIn('pet_id', $user->followedPets()->visible()->select('pets.id'));
 
         return $this->newestWithLikes($posts, $user)->paginate(self::FEED_PER_PAGE);

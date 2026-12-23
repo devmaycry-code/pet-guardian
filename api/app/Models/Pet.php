@@ -8,6 +8,7 @@ use App\Enums\UrgencyLevel;
 use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Pet extends Model
 {
@@ -86,6 +87,14 @@ class Pet extends Model
     public function caretaker(): ?User
     {
         return $this->responsible()?->user ?? $this->tutor;
+    }
+
+    /** Public name of who takes care of the pet; people appear only by their first name. */
+    public function caretakerName(): ?string
+    {
+        $caretaker = $this->caretaker();
+
+        return $this->organization?->name ?? ($caretaker ? Str::before($caretaker->name, ' ') : null);
     }
 
     /** Pets the team has not taken down. */

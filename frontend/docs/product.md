@@ -10,6 +10,8 @@ PetGuardian e uma rede social de pets administrada por tutores, lares temporario
 - Oferecer perfil institucional publico da ONG com a vitrine dos pets que ela cuida.
 - Reduzir desconfianca com sinais visuais de verificacao, historico, administradores identificados e denuncias.
 
+- Nao trabalhar com dinheiro: vaquinhas ficam em sites externos conhecidos, ligadas a uma novidade do pet. As telas de apoio e transparencia so aparecem se a API estiver com `PAYMENTS_ENABLED=true`.
+
 ## Objetivo do MVP frontend
 
 - Validar a experiencia publica do produto com API Laravel e fallback local explicito.

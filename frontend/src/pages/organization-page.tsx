@@ -5,11 +5,13 @@ import { Icon } from '../components/ui/icons';
 import { Notice } from '../components/ui/notice';
 import { PetCard } from '../components/ui/pet-card';
 import { TrustBadge } from '../components/ui/trust-badge';
+import { usePaymentsEnabled } from '../context/runtime-store';
 import { useRequest } from '../hooks/use-request';
 import { organizationsService } from '../services/organizations-service';
 
 export function OrganizationPage() {
   const { slug = '' } = useParams();
+  const paymentsEnabled = usePaymentsEnabled();
   const { loading, data: profile } = useRequest(
     useCallback(() => organizationsService.show(slug), [slug]),
   );
@@ -29,7 +31,7 @@ export function OrganizationPage() {
           description="Este perfil saiu do ar ou o endereço está errado."
           title="Não encontramos esta ONG"
         >
-          <Link className="btn btn-act" to="/transparency">
+          <Link className="btn btn-act" to="/organizations">
             Ver todas as ONGs
           </Link>
         </EmptyState>
@@ -63,14 +65,16 @@ export function OrganizationPage() {
               <dt className="text-muted">Pets sob cuidado</dt>
               <dd className="font-semibold">{pets.length}</dd>
             </div>
-            <div>
-              <dt className="text-muted">Nota de transparência</dt>
-              <dd className="font-semibold">
-                {organization.transparencyScore} de 100
-              </dd>
-            </div>
+            {paymentsEnabled ? (
+              <div>
+                <dt className="text-muted">Nota de transparência</dt>
+                <dd className="font-semibold">
+                  {organization.transparencyScore} de 100
+                </dd>
+              </div>
+            ) : null}
           </dl>
-          {verified ? (
+          {!paymentsEnabled ? null : verified ? (
             <Link
               className="btn btn-act mt-4 w-full"
               to={`/supports?organization=${organization.slug}`}

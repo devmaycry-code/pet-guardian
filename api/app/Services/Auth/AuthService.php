@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Enums\UserRole;
 use App\Jobs\SendPetGuardianEmailJob;
+use App\Mail\ConfirmEmailMail;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -22,9 +23,26 @@ class AuthService
             'state' => $data['state'] ?? null,
         ]);
 
-        SendPetGuardianEmailJob::queueFor($user, new WelcomeMail($user));
+        SendPetGuardianEmailJob::queueFor($user, new ConfirmEmailMail($user));
 
         return $this->tokenPayload(Auth::guard('api')->login($user));
+    }
+
+    public function resendConfirmation(User $user): void
+    {
+        if (! $user->hasVerifiedEmail()) {
+            SendPetGuardianEmailJob::queueFor($user, new ConfirmEmailMail($user));
+        }
+    }
+
+    /** The conditional update keeps repeated or simultaneous clicks from sending the welcome twice. */
+    public function confirmEmail(User $user): void
+    {
+        $confirmed = User::query()->whereKey($user->id)->whereNull('email_verified_at')->update(['email_verified_at' => now()]);
+
+        if ($confirmed) {
+            SendPetGuardianEmailJob::queueFor($user, new WelcomeMail($user));
+        }
     }
 
     public function login(array $credentials): array

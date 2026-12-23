@@ -3,6 +3,7 @@ import { FormError, FormField } from '../components/ui/form-field';
 import { PetPicker } from '../components/ui/pet-picker';
 import { LoginPrompt } from '../components/ui/login-prompt';
 import { Notice } from '../components/ui/notice';
+import { VerifyEmailNotice } from '../components/ui/verify-email-notice';
 import { PageHeader } from '../components/layout/page-header';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
@@ -23,7 +24,7 @@ export function ReportsPage() {
   const petChoice = usePetChoice();
   const reports = usePetStore((state) => state.reports);
 
-  const [reason, setReason] = useState<ReportReason>('missing_accountability');
+  const [reason, setReason] = useState<ReportReason>('fake_pet');
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -95,55 +96,59 @@ export function ReportsPage() {
         />
       ) : (
         <>
-          <form
-            className="panel space-y-5"
-            onSubmit={(event) => {
-              void handleSubmit(event);
-            }}
-          >
-            <div className="grid gap-5 sm:grid-cols-2">
-              <PetPicker {...petChoice} />
-              <FormField label="Motivo">
-                <select
-                  className="field"
-                  value={reason}
-                  onChange={(event) =>
-                    setReason(event.target.value as ReportReason)
-                  }
-                >
-                  {reasons.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+          {currentUser.emailVerified === false ? (
+            <VerifyEmailNotice />
+          ) : (
+            <form
+              className="panel space-y-5"
+              onSubmit={(event) => {
+                void handleSubmit(event);
+              }}
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
+                <PetPicker {...petChoice} />
+                <FormField label="Motivo">
+                  <select
+                    className="field"
+                    value={reason}
+                    onChange={(event) =>
+                      setReason(event.target.value as ReportReason)
+                    }
+                  >
+                    {reasons.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+              <FormField
+                hint="Datas, links e valores ajudam na análise."
+                label="O que aconteceu?"
+              >
+                <textarea
+                  className="field min-h-40"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  required
+                />
               </FormField>
-            </div>
-            <FormField
-              hint="Datas, links e valores ajudam na análise."
-              label="O que aconteceu?"
-            >
-              <textarea
-                className="field min-h-40"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                required
-              />
-            </FormField>
-            <FormError message={error} />
-            {submitted ? (
-              <Notice tone="success">
-                Denúncia enviada. Acompanhe a situação abaixo.
-              </Notice>
-            ) : null}
-            <button
-              className="btn btn-act"
-              disabled={submitting || !petChoice.pet}
-              type="submit"
-            >
-              {submitting ? 'Enviando...' : 'Enviar denúncia'}
-            </button>
-          </form>
+              <FormError message={error} />
+              {submitted ? (
+                <Notice tone="success">
+                  Denúncia enviada. Acompanhe a situação abaixo.
+                </Notice>
+              ) : null}
+              <button
+                className="btn btn-act"
+                disabled={submitting || !petChoice.pet}
+                type="submit"
+              >
+                {submitting ? 'Enviando...' : 'Enviar denúncia'}
+              </button>
+            </form>
+          )}
 
           <section className="mt-12">
             <h2 className="mb-4 text-3xl">Suas denúncias</h2>

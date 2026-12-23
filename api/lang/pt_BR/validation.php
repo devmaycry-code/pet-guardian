@@ -64,6 +64,7 @@ return [
     ],
 
     'attributes' => [
+        'donation_url' => 'link da vaquinha',
         'age' => 'idade',
         'amount' => 'valor',
         'avatar' => 'foto',

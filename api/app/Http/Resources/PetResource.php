@@ -40,7 +40,7 @@ class PetResource extends JsonResource
                 : null),
             'help_request' => new HelpRequestResource($this->whenLoaded('openHelpRequest')),
             'hidden' => $this->hidden_at !== null,
-            'needs' => PetNeedResource::collection($this->whenLoaded('needs')),
+            'needs' => $this->when((bool) config('services.payments.enabled'), fn () => PetNeedResource::collection($this->whenLoaded('needs'))),
             'timeline' => TimelinePostResource::collection($this->whenLoaded('timelinePosts')),
             'letters' => PetLetterResource::collection($this->whenLoaded('letters')),
         ];

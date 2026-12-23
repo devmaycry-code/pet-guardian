@@ -98,6 +98,7 @@ export interface User {
   organizationId?: string;
   temporaryHomeId?: string;
   responsibleVerified?: boolean;
+  emailVerified?: boolean;
 }
 
 export interface Organization {
@@ -138,6 +139,14 @@ export interface TimelinePost {
   pet?: { name: string; slug: string };
   likesCount?: number;
   liked?: boolean;
+  fundraiser?: Fundraiser;
+}
+
+/** Campaign on another site, such as Vakinha. */
+export interface Fundraiser {
+  url: string;
+  site: string;
+  publishedBy?: string;
 }
 
 export interface PetLetter {

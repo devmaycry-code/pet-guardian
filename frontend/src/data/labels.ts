@@ -66,7 +66,7 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   missing_accountability: 'Falta de prestação de contas',
   misuse_of_money: 'Uso indevido de dinheiro',
   duplicate_profile: 'Perfil duplicado',
-  money_request: 'Pediu dinheiro',
+  money_request: 'Pediu dinheiro ou vaquinha suspeita',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

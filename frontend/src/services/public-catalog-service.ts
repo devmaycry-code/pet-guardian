@@ -8,6 +8,7 @@ import {
 } from '../api/mappers';
 import { publicHttp } from '../api/http';
 import { collectionItems, type ApiCollection } from '../api/collection';
+import { useRuntimeStore } from '../context/runtime-store';
 import { usePetStore } from '../context/pet-store';
 
 type ApiEnvelope<T> = {
@@ -36,7 +37,9 @@ export const publicCatalogService = {
       publicHttp.get<ApiEnvelope<ApiCollection<ApiPet>>>('/pets'),
       publicHttp.get<ApiEnvelope<ApiCollection<ApiPet>>>('/pets', { params: { sort: 'urgency' } }),
       publicHttp.get<ApiEnvelope<ApiCollection<ApiOrganization>>>('/organizations'),
-      publicHttp.get<ApiEnvelope<ApiCollection<ApiTransparencyRecord>>>('/transparency'),
+      useRuntimeStore.getState().paymentsEnabled
+        ? publicHttp.get<ApiEnvelope<ApiCollection<ApiTransparencyRecord>>>('/transparency')
+        : null,
     ]);
 
     const petsPayload = [
@@ -62,7 +65,7 @@ export const publicCatalogService = {
         petId: String(pet.id),
       })),
     );
-    const transparencyRecords = readCollection(transparencyResponse.data).map((record) =>
+    const transparencyRecords = readCollection(transparencyResponse?.data).map((record) =>
       mapRemoteTransparencyRecord(record, new Map()),
     );
 

@@ -32,6 +32,7 @@
         <env name="JWT_SECRET" value="testing-secret-for-petguardian-api"/>
         <env name="JWT_TTL" value="30"/>
         <env name="JWT_REFRESH_TTL" value="43200"/>
+        <env name="PAYMENTS_ENABLED" value="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

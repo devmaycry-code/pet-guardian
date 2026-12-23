@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Timeline\StoreTimelinePostRequest;
 use App\Http\Resources\TimelinePostResource;
 use App\Models\Pet;
+use App\Models\TimelinePost;
 use App\Services\Timeline\TimelineService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TimelineController extends Controller
 {
@@ -36,5 +38,13 @@ class TimelineController extends Controller
             201,
             'Atualização publicada'
         );
+    }
+
+    public function destroy(TimelinePost $post): JsonResponse
+    {
+        Gate::authorize('delete', $post);
+        $post->delete();
+
+        return $this->success(null, 200, 'Novidade excluída');
     }
 }

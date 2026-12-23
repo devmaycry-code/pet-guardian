@@ -14,6 +14,7 @@ use App\Models\PetLetter;
 use App\Models\Report;
 use App\Models\TemporaryHome;
 use App\Models\User;
+use App\Services\Auth\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -169,6 +170,7 @@ class TrustAndLettersApiTest extends TestCase
     {
         $this->postJson('/api/auth/register', ['name' => 'Ana', 'email' => 'ana@test.local', 'password' => 'password'])
             ->assertCreated();
+        $this->app->make(AuthService::class)->confirmEmail(User::query()->where('email', 'ana@test.local')->firstOrFail());
         Mail::assertSent(WelcomeMail::class, 'ana@test.local');
 
         $this->actingAs($this->owner, 'api')

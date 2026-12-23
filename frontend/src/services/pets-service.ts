@@ -1,3 +1,4 @@
+import { useRuntimeStore } from '../context/runtime-store';
 import { usePetStore } from '../context/pet-store';
 import type {
   HelpType,
@@ -148,20 +149,24 @@ export const petsService = {
 
   async profile(slug: string): Promise<PetProfileData | null> {
     // Public routes; the token tells which posts the user liked and opens the caretaker's hidden pets.
+    const { paymentsEnabled } = useRuntimeStore.getState();
+
     try {
       const [petResponse, needsResponse, timelineResponse, transparencyResponse] =
         await Promise.all([
           http.get<ApiEnvelope<ApiPet>>(`/pets/${slug}`),
-          http.get<ApiEnvelope<ApiNeed[]>>(`/pets/${slug}/needs`),
+          paymentsEnabled ? http.get<ApiEnvelope<ApiNeed[]>>(`/pets/${slug}/needs`) : null,
           http.get<ApiEnvelope<ApiTimelinePost[]>>(`/pets/${slug}/timeline`),
-          http.get<ApiEnvelope<ApiTransparencyRecord[]>>(`/pets/${slug}/transparency`),
+          paymentsEnabled
+            ? http.get<ApiEnvelope<ApiTransparencyRecord[]>>(`/pets/${slug}/transparency`)
+            : null,
         ]);
 
       const remotePet = petResponse.data?.result;
 
       if (remotePet) {
         const mappedPet = mapRemotePetToPet(remotePet);
-        const mappedNeeds = (needsResponse.data?.result ?? []).map((need) => ({
+        const mappedNeeds = (needsResponse?.data?.result ?? []).map((need) => ({
           ...mapRemoteNeed(need),
           petId: mappedPet.id,
         }));
@@ -173,7 +178,7 @@ export const petsService = {
           ...mapRemotePetLetter(letter),
           petId: mappedPet.id,
         }));
-        const mappedTransparency = (transparencyResponse.data?.result ?? []).map((record) => ({
+        const mappedTransparency = (transparencyResponse?.data?.result ?? []).map((record) => ({
           ...mapRemoteTransparencyRecord(record, new Map()),
           petId: mappedPet.id,
         }));

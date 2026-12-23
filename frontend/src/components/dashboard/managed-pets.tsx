@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiErrorMessage } from '../../api/http';
+import { usePaymentsEnabled } from '../../context/runtime-store';
 import { helpLabels } from '../../data/labels';
 import { dashboardService } from '../../services/dashboard-service';
 import { helpService } from '../../services/help-service';
@@ -19,6 +20,7 @@ export function ManagedPets({
   pets: Pet[];
   onEdit: (pet: Pet) => void;
 }) {
+  const paymentsEnabled = usePaymentsEnabled();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +66,7 @@ export function ManagedPets({
                   {pet.name}
                 </Link>
                 <p className="text-sm text-muted">
-                  {pet.tutor
+                  {pet.tutor || !paymentsEnabled
                     ? ''
                     : `${count(pet.sponsorCount, 'Pawdrinho', 'Pawdrinhos')} · `}
                   {count(pet.followerCount, 'seguidor', 'seguidores')}

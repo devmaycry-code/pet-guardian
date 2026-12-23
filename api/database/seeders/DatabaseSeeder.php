@@ -18,9 +18,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin PetGuardian',
             'email' => 'admin@petguardian.local',
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'role' => UserRole::ADMIN,
             'city' => 'Curitiba',
@@ -29,9 +30,10 @@ class DatabaseSeeder extends Seeder
             'trust_score' => 100,
         ]);
 
-        $ongUser = User::create([
+        $ongUser = User::forceCreate([
             'name' => 'Vivian Souza',
             'email' => 'ong@petguardian.local',
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'role' => UserRole::ONG,
             'city' => 'Curitiba',
@@ -40,9 +42,10 @@ class DatabaseSeeder extends Seeder
             'trust_score' => 86,
         ]);
 
-        $homeUser = User::create([
+        $homeUser = User::forceCreate([
             'name' => 'Marina Rocha',
             'email' => 'lar@petguardian.local',
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'role' => UserRole::TEMPORARY_HOME,
             'city' => 'Joinville',
@@ -51,9 +54,10 @@ class DatabaseSeeder extends Seeder
             'trust_score' => 74,
         ]);
 
-        User::create([
+        User::forceCreate([
             'name' => 'Lucas Pawdrinho',
             'email' => 'user@petguardian.local',
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'role' => UserRole::USER,
             'city' => 'São Paulo',

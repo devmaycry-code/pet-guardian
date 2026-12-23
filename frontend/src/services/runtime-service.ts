@@ -7,6 +7,7 @@ type ApiEnvelope<T> = {
 
 type ApiRuntime = {
   environment?: string;
+  payments_enabled?: boolean;
   payment_simulation_enabled?: boolean;
   stripe_test_mode?: boolean;
 };
@@ -20,6 +21,7 @@ export const runtimeService = {
       if (payload) {
         useRuntimeStore.getState().setRuntime({
           environment: payload.environment ?? 'local',
+          paymentsEnabled: Boolean(payload.payments_enabled),
           paymentSimulationEnabled: Boolean(payload.payment_simulation_enabled),
           stripeTestMode: Boolean(payload.stripe_test_mode),
         });

@@ -3,8 +3,6 @@ import { Icon, type IconName } from '../components/ui/icons';
 import { Ledger } from '../components/ui/ledger';
 import { Notice } from '../components/ui/notice';
 import { PageHeader } from '../components/layout/page-header';
-import { TrustBadge } from '../components/ui/trust-badge';
-import { usePetStore } from '../context/pet-store';
 import { useRequest } from '../hooks/use-request';
 import { transparencyService } from '../services/transparency-service';
 import { formatCurrency } from '../utils/format';
@@ -31,7 +29,6 @@ const loadRecords = () => transparencyService.list();
 const loadSummary = () => transparencyService.summary();
 
 export function TransparencyPage() {
-  const { organizations } = usePetStore();
   const { loading, data, failed } = useRequest(loadRecords);
   const { data: summary, failed: summaryFailed } = useRequest(loadSummary);
   const remoteRecords = data ?? [];
@@ -110,32 +107,6 @@ export function TransparencyPage() {
           </Link>
         </section>
       </div>
-
-      <section className="mt-14">
-        <h2 className="mb-5 text-3xl">ONGs na plataforma</h2>
-        <ul className="divide-y divide-line border-y border-line">
-          {organizations.map((organization) => (
-            <li
-              key={organization.id}
-              className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6"
-            >
-              <div>
-                <Link
-                  className="link font-display text-xl"
-                  to={`/organizations/${organization.slug}`}
-                >
-                  {organization.name}
-                </Link>
-                <p className="text-muted">
-                  {organization.city}, {organization.state} · Nota de
-                  transparência {organization.transparencyScore} de 100
-                </p>
-              </div>
-              <TrustBadge level={organization.trustLevel} />
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

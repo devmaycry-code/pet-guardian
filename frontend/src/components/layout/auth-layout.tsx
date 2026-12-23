@@ -3,7 +3,7 @@ import { Icon, type IconName } from '../ui/icons';
 
 const reasons: { icon: IconName; text: string }[] = [
   { icon: 'bookmark', text: 'Siga pets e receba as novidades deles' },
-  { icon: 'heart', text: 'Apoie com um valor por mês e cancele quando quiser' },
+  { icon: 'heart', text: 'Ajude com ração, transporte ou lar temporário' },
   { icon: 'receipt', text: 'Confira as despesas publicadas' },
 ];
 

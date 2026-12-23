@@ -75,6 +75,30 @@ export const authService = {
     return currentUser;
   },
 
+  async resendConfirmation() {
+    await http.post('/auth/email/resend');
+  },
+
+  /** Uses the values of the e-mail link; needs no login. */
+  async confirmEmail(link: URLSearchParams): Promise<'confirmed' | 'invalid'> {
+    const value = (name: string) => link.get(name) ?? '';
+    const target = ['id', 'hash'].map((name) => encodeURIComponent(value(name)) || '-').join('/');
+
+    try {
+      await publicHttp.post(`/auth/email/verify/${target}`, undefined, {
+        params: { expires: value('expires'), signature: value('signature') },
+      });
+    } catch (error) {
+      if ((error as { response?: { status?: number } }).response?.status === 403) {
+        return 'invalid';
+      }
+      throw error;
+    }
+
+    await this.restoreSession();
+    return 'confirmed';
+  },
+
   async logout() {
     const { accessToken } = useAuthStore.getState();
 

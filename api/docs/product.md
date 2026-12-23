@@ -2,4 +2,6 @@
 
 PetGuardian e uma plataforma open source para conectar ONGs, lares temporarios, protetores e Pawdrinhos em torno do cuidado verificavel de animais em situacao de rua.
 
-O backend deve sustentar perfis publicos de pets, apadrinhamento virtual, timeline, necessidades, doacoes rastreadas, cartinhas, denuncias, transparencia e memoriais.
+O backend deve sustentar perfis publicos de pets, apadrinhamento virtual, timeline, pedidos de ajuda, cartinhas, denuncias e memoriais.
+
+O produto nao recebe nem repassa dinheiro. Quem precisa arrecadar publica uma novidade com o link de uma vaquinha externa. O codigo de doacoes, apoio mensal e transparencia continua no projeto, desligado por `PAYMENTS_ENABLED=false`.

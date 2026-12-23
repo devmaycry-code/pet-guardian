@@ -8,6 +8,7 @@ import { dashboardPathFor, managesPet } from '../../utils/access';
 import { formatDate } from '../../utils/format';
 import { FormError, FormField } from './form-field';
 import { Notice } from './notice';
+import { VerifyEmailNotice } from './verify-email-notice';
 
 /** Open help request of a pet, with the form to offer help. Never involves money. */
 export function HelpCard({
@@ -50,7 +51,7 @@ export function HelpCard({
         {help.description}
       </p>
       <p className="mt-4 font-semibold text-act-strong">
-        Não envie dinheiro. Se pedirem, denuncie.
+        Não envie dinheiro por mensagem. Se pedirem, denuncie.
       </p>
 
       <div className="mt-5">
@@ -66,6 +67,8 @@ export function HelpCard({
           >
             Entrar para ajudar
           </Link>
+        ) : user.emailVerified === false ? (
+          <VerifyEmailNotice />
         ) : sent ? (
           <Notice tone="success">
             Mensagem enviada. Quem cuida de {pet.name} pode responder no seu

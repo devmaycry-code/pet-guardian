@@ -2,7 +2,9 @@
 
 PetGuardian e uma plataforma open source para ajudar animais de rua, ONGs, protetores e lares temporarios por meio de acompanhamento publico, transparencia e apadrinhamento virtual.
 
-O objetivo do sistema e permitir que uma pessoa acompanhe a jornada de um pet, siga atualizacoes como em uma rede social de cuidado e, quando quiser, transforme esse vinculo em apoio direto como Pawdrinho.
+O objetivo do sistema e permitir que uma pessoa acompanhe a jornada de um pet, siga atualizacoes como em uma rede social de cuidado e, quando quiser, ajude quem precisa.
+
+**O PetGuardian nao trabalha com dinheiro.** Quem precisa arrecadar publica uma novidade com o link de uma vaquinha externa (Vakinha, Benfeitoria, Catarse, APOIA.se, Kickante ou VOAA; a lista fica em `api/config/fundraisers.php`). As partes de doacao, apoio mensal, Stripe e transparencia descritas abaixo continuam no codigo, mas ficam desligadas enquanto `PAYMENTS_ENABLED=false`, que e o padrao.
 
 ## Estrutura
 
@@ -145,9 +147,11 @@ docker compose exec app vendor/bin/pint --test
 ## Conceitos Principais
 
 - `Seguir pet`: acompanhar a jornada do animal sem necessariamente apadrinhar.
-- `Apadrinhar`: apoiar o pet de forma ativa, simbolica ou financeira.
+- `Pawdrinho`: quem acompanha e ajuda os pets, sem ligacao com dinheiro.
+- `Vaquinha`: link externo publicado por quem cuida do pet; o PetGuardian nao recebe nem confere o valor.
+- `E-mail confirmado`: necessario para publicar, pedir ou oferecer ajuda e denunciar.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.
-- `Transparencia`: registros publicos de uso de recursos, necessidades e sinais de verificacao.
+- `Transparencia` (desligada): registros publicos de uso de recursos, necessidades e sinais de verificacao.
 - `Denuncia`: canal para sinalizar suspeita de fraude, abuso ou informacao inconsistente.
 
 ## Documentacao

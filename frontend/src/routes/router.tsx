@@ -10,6 +10,7 @@ import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
 import { NotFoundPage } from '../pages/not-found-page';
 import { OrganizationPage } from '../pages/organization-page';
+import { OrganizationsPage } from '../pages/organizations-page';
 import { FollowingPage } from '../pages/following-page';
 import { PetProfilePage } from '../pages/pet-profile-page';
 import { PetsPage } from '../pages/pets-page';
@@ -18,6 +19,8 @@ import { RegisterPage } from '../pages/register-page';
 import { ResponsiblePage } from '../pages/responsible-page';
 import { ReportsPage } from '../pages/reports-page';
 import { TransparencyPage } from '../pages/transparency-page';
+import { VerifyEmailPage } from '../pages/verify-email-page';
+import { PaymentsRoute } from './payments-route';
 import { ProtectedRoute } from './protected-route';
 
 export const router = createBrowserRouter([
@@ -31,10 +34,26 @@ export const router = createBrowserRouter([
       { path: 'responsible-profile', element: <ResponsiblePage /> },
       { path: 'pets', element: <PetsPage /> },
       { path: 'pets/:slug', element: <PetProfilePage /> },
+      { path: 'verify-email', element: <VerifyEmailPage /> },
+      { path: 'organizations', element: <OrganizationsPage /> },
       { path: 'organizations/:slug', element: <OrganizationPage /> },
       { path: 'following', element: <FollowingPage /> },
-      { path: 'supports', element: <SupportsPage /> },
-      { path: 'transparency', element: <TransparencyPage /> },
+      {
+        path: 'supports',
+        element: (
+          <PaymentsRoute>
+            <SupportsPage />
+          </PaymentsRoute>
+        ),
+      },
+      {
+        path: 'transparency',
+        element: (
+          <PaymentsRoute>
+            <TransparencyPage />
+          </PaymentsRoute>
+        ),
+      },
       { path: 'reports', element: <ReportsPage /> },
       {
         path: 'admin',

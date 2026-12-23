@@ -14,8 +14,10 @@ import { PageHeader } from '../components/layout/page-header';
 import { LoadingState } from '../components/ui/empty-state';
 import { Notice } from '../components/ui/notice';
 import { ProgressBar } from '../components/ui/progress-bar';
+import { VerifyEmailNotice } from '../components/ui/verify-email-notice';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
+import { usePaymentsEnabled } from '../context/runtime-store';
 import { useRequest } from '../hooks/use-request';
 import type { PetOwner } from '../services/dashboard-service';
 import { petsService } from '../services/pets-service';
@@ -48,6 +50,7 @@ const ownerFor = (user: User): PetOwner | null => {
 
 /** Dashboard of whoever takes care of pets: organization, temporary home or tutor. */
 export function DashboardPage() {
+  const paymentsEnabled = usePaymentsEnabled();
   const managed = useRequest(loadManagedPets);
   const currentUser = useAuthStore((state) => state.currentUser);
   const { organizations, pets, needs } = usePetStore();
@@ -83,10 +86,12 @@ export function DashboardPage() {
   }
 
   const isTutor = currentUser.role === 'pawdrinho';
+  const emailPending = currentUser.emailVerified === false;
+  const raisesMoney = paymentsEnabled && !isTutor;
   const myPets = pets.filter((pet) => managesPet(currentUser, pet));
-  const myNeeds = needs.filter((need) =>
-    myPets.some((pet) => pet.id === need.petId),
-  );
+  const myNeeds = raisesMoney
+    ? needs.filter((need) => myPets.some((pet) => pet.id === need.petId))
+    : [];
   const totalRaised = myNeeds.reduce(
     (sum, need) => sum + need.collectedAmount,
     0,
@@ -172,9 +177,9 @@ export function DashboardPage() {
         <p className="text-muted">
           {[
             count(myPets.length, 'pet', 'pets'),
-            ...(isTutor
-              ? []
-              : [count(myNeeds.length, 'necessidade', 'necessidades')]),
+            ...(raisesMoney
+              ? [count(myNeeds.length, 'necessidade', 'necessidades')]
+              : []),
           ].join(' · ')}
         </p>
       </PageHeader>
@@ -182,8 +187,8 @@ export function DashboardPage() {
       {currentUser.responsibleVerified === false ? (
         <div className="mb-6">
           <Notice tone="warning">
-            Perfil em verificação. Você já pode cadastrar pets; doações e apoios
-            são liberados depois da análise da equipe.
+            Perfil em verificação. Você já pode cadastrar pets; o selo de
+            verificado aparece depois da análise da equipe.
           </Notice>
         </div>
       ) : null}
@@ -206,14 +211,14 @@ export function DashboardPage() {
                 ? 'O que você quer publicar?'
                 : 'Cadastre seu primeiro pet'}
           </h2>
-          {pet ? (
+          {pet && !emailPending ? (
             <div
               aria-label="Tipo de publicação"
-              className={`mt-4 grid gap-2 ${isTutor ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}
+              className={`mt-4 grid gap-2 ${raisesMoney ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}
               role="group"
             >
               {tasks
-                .filter(([value]) => !isTutor || value !== 'need')
+                .filter(([value]) => raisesMoney || value !== 'need')
                 .map(([value, label]) => (
                   <button
                     key={value}
@@ -234,7 +239,13 @@ export function DashboardPage() {
             </div>
           ) : null}
 
-          {form()}
+          {emailPending ? (
+            <div className="mt-5">
+              <VerifyEmailNotice />
+            </div>
+          ) : (
+            form()
+          )}
         </section>
 
         <div className="min-w-0 space-y-10">

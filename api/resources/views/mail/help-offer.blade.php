@@ -7,7 +7,7 @@
 
 **Responda a este e-mail** para falar direto com {{ $helper->name }}.
 
-Combine tudo em lugar público e não envie dinheiro. Se alguém pedir, denuncie pelo site.
+Combine tudo em lugar público e não envie dinheiro por mensagem. Se alguém pedir, denuncie pelo site.
 
 <x-mail::button :url="config('app.frontend_url').'/pets/'.$pet->slug">
 Abrir a caderneta

@@ -24,7 +24,13 @@ Erro RFC7807:
 
 Auth: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`.
 
+- `POST /api/auth/email/verify/{id}/{hash}?expires=&signature=`: confirma o e-mail com os valores do link enviado, valido por 24 horas. Nao exige login. Link vencido ou alterado responde 403.
+- `POST /api/auth/email/resend`: envia outro link, no maximo 1 por minuto e 5 por hora.
+- O usuario traz `email_verified`. Sem e-mail confirmado, criar ou editar pet, criar perfil de ONG ou lar, publicar novidade, pedir ou oferecer ajuda e denunciar respondem 403 ("Confirme seu e-mail para continuar.").
+
 Runtime: `GET /api/runtime`.
+
+- `payments_enabled`: vem de `PAYMENTS_ENABLED` (padrao `false`). Desligado, Needs, Transparency, Donations, Sponsorships e o webhook do Stripe respondem 404 e o pet nao traz `needs`.
 
 Pets: `GET /api/pets`, `GET /api/pets/{slug}`, `POST /api/pets`, `PUT /api/pets/{slug}`, `DELETE /api/pets/{slug}`.
 
@@ -45,8 +51,10 @@ Help: `POST /api/pets/{slug}/help`, `DELETE /api/pets/{slug}/help`, `POST /api/p
 - O pedido aberto aparece em `help_request` no pet. `GET /api/pets?help=1` filtra todos; `help=LOST` filtra um tipo.
 - A oferta envia um e-mail a quem cuida do pet; a resposta vai para quem ofereceu. Uma oferta por pessoa em cada pedido e 20 por dia.
 
-Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `GET /api/feed`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
+Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `DELETE /api/timeline/{id}`, `GET /api/feed`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
 
+- `donation_url` (opcional): vaquinha em um dos sites de `config/fundraisers.php`, com `https` e o endereco completo da campanha. A resposta traz `fundraiser` (`url`, `site`, `published_by`) ou `null`.
+- So quem cuida do pet ou a equipe exclui uma novidade.
 - Cada novidade traz `likes_count`; com login, traz tambem `liked`.
 - `GET /api/feed` exige login e traz, em paginas, as novidades dos pets seguidos com `pet` (`id`, `name`, `slug`).
 

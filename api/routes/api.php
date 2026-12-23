@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DonationController;
+use App\Http\Controllers\Api\EmailConfirmationController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\NeedController;
 use App\Http\Controllers\Api\OrganizationController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\TimelineController;
 use App\Http\Controllers\Api\TimelineLikeController;
 use App\Http\Controllers\Api\TransparencyController;
+use App\Http\Middleware\EnsureEmailConfirmed;
+use App\Http\Middleware\EnsurePaymentsEnabled;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
@@ -23,7 +26,13 @@ Route::prefix('auth')->group(function (): void {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth');
     Route::post('refresh', [AuthController::class, 'refresh'])->middleware('throttle:auth');
 
+    // Works without a login: the link may be opened on another device.
+    Route::post('email/verify/{id}/{hash}', [EmailConfirmationController::class, 'verify'])
+        ->middleware('throttle:auth')
+        ->name('email.verify');
+
     Route::middleware('auth:api')->group(function (): void {
+        Route::post('email/resend', [EmailConfirmationController::class, 'resend'])->middleware('throttle:confirm-email');
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });
@@ -32,15 +41,31 @@ Route::prefix('auth')->group(function (): void {
 Route::get('pets', [PetController::class, 'index']);
 Route::get('pets/{pet:slug}', [PetController::class, 'show']);
 Route::get('pets/{pet:slug}/timeline', [TimelineController::class, 'index']);
-Route::get('pets/{pet:slug}/needs', [NeedController::class, 'index']);
-Route::get('pets/{pet:slug}/transparency', [TransparencyController::class, 'byPet']);
 Route::get('organizations', [OrganizationController::class, 'index']);
 Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show']);
-Route::get('transparency', [TransparencyController::class, 'index']);
-Route::get('transparency/summary', [TransparencyController::class, 'summary']);
 Route::get('runtime', [RuntimeController::class, 'index']);
 Route::get('docs/openapi.yaml', fn () => response()->file(base_path('docs/openapi.yaml')));
-Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle']);
+
+Route::middleware(EnsurePaymentsEnabled::class)->group(function (): void {
+    Route::get('pets/{pet:slug}/needs', [NeedController::class, 'index']);
+    Route::get('pets/{pet:slug}/transparency', [TransparencyController::class, 'byPet']);
+    Route::get('transparency', [TransparencyController::class, 'index']);
+    Route::get('transparency/summary', [TransparencyController::class, 'summary']);
+    Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle']);
+
+    Route::middleware('auth:api')->group(function (): void {
+        Route::post('pets/{pet:slug}/needs', [NeedController::class, 'store']);
+        Route::post('donations', [DonationController::class, 'store']);
+        Route::post('donations/simulate', [DonationController::class, 'simulate']);
+        Route::get('donations/my', [DonationController::class, 'my']);
+        Route::post('sponsorships', [SponsorshipController::class, 'store']);
+        Route::post('sponsorships/checkout', [SponsorshipController::class, 'checkout']);
+        Route::get('sponsorships/my', [SponsorshipController::class, 'my']);
+        Route::patch('sponsorships/{sponsorship}/pause', [SponsorshipController::class, 'pause']);
+        Route::patch('sponsorships/{sponsorship}/resume', [SponsorshipController::class, 'resume']);
+        Route::patch('sponsorships/{sponsorship}/cancel', [SponsorshipController::class, 'cancel']);
+    });
+});
 
 Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function (): void {
     Route::get('organizations', [AdminController::class, 'organizations']);
@@ -53,30 +78,24 @@ Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function ()
 });
 
 Route::middleware('auth:api')->group(function (): void {
-    Route::post('organizations', [ResponsibleProfileController::class, 'storeOrganization']);
-    Route::post('temporary-homes', [ResponsibleProfileController::class, 'storeTemporaryHome']);
-    Route::post('pets', [PetController::class, 'store'])->middleware('throttle:new-pets');
-    Route::put('pets/{pet:slug}', [PetController::class, 'update']);
+    Route::middleware(EnsureEmailConfirmed::class)->group(function (): void {
+        Route::post('organizations', [ResponsibleProfileController::class, 'storeOrganization']);
+        Route::post('temporary-homes', [ResponsibleProfileController::class, 'storeTemporaryHome']);
+        Route::post('pets', [PetController::class, 'store'])->middleware('throttle:new-pets');
+        Route::put('pets/{pet:slug}', [PetController::class, 'update']);
+        Route::post('pets/{pet:slug}/help', [HelpController::class, 'store']);
+        Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
+        Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
+        Route::post('reports', [ReportController::class, 'store']);
+    });
+
     Route::delete('pets/{pet:slug}', [PetController::class, 'destroy']);
-    Route::post('pets/{pet:slug}/help', [HelpController::class, 'store']);
     Route::delete('pets/{pet:slug}/help', [HelpController::class, 'destroy']);
-    Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
     Route::post('pets/{pet:slug}/follow', [PetFollowController::class, 'store']);
     Route::delete('pets/{pet:slug}/follow', [PetFollowController::class, 'destroy']);
-    Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
     Route::get('feed', [TimelineController::class, 'feed']);
+    Route::delete('timeline/{post}', [TimelineController::class, 'destroy']);
     Route::post('timeline/{post}/like', [TimelineLikeController::class, 'store']);
     Route::delete('timeline/{post}/like', [TimelineLikeController::class, 'destroy']);
-    Route::post('pets/{pet:slug}/needs', [NeedController::class, 'store']);
-    Route::post('donations', [DonationController::class, 'store']);
-    Route::post('donations/simulate', [DonationController::class, 'simulate']);
-    Route::get('donations/my', [DonationController::class, 'my']);
-    Route::post('sponsorships', [SponsorshipController::class, 'store']);
-    Route::post('sponsorships/checkout', [SponsorshipController::class, 'checkout']);
-    Route::get('sponsorships/my', [SponsorshipController::class, 'my']);
-    Route::patch('sponsorships/{sponsorship}/pause', [SponsorshipController::class, 'pause']);
-    Route::patch('sponsorships/{sponsorship}/resume', [SponsorshipController::class, 'resume']);
-    Route::patch('sponsorships/{sponsorship}/cancel', [SponsorshipController::class, 'cancel']);
     Route::get('reports/my', [ReportController::class, 'my']);
-    Route::post('reports', [ReportController::class, 'store']);
 });

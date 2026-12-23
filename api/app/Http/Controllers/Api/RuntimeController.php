@@ -16,6 +16,7 @@ class RuntimeController extends Controller
     {
         return $this->success([
             'environment' => app()->environment(),
+            'payments_enabled' => (bool) config('services.payments.enabled'),
             'payment_simulation_enabled' => PaymentSimulation::enabled(),
             'stripe_test_mode' => $this->stripeTestMode(),
         ]);

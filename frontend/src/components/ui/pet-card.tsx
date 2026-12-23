@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { usePaymentsEnabled } from '../../context/runtime-store';
 import type { Pet } from '../../types/domain';
 import {
   helpLabels,
@@ -10,6 +11,7 @@ import { Icon } from './icons';
 import { PetPhoto } from './pet-photo';
 
 export function PetCard({ pet }: { pet: Pet }) {
+  const paymentsEnabled = usePaymentsEnabled();
   const urgent = pet.urgencyLevel === 'high' || pet.urgencyLevel === 'critical';
 
   return (
@@ -48,7 +50,7 @@ export function PetCard({ pet }: { pet: Pet }) {
               {pet.followerCount}
               <span className="sr-only">seguidores</span>
             </span>
-            {pet.tutor ? null : (
+            {pet.tutor || !paymentsEnabled ? null : (
               <span className="flex items-center gap-1" title="Pawdrinhos">
                 <Icon className="size-4" name="heart" />
                 {pet.sponsorCount}

@@ -13,6 +13,10 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Novidades podem levar a uma vaquinha externa em sites conhecidos, com aviso de que o PetGuardian nao recebe nem confere o dinheiro.
+- Quem cuida do pet e a equipe podem excluir novidades (`DELETE /api/timeline/{id}`).
+- Confirmacao de e-mail: sem ela, a conta entra, ve, segue e curte, mas nao publica nem contata. Contas ja existentes foram marcadas como confirmadas.
+- Pagina `/organizations` com a lista de ONGs.
 - Tutores comuns criam, editam e excluem o perfil do proprio pet, sem receber dinheiro.
 - Pedidos de ajuda sem dinheiro (racao, transporte, pet perdido e outros), com filtro na lista e oferta por e-mail.
 - Edicao de pets tambem para ONG e lar temporario.
@@ -49,6 +53,8 @@ All notable changes to this project are documented in this file.
 - Runner de testes programatico no frontend para contornar o problema de resolucao do Vitest no Windows.
 
 ### Changed
+- O PetGuardian deixou de trabalhar com dinheiro: doacoes, apoio mensal, arrecadacao e transparencia ficam desligados por `PAYMENTS_ENABLED=false` (padrao). O codigo e os dados foram mantidos.
+- As boas-vindas passam a ser enviadas depois da confirmacao do e-mail.
 - Enderecos do site em ingles: `/register`, `/supports` e `/responsible-profile`. Quem ja tem `.env` deve trocar `/apoios` por `/supports` nas duas URLs `STRIPE_CHECKOUT_*`.
 - Respostas da API, validacoes, e-mails e dados de exemplo em portugues, com acentos. Quem ja tem `.env` deve usar `APP_LOCALE=pt_BR`.
 - Frontend reorganizado em `api`, `assets`, `components/layout`, `components/ui`, `context`, `data`, `hooks`, `pages`, `routes`, `services` e `utils`.

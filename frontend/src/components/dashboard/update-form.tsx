@@ -11,6 +11,7 @@ export function UpdateForm(props: PetFormProps) {
   const [type, setType] = useState<DashboardTimelineType>('UPDATE');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [donationUrl, setDonationUrl] = useState('');
 
   return (
     <form
@@ -24,6 +25,7 @@ export function UpdateForm(props: PetFormProps) {
               type,
               title,
               content,
+              donationUrl,
             }),
           'Novidade publicada na jornada do pet.',
         );
@@ -64,6 +66,19 @@ export function UpdateForm(props: PetFormProps) {
           value={content}
           onChange={(event) => setContent(event.target.value)}
           required
+        />
+      </FormField>
+      <FormField
+        hint="Cole o endereço completo da campanha. Aceitamos Vakinha, Benfeitoria, Catarse, APOIA.se, Kickante e VOAA."
+        label="Link da vaquinha (opcional)"
+      >
+        <input
+          className="field"
+          maxLength={500}
+          placeholder="https://"
+          type="url"
+          value={donationUrl}
+          onChange={(event) => setDonationUrl(event.target.value)}
         />
       </FormField>
       <SubmitButton label="Publicar novidade" submitting={props.submitting} />

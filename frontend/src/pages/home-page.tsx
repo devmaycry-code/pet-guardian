@@ -23,12 +23,12 @@ const steps = [
     text: 'Escolha um pet e receba as novidades dele no seu feed. Não custa nada.',
   },
   {
-    title: 'Apoie',
-    text: 'Vire Pawdrinho com um valor por mês. Dá para pausar ou cancelar quando quiser.',
+    title: 'Ajude',
+    text: 'Ofereça ração, transporte ou um lar temporário a quem pediu.',
   },
   {
-    title: 'Confira',
-    text: 'Veja as despesas publicadas e a evolução do pet, da chegada ao novo lar.',
+    title: 'Compartilhe a jornada',
+    text: 'Crie o perfil do seu pet e conte cada conquista dele.',
   },
 ];
 
@@ -104,7 +104,7 @@ export function HomePage() {
 
   return (
     <>
-      <title>PetGuardian: acompanhe e apoie animais resgatados</title>
+      <title>PetGuardian: acompanhe e ajude animais</title>
       <section className="bg-care-deep text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-8 pb-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-14 lg:pb-20">
           <div>
@@ -113,8 +113,8 @@ export function HomePage() {
               <span className="text-sun">até o novo lar.</span>
             </h1>
             <p className="mt-5 max-w-lg text-lg text-white/85">
-              Siga a recuperação, apoie todo mês se puder e veja em que o
-              dinheiro foi usado.
+              Siga a recuperação, ajude com o que puder e compartilhe também a
+              história do seu pet.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link className="btn btn-act min-h-13 text-lg" to="/pets">
@@ -122,9 +122,9 @@ export function HomePage() {
               </Link>
               <Link
                 className="btn min-h-13 border-white/45 text-lg hover:bg-white/12"
-                to="/transparency"
+                to="/my-pets"
               >
-                Ver o uso do dinheiro
+                Criar o perfil do meu pet
               </Link>
             </div>
           </div>
@@ -234,7 +234,7 @@ export function HomePage() {
             <h2 className="text-3xl">Você cuida de animais?</h2>
             <p className="mt-2">
               Cadastre sua ONG ou seu lar temporário, publique a rotina dos pets
-              e receba apoio depois da verificação.
+              e ganhe o selo depois da verificação.
             </p>
             <Link
               className="btn mt-5 bg-care-deep text-white hover:bg-care"

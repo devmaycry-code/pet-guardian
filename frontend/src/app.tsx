@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router-dom';
 import { Icon } from './components/ui/icons';
 import { authService } from './services/auth-service';
 import { publicCatalogService } from './services/public-catalog-service';
+import { runtimeService } from './services/runtime-service';
 import { router } from './routes/router';
 
 export function App() {
@@ -14,6 +15,8 @@ export function App() {
 
     void (async () => {
       try {
+        // Tells whether the money endpoints exist before anything asks for them.
+        await runtimeService.load();
         await publicCatalogService.sync();
         await authService.restoreSession();
         if (!cancelled) {

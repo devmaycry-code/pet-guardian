@@ -83,7 +83,7 @@ export function ResponsiblesPanel() {
     if (
       target.verified &&
       !window.confirm(
-        `Revogar a verificação de ${target.name ?? 'este perfil'}? Novos apoios serão bloqueados.`,
+        `Revogar a verificação de ${target.name ?? 'este perfil'}? O selo some do perfil e dos pets.`,
       )
     ) {
       return;

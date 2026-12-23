@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class TimelinePost extends Model
 {
-    protected $fillable = ['pet_id', 'user_id', 'title', 'content', 'type', 'image'];
+    protected $fillable = ['pet_id', 'user_id', 'title', 'content', 'type', 'image', 'donation_url'];
 
     public function user()
     {

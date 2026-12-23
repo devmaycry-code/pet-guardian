@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
 import { useAuthStore } from '../../context/auth-store';
+import { usePaymentsEnabled } from '../../context/runtime-store';
 import { authService } from '../../services/auth-service';
 import type { User } from '../../types/domain';
 import { canAccessNgoDashboard, roleLabels } from '../../utils/access';
 import { Icon, type IconName } from '../ui/icons';
+import { VerifyEmailBanner } from '../ui/verify-email-notice';
 
 interface NavItem {
   to: string;
@@ -25,19 +27,28 @@ const roleItem = (user: User | null): NavItem | null => {
     : null;
 };
 
-const navFor = (user: User | null): NavItem[] => {
+const navFor = (user: User | null, paymentsEnabled: boolean): NavItem[] => {
   const own = roleItem(user);
-  const personal: NavItem[] = user
-    ? [
-        { to: '/following', label: 'Seguindo', icon: 'bookmark' },
-        { to: '/supports', label: 'Apoios', icon: 'heart' },
-      ]
-    : [{ to: '/supports', label: 'Apoiar', icon: 'heart' }];
-
   return [
     { to: '/pets', label: 'Pets', icon: 'paw' },
-    ...personal,
-    { to: '/transparency', label: 'Transparência', icon: 'receipt' },
+    ...(user
+      ? [{ to: '/following', label: 'Seguindo', icon: 'bookmark' } as const]
+      : []),
+    ...(paymentsEnabled
+      ? [
+          {
+            to: '/supports',
+            label: user ? 'Apoios' : 'Apoiar',
+            icon: 'heart',
+          } as const,
+          {
+            to: '/transparency',
+            label: 'Transparência',
+            icon: 'receipt',
+          } as const,
+        ]
+      : []),
+    { to: '/organizations', label: 'ONGs', icon: 'shield' },
     ...(own ? [own] : []),
   ];
 };
@@ -55,10 +66,15 @@ function Logo() {
 
 export function AppShell() {
   const currentUser = useAuthStore((state) => state.currentUser);
-  const nav = navFor(currentUser);
-  // Five items truncate the labels on phones; Transparency stays in the footer.
+  const paymentsEnabled = usePaymentsEnabled();
+  const nav = navFor(currentUser, paymentsEnabled);
+  // Five items truncate the labels on phones; these stay in the footer.
   const tabs =
-    nav.length > 4 ? nav.filter((item) => item.to !== '/transparency') : nav;
+    nav.length > 4
+      ? nav.filter(
+          (item) => !['/transparency', '/organizations'].includes(item.to),
+        )
+      : nav;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -125,6 +141,8 @@ export function AppShell() {
         </div>
       </header>
 
+      <VerifyEmailBanner />
+
       <main className="flex-1" id="content" tabIndex={-1}>
         <Outlet />
       </main>
@@ -141,9 +159,14 @@ export function AppShell() {
             <Link className="hover:underline" to="/pets">
               Conhecer os pets
             </Link>
-            <Link className="hover:underline" to="/transparency">
-              Como o dinheiro é usado
+            <Link className="hover:underline" to="/organizations">
+              Conhecer as ONGs
             </Link>
+            {paymentsEnabled ? (
+              <Link className="hover:underline" to="/transparency">
+                Como o dinheiro é usado
+              </Link>
+            ) : null}
             <Link className="hover:underline" to="/my-pets">
               Criar o perfil do meu pet
             </Link>

@@ -43,7 +43,9 @@ return [
         'checkout_cancel_url' => env('STRIPE_CHECKOUT_CANCEL_URL', 'http://localhost:5173/supports?checkout=cancelled'),
     ],
 
+    // The app does not handle money; the payment code stays available but switched off.
     'payments' => [
+        'enabled' => env('PAYMENTS_ENABLED', false),
         'simulation_enabled' => env('PAYMENT_SIMULATION_ENABLED', false),
     ],
 

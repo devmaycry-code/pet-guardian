@@ -1,7 +1,7 @@
 import { usePetStore } from '../context/pet-store';
 import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from '../api/mappers';
 import { http } from '../api/http';
-import type { Pet, PetSpecies } from '../types/domain';
+import type { Pet, PetSpecies, TimelinePost } from '../types/domain';
 
 /** Empty for tutors: the API links the pet to the signed-in account. */
 export interface PetOwner {
@@ -38,6 +38,7 @@ interface DashboardTimelinePayload {
   title: string;
   content: string;
   type: DashboardTimelineType;
+  donationUrl?: string;
 }
 
 type ApiEnvelope<T> = {
@@ -159,6 +160,10 @@ export const dashboardService = {
     return mappedNeed;
   },
 
+  async removeTimelinePost(post: TimelinePost) {
+    await http.delete(`/timeline/${post.id}`);
+  },
+
   async addTimelinePost(payload: DashboardTimelinePayload) {
     const pet = resolvePet(payload.petId);
 
@@ -172,6 +177,7 @@ export const dashboardService = {
         title: payload.title,
         content: payload.content,
         type: payload.type,
+        donation_url: payload.donationUrl || undefined,
       },
     );
 

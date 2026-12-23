@@ -1,12 +1,12 @@
-<x-mail::message :mail="$message" illustration="welcome" preview="Sua conta está pronta. Veja por onde começar.">
+<x-mail::message :mail="$message" illustration="welcome" preview="Seu e-mail foi confirmado. Veja por onde começar.">
 # Oi, {{ $greeting }}! Sua conta está pronta.
 
 @if ($managesPets)
-Obrigado por cuidar de quem mais precisa. Faltam três passos para seus pets receberem apoio:
+Obrigado por cuidar de quem mais precisa. Estes são os próximos passos:
 
 1. **Complete seu perfil.** Conte quem você é e onde atua.
-2. **Cadastre os pets.** Cada um ganha uma caderneta com fotos, necessidades e jornada.
-3. **Aguarde a verificação.** Nossa equipe confere seu perfil. Depois disso, você já pode receber apoio.
+2. **Cadastre os pets.** Cada um ganha uma caderneta com foto, história e jornada.
+3. **Aguarde a verificação.** Nossa equipe confere seu perfil. Depois disso, ele ganha o selo de verificado.
 
 <x-mail::button :url="config('app.frontend_url').'/responsible-profile'">
 Completar meu perfil
@@ -16,7 +16,7 @@ Aqui todo animal tem uma história para contar: o seu e os que ainda procuram um
 
 1. **Crie o perfil do seu pet.** Publique as novidades dele e, se precisar, peça ajuda.
 2. **Siga outros pets.** Quando houver vacina, fim de tratamento ou adoção, a cartinha chega no seu e-mail.
-3. **Ajude como puder.** Ofereça ração, transporte ou um lar temporário, ou apoie uma ONG verificada.
+3. **Ajude como puder.** Ofereça ração, transporte ou um lar temporário para quem pediu.
 
 <x-mail::button :url="config('app.frontend_url').'/my-pets'">
 Criar o perfil do meu pet
