@@ -24,7 +24,7 @@ class TimelineService
     {
         $posts = TimelinePost::query()
             ->with('pet')
-            ->whereIn('pet_id', $user->followedPets()->select('pets.id'));
+            ->whereIn('pet_id', $user->followedPets()->visible()->select('pets.id'));
 
         return $this->newestWithLikes($posts, $user)->paginate(self::FEED_PER_PAGE);
     }

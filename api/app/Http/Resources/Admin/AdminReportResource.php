@@ -11,6 +11,8 @@ class AdminReportResource extends ReportResource
     {
         return parent::toArray($request) + [
             'target_name' => $this->target_name,
+            'target_slug' => $this->targetPet?->slug,
+            'target_hidden' => $this->targetPet?->hidden_at !== null,
             'reporter_name' => $this->reporter?->name,
             'resolution_note' => $this->resolution_note,
         ];

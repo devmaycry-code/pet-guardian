@@ -1,4 +1,5 @@
 import type {
+  HelpType,
   NeedPriority,
   NeedStatus,
   Pet,
@@ -29,6 +30,22 @@ export const petStatusLabels: Record<PetStatus, string> = {
   memorial: 'Memorial',
 };
 
+/** Personal pets have a home and do not look for sponsors. */
+export const petStatusLabel = (pet: Pick<Pet, 'status' | 'tutor'>): string =>
+  pet.tutor && pet.status === 'available'
+    ? 'Com a família'
+    : petStatusLabels[pet.status];
+
+export const helpLabels: Record<HelpType, string> = {
+  FOOD: 'Precisa de ração',
+  MEDICINE: 'Precisa de remédio',
+  TRANSPORT: 'Precisa de transporte',
+  FOSTER: 'Precisa de lar temporário',
+  LOST: 'Pet perdido',
+  VET: 'Procura veterinário',
+  OTHER: 'Precisa de ajuda',
+};
+
 export const timelineTypeLabels: Record<TimelinePostType, string> = {
   rescue: 'Resgate',
   health: 'Saúde',
@@ -49,6 +66,7 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   missing_accountability: 'Falta de prestação de contas',
   misuse_of_money: 'Uso indevido de dinheiro',
   duplicate_profile: 'Perfil duplicado',
+  money_request: 'Pediu dinheiro',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

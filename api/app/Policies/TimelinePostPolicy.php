@@ -14,6 +14,6 @@ class TimelinePostPolicy
             return true;
         }
 
-        return $pet->organization?->user_id === $user->id || $pet->temporaryHome?->user_id === $user->id;
+        return $pet->isManagedBy($user);
     }
 }

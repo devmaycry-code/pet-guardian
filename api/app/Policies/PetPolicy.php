@@ -10,7 +10,7 @@ class PetPolicy
 {
     public function create(User $user): bool
     {
-        return in_array($user->role, [UserRole::ADMIN, UserRole::ONG, UserRole::TEMPORARY_HOME], true);
+        return in_array($user->role, [UserRole::ADMIN, UserRole::ONG, UserRole::TEMPORARY_HOME, UserRole::USER], true);
     }
 
     public function update(User $user, Pet $pet): bool
@@ -19,7 +19,7 @@ class PetPolicy
             return true;
         }
 
-        return $pet->organization?->user_id === $user->id || $pet->temporaryHome?->user_id === $user->id;
+        return $pet->isManagedBy($user);
     }
 
     public function delete(User $user, Pet $pet): bool

@@ -2,7 +2,10 @@ import { useCallback, useState } from 'react';
 import { EmptyState, LoadingState } from '../components/ui/empty-state';
 import { PageHeader } from '../components/layout/page-header';
 import { PetCard } from '../components/ui/pet-card';
-import { SearchFilterBar } from '../components/ui/search-filter-bar';
+import {
+  SearchFilterBar,
+  type HelpFilter,
+} from '../components/ui/search-filter-bar';
 import { LoadMore } from '../components/ui/load-more';
 import { usePagedList } from '../hooks/use-paged-list';
 import { petStatusOptions, petsService } from '../services/pets-service';
@@ -13,22 +16,28 @@ export function PetsPage() {
   const [species, setSpecies] = useState<'all' | PetSpecies>('all');
   const [status, setStatus] = useState<'all' | PetStatus>('all');
   const [urgency, setUrgency] = useState<'all' | NeedPriority>('all');
+  const [help, setHelp] = useState<HelpFilter>('all');
   const list = usePagedList(
     useCallback(
       (page: number) =>
-        petsService.list({ query, species, status, urgency }, page),
-      [query, species, status, urgency],
+        petsService.list({ query, species, status, urgency, help }, page),
+      [query, species, status, urgency, help],
     ),
   );
   const { items: pets, total, loading, failed } = list;
 
   const hasFilters =
-    query !== '' || species !== 'all' || status !== 'all' || urgency !== 'all';
+    query !== '' ||
+    species !== 'all' ||
+    status !== 'all' ||
+    urgency !== 'all' ||
+    help !== 'all';
   const clearFilters = () => {
     setQuery('');
     setSpecies('all');
     setStatus('all');
     setUrgency('all');
+    setHelp('all');
   };
 
   return (
@@ -38,11 +47,13 @@ export function PetsPage() {
         title="Pets para acompanhar"
       />
       <SearchFilterBar
+        help={help}
         query={query}
         species={species}
         status={status}
         statusOptions={petStatusOptions}
         urgency={urgency}
+        onHelpChange={setHelp}
         onQueryChange={setQuery}
         onSpeciesChange={setSpecies}
         onStatusChange={setStatus}

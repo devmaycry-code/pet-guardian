@@ -7,7 +7,7 @@ import { usePetStore } from '../context/pet-store';
 import { petsService } from '../services/pets-service';
 import { initialAppData } from '../test/app-data';
 import type { User } from '../types/domain';
-import { NgoDashboardPage } from './ngo-dashboard-page';
+import { DashboardPage } from './dashboard-page';
 
 let root: Root;
 let container: HTMLElement;
@@ -23,7 +23,7 @@ const renderFor = async (user: Partial<User>) => {
   await act(async () => {
     root.render(
       <MemoryRouter>
-        <NgoDashboardPage />
+        <DashboardPage />
       </MemoryRouter>,
     );
     await Promise.resolve();
@@ -32,7 +32,7 @@ const renderFor = async (user: Partial<User>) => {
   return container.innerHTML;
 };
 
-describe('NgoDashboardPage', () => {
+describe('DashboardPage', () => {
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     vi.spyOn(petsService, 'managed').mockResolvedValue([]);
@@ -91,6 +91,43 @@ describe('NgoDashboardPage', () => {
     expect(html).toContain('ONG Um');
     expect(html).toContain('PetDaOng');
     expect(html).not.toContain('PetDoLar');
+  });
+
+  it('lets a tutor edit and ask for help, but never raise money', async () => {
+    const user = { id: '7', role: 'pawdrinho' as const };
+    usePetStore.getState().mergeRemotePets([
+      {
+        ...initialAppData.pets[0],
+        id: '30',
+        remoteId: '30',
+        slug: 'do-tutor',
+        name: 'PetDoTutor',
+        organizationId: '',
+        tutor: { id: '7', name: 'Marina' },
+      },
+    ]);
+    const html = await renderFor(user);
+
+    expect(html).toContain('Meus pets');
+    expect(html).not.toContain('PetDaOng');
+    const button = (name: string) =>
+      [...container.querySelectorAll('button')].find(
+        (entry) =>
+          entry.textContent === name ||
+          entry.getAttribute('aria-label') === name,
+      );
+    expect(button('Arrecadar')).toBeUndefined();
+    expect(button('Excluir PetDoTutor')).toBeDefined();
+
+    act(() => button('Pedir ajuda')?.click());
+    expect(container.querySelector('option[value=LOST]')).not.toBeNull();
+
+    act(() => button('Editar PetDoTutor')?.click());
+    expect(container.textContent).toContain('Editar PetDoTutor');
+    expect(button('Salvar alterações')).toBeDefined();
+    expect(container.querySelector<HTMLInputElement>('form input')?.value).toBe(
+      'PetDoTutor',
+    );
   });
 
   it.each([

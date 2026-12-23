@@ -5,9 +5,9 @@ import {
   ReportsPanel,
   ResponsiblesPanel,
 } from '../pages/admin-page';
+import { DashboardPage } from '../pages/dashboard-page';
 import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
-import { NgoDashboardPage } from '../pages/ngo-dashboard-page';
 import { NotFoundPage } from '../pages/not-found-page';
 import { OrganizationPage } from '../pages/organization-page';
 import { FollowingPage } from '../pages/following-page';
@@ -54,7 +54,15 @@ export const router = createBrowserRouter([
           <ProtectedRoute
             allowedRoles={['ngo_manager', 'temporary_home_manager']}
           >
-            <NgoDashboardPage />
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'my-pets',
+        element: (
+          <ProtectedRoute allowedRoles={['pawdrinho']}>
+            <DashboardPage />
           </ProtectedRoute>
         ),
       },

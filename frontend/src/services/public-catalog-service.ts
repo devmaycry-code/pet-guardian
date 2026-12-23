@@ -66,6 +66,8 @@ export const publicCatalogService = {
       mapRemoteTransparencyRecord(record, new Map()),
     );
 
+    // Starts over: pets removed since the last visit must not remain in the browser.
+    usePetStore.getState().clearCatalog();
     usePetStore.getState().mergeRemotePets(pets);
     usePetStore.getState().mergeRemoteOrganizations(organizations);
     usePetStore.getState().mergeRemoteNeeds(needs);

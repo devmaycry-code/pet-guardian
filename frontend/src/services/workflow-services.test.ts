@@ -170,6 +170,15 @@ describe('workflow services', () => {
     await expect(petsService.list()).rejects.toThrow('offline');
   });
 
+  it('forgets a pet that was removed or taken down', async () => {
+    httpMock.http.get.mockRejectedValue({ response: { status: 404 } });
+    await expect(petsService.profile('thor')).resolves.toBeNull();
+    expect(usePetStore.getState().pets.some((pet) => pet.slug === 'thor')).toBe(false);
+
+    httpMock.http.get.mockRejectedValue(new Error('offline'));
+    await expect(petsService.profile('nina')).rejects.toThrow('offline');
+  });
+
   it('loads every page of the managed pets', async () => {
     const page = (current: number, id: number) =>
       response({

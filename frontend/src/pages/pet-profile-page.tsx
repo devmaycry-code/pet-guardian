@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, LoadingState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
+import { HelpCard } from '../components/ui/help-card';
 import { Icon } from '../components/ui/icons';
 import { Ledger } from '../components/ui/ledger';
 import { LetterCard } from '../components/ui/letter-card';
@@ -16,9 +17,10 @@ import { followService } from '../services/follow-service';
 import { apiErrorMessage } from '../api/http';
 import { petsService } from '../services/pets-service';
 import { canFollowPets } from '../utils/access';
+import { count } from '../utils/format';
 import {
   petAnimal,
-  petStatusLabels,
+  petStatusLabel,
   sexLabels,
   sizeLabels,
 } from '../data/labels';
@@ -92,12 +94,20 @@ export function PetProfilePage() {
     ['Idade', pet.estimatedAge],
     ['Porte', sizeLabels[pet.size]],
     ['Cidade', `${pet.city}, ${pet.state}`],
-    ['Situação', petStatusLabels[pet.status]],
+    ['Situação', petStatusLabel(pet)],
   ];
 
   return (
     <div className="page">
       <title>{`${pet.name} | PetGuardian`}</title>
+      {pet.hidden ? (
+        <div className="mb-6">
+          <Notice tone="warning">
+            Este perfil está fora do ar. Só quem cuida do pet e a equipe podem
+            vê-lo.
+          </Notice>
+        </div>
+      ) : null}
       <section className="grid overflow-hidden rounded-2xl border border-line bg-card lg:grid-cols-2">
         <PetPhoto
           className="h-72 w-full sm:h-96 lg:h-full lg:max-h-[38rem]"
@@ -107,7 +117,14 @@ export function PetProfilePage() {
         <div className="flex flex-col p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-5xl md:text-6xl">{pet.name}</h1>
-            <TrustBadge level={pet.trustLevel} owner />
+            {pet.tutor ? (
+              <span className="chip bg-paper text-muted ring-1 ring-line">
+                <Icon className="size-4" name="home" />
+                Perfil de tutor
+              </span>
+            ) : (
+              <TrustBadge level={pet.trustLevel} owner />
+            )}
           </div>
           <dl className="ruled order-last mt-4 lg:order-none">
             {facts.map(([label, value]) => (
@@ -126,6 +143,8 @@ export function PetProfilePage() {
                   >
                     {organization.name}
                   </Link>
+                ) : pet.tutor ? (
+                  `${pet.tutor.name}, tutor(a)`
                 ) : (
                   'Lar temporário'
                 )}
@@ -134,15 +153,12 @@ export function PetProfilePage() {
           </dl>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {awaitingVerification ? (
+            {pet.tutor ? null : awaitingVerification ? (
               <button className="btn btn-act" disabled type="button">
                 Apoiar {pet.name}
               </button>
             ) : (
-              <Link
-                className="btn btn-act"
-                to={`/supports?pet=${pet.slug}`}
-              >
+              <Link className="btn btn-act" to={`/supports?pet=${pet.slug}`}>
                 <Icon name="heart" />
                 Apoiar {pet.name}
               </Link>
@@ -172,7 +188,7 @@ export function PetProfilePage() {
             )}
           </div>
           <div className="mt-3 space-y-3">
-            {awaitingVerification ? (
+            {awaitingVerification && !pet.tutor ? (
               <Notice>
                 O apoio será liberado quando a equipe verificar quem cuida deste
                 pet.
@@ -181,13 +197,18 @@ export function PetProfilePage() {
             <FormError message={followError} />
             <p className="text-sm text-muted">
               {pet.followerCount}{' '}
-              {pet.followerCount === 1 ? 'pessoa segue' : 'pessoas seguem'} ·{' '}
-              {pet.sponsorCount}{' '}
-              {pet.sponsorCount === 1 ? 'Pawdrinho' : 'Pawdrinhos'}
+              {pet.followerCount === 1 ? 'pessoa segue' : 'pessoas seguem'}
+              {pet.tutor
+                ? ''
+                : ` · ${count(pet.sponsorCount, 'Pawdrinho', 'Pawdrinhos')}`}
             </p>
           </div>
         </div>
       </section>
+
+      {pet.help ? (
+        <HelpCard help={pet.help} pet={pet} user={currentUser} />
+      ) : null}
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.45fr_1fr]">
         <div className="space-y-12">
@@ -201,20 +222,22 @@ export function PetProfilePage() {
             </div>
           </section>
 
-          <section>
-            <h2 className="mb-5 text-3xl">Do que precisa</h2>
-            {needs.length ? (
-              <div className="grid gap-4">
-                {needs.map((need) => (
-                  <NeedCard key={need.id} need={need} />
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted">
-                Nenhuma necessidade aberta no momento.
-              </p>
-            )}
-          </section>
+          {pet.tutor ? null : (
+            <section>
+              <h2 className="mb-5 text-3xl">Do que precisa</h2>
+              {needs.length ? (
+                <div className="grid gap-4">
+                  {needs.map((need) => (
+                    <NeedCard key={need.id} need={need} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted">
+                  Nenhuma necessidade aberta no momento.
+                </p>
+              )}
+            </section>
+          )}
 
           <section>
             <h2 className="mb-6 text-3xl">Jornada</h2>
@@ -230,14 +253,18 @@ export function PetProfilePage() {
         </div>
 
         <aside className="space-y-10">
-          <section className="panel">
-            <h2 className="mb-4 text-2xl">Uso do dinheiro</h2>
-            {transparency.length ? (
-              <Ledger records={transparency} />
-            ) : (
-              <p className="text-muted">Nenhuma despesa publicada até agora.</p>
-            )}
-          </section>
+          {pet.tutor ? null : (
+            <section className="panel">
+              <h2 className="mb-4 text-2xl">Uso do dinheiro</h2>
+              {transparency.length ? (
+                <Ledger records={transparency} />
+              ) : (
+                <p className="text-muted">
+                  Nenhuma despesa publicada até agora.
+                </p>
+              )}
+            </section>
+          )}
 
           {letters.length ? (
             <section>

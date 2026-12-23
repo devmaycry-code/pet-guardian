@@ -5,6 +5,7 @@ namespace App\Http\Requests\Donation;
 use App\Models\Pet;
 use App\Services\Fraud\FraudScreeningService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreDonationRequest extends FormRequest
@@ -17,7 +18,7 @@ class StoreDonationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pet_id' => ['required', 'exists:pets,id'],
+            'pet_id' => ['required', Rule::exists('pets', 'id')->whereNull('hidden_at')],
             'pet_need_id' => ['nullable', 'exists:pet_needs,id'],
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', 'string', 'max:60'],

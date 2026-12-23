@@ -39,7 +39,7 @@ class PetController extends Controller
         $avatarFile = $request->file('avatar_file');
         unset($data['avatar_file']);
 
-        $pet = $this->petService->create($data);
+        $pet = $this->petService->create($data, $request->user('api'));
 
         if ($avatarFile instanceof UploadedFile) {
             $pet = $this->attachAvatar($pet, $avatarFile);
@@ -54,7 +54,7 @@ class PetController extends Controller
         $avatarFile = $request->file('avatar_file');
         unset($data['avatar_file']);
 
-        $pet = $this->petService->update($pet, $data);
+        $pet = $this->petService->update($pet, $data, $request->user('api'));
 
         if ($avatarFile instanceof UploadedFile) {
             $pet = $this->attachAvatar($pet, $avatarFile);

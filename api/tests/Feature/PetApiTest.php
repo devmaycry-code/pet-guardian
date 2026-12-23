@@ -85,6 +85,6 @@ class PetApiTest extends TestCase
         $this->assertStringContainsString('/storage/pets/', $avatarUrl);
         $this->assertNotEmpty(Storage::disk('public')->allFiles('pets/1/avatars'));
 
-        $this->actingAs($regularUser, 'api')->postJson('/api/pets', $payload + ['slug' => 'luna-2'])->assertForbidden();
+        $this->actingAs($regularUser, 'api')->postJson('/api/pets', $payload + ['slug' => 'luna-2'])->assertUnprocessable();
     }
 }

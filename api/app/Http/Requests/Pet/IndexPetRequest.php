@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Pet;
 
+use App\Enums\HelpType;
 use App\Enums\PetSpecies;
 use App\Enums\PetStatus;
 use App\Enums\UrgencyLevel;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class IndexPetRequest extends FormRequest
@@ -35,6 +37,8 @@ class IndexPetRequest extends FormRequest
             'sort' => ['nullable', 'in:latest,urgency'],
             'followed' => ['nullable', 'boolean'],
             'managed' => ['nullable', 'boolean'],
+            'help' => ['nullable', Rule::in(['1', ...array_column(HelpType::cases(), 'value')])],
+            'supportable' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ];

@@ -3,24 +3,26 @@ import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from '../api/
 import { http } from '../api/http';
 import type { Pet, PetSpecies } from '../types/domain';
 
-type PetOwner =
-  | { organizationId: string; temporaryHomeId?: undefined }
-  | { temporaryHomeId: string; organizationId?: undefined };
+/** Empty for tutors: the API links the pet to the signed-in account. */
+export interface PetOwner {
+  organizationId?: string;
+  temporaryHomeId?: string;
+}
 
-type DashboardPetPayload = PetOwner & {
+interface PetDetails {
   name: string;
   species: PetSpecies;
   speciesName?: string;
   wild?: boolean;
   sex?: Pet['sex'];
   age?: string;
-  size?: 'small' | 'medium' | 'large';
+  size?: Pet['size'];
   city: string;
   state: string;
   summary: string;
   story: string;
   avatarFile?: File | null;
-};
+}
 
 interface DashboardNeedPayload {
   petId: string;
@@ -42,77 +44,86 @@ type ApiEnvelope<T> = {
   result?: T;
 };
 
+type ApiPet = Parameters<typeof mapRemotePetToPet>[0];
+
 const resolvePet = (petId: string) =>
   usePetStore
     .getState()
     .pets.find((pet) => pet.id === petId || pet.remoteId === petId) ?? null;
 
-const buildPetDraft = (payload: DashboardPetPayload) => ({
-  sex: payload.sex ?? 'female',
-  estimatedAge: payload.age?.trim() || 'Idade não informada',
+const ownerFields = (payload: PetOwner): Record<string, number> => {
+  if (payload.organizationId) {
+    return { organization_id: Number(payload.organizationId) };
+  }
+  return payload.temporaryHomeId ? { temporary_home_id: Number(payload.temporaryHomeId) } : {};
+};
+
+const petFields = (payload: PetDetails) => ({
+  name: payload.name,
+  species: payload.species,
+  species_name: payload.speciesName || null,
+  wild: payload.wild ?? false,
+  gender: payload.sex ?? 'female',
+  age: payload.age?.trim() || 'Idade não informada',
   size: payload.size ?? 'medium',
+  story: payload.story,
+  rescue_story: payload.summary,
+  city: payload.city,
+  state: payload.state,
 });
 
-const buildPetRequestBody = (
-  payload: DashboardPetPayload,
-  draft: ReturnType<typeof buildPetDraft>,
+const toFormData = (
+  fields: Record<string, string | number | boolean | null>,
+  avatarFile: File,
 ) => {
-  const [ownerField, ownerId] = payload.organizationId
-    ? (['organization_id', payload.organizationId] as const)
-    : (['temporary_home_id', payload.temporaryHomeId ?? ''] as const);
-
-  if (!payload.avatarFile) {
-    return {
-      [ownerField]: Number(ownerId),
-      name: payload.name,
-      species: payload.species,
-      species_name: payload.speciesName || null,
-      wild: payload.wild ?? false,
-      gender: draft.sex,
-      age: draft.estimatedAge,
-      size: draft.size,
-      story: payload.story,
-      rescue_story: payload.summary,
-      city: payload.city,
-      state: payload.state,
-    };
-  }
-
   const formData = new FormData();
 
-  formData.append(ownerField, ownerId);
-  formData.append('name', payload.name);
-  formData.append('species', payload.species);
-  formData.append('species_name', payload.speciesName ?? '');
-  formData.append('wild', payload.wild ? '1' : '0');
-  formData.append('gender', draft.sex);
-  formData.append('age', draft.estimatedAge);
-  formData.append('size', draft.size);
-  formData.append('story', payload.story);
-  formData.append('rescue_story', payload.summary);
-  formData.append('city', payload.city);
-  formData.append('state', payload.state);
-  formData.append('avatar_file', payload.avatarFile);
+  for (const [key, value] of Object.entries(fields)) {
+    formData.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value ?? ''));
+  }
+  formData.append('avatar_file', avatarFile);
 
   return formData;
 };
 
+const storePet = (remotePet: ApiPet | undefined) => {
+  if (!remotePet) {
+    throw new Error('A API nao retornou o pet.');
+  }
+
+  const pet = mapRemotePetToPet(remotePet);
+  usePetStore.getState().mergeRemotePets([pet]);
+  return pet;
+};
+
 export const dashboardService = {
-  async createPet(payload: DashboardPetPayload) {
-    const draft = buildPetDraft(payload);
-    const response = await http.post<ApiEnvelope<Parameters<typeof mapRemotePetToPet>[0]>>(
+  async createPet(payload: PetDetails & PetOwner) {
+    const fields = { ...ownerFields(payload), ...petFields(payload) };
+    const response = await http.post<ApiEnvelope<ApiPet>>(
       '/pets',
-      buildPetRequestBody(payload, draft),
+      payload.avatarFile ? toFormData(fields, payload.avatarFile) : fields,
     );
 
-    const remotePet = response.data?.result;
-    if (!remotePet) {
-      throw new Error('A API nao retornou o pet criado.');
-    }
+    return storePet(response.data?.result);
+  },
 
-    const mappedPet = mapRemotePetToPet(remotePet);
-    usePetStore.getState().mergeRemotePets([mappedPet]);
-    return mappedPet;
+  async updatePet(pet: Pet, payload: PetDetails) {
+    const url = `/pets/${pet.slug}`;
+    const fields = petFields(payload);
+    // PHP only reads uploaded files in POST requests.
+    const response = payload.avatarFile
+      ? await http.post<ApiEnvelope<ApiPet>>(
+          url,
+          toFormData({ ...fields, _method: 'PUT' }, payload.avatarFile),
+        )
+      : await http.put<ApiEnvelope<ApiPet>>(url, fields);
+
+    return storePet(response.data?.result);
+  },
+
+  async removePet(pet: Pet) {
+    await http.delete(`/pets/${pet.slug}`);
+    usePetStore.getState().removePet(pet.id);
   },
 
   async addNeed(payload: DashboardNeedPayload) {

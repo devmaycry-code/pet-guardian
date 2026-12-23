@@ -14,6 +14,7 @@ class OrganizationService
 
     public function show(Organization $organization): Organization
     {
-        return $organization->load(['pets.organization', 'user'])->loadCount('pets');
+        return $organization->load(['pets' => fn ($pets) => $pets->visible()->with(['organization', 'openHelpRequest']), 'user'])
+            ->loadCount(['pets' => fn ($pets) => $pets->visible()]);
     }
 }

@@ -16,6 +16,10 @@ const roleItem = (user: User | null): NavItem | null => {
     return { to: '/admin', label: 'Análise', icon: 'board' };
   }
 
+  if (user?.role === 'pawdrinho') {
+    return { to: '/my-pets', label: 'Meus pets', icon: 'home' };
+  }
+
   return canAccessNgoDashboard(user)
     ? { to: '/ngo/dashboard', label: 'Painel', icon: 'board' }
     : null;
@@ -139,6 +143,9 @@ export function AppShell() {
             </Link>
             <Link className="hover:underline" to="/transparency">
               Como o dinheiro é usado
+            </Link>
+            <Link className="hover:underline" to="/my-pets">
+              Criar o perfil do meu pet
             </Link>
             <Link className="hover:underline" to="/register">
               Cadastrar ONG ou lar temporário

@@ -12,14 +12,14 @@ Obrigado por cuidar de quem mais precisa. Faltam três passos para seus pets rec
 Completar meu perfil
 </x-mail::button>
 @else
-Aqui você acompanha de perto a história de animais resgatados, do primeiro cuidado até o novo lar.
+Aqui todo animal tem uma história para contar: o seu e os que ainda procuram um lar.
 
-1. **Siga um pet.** Quando houver vacina, fim de tratamento ou adoção, a cartinha dele chega no seu e-mail.
-2. **Leia a caderneta.** Nela estão as vacinas, as necessidades e cada passo da jornada.
-3. **Veja como o dinheiro foi usado.** As contas ficam abertas para todo mundo.
+1. **Crie o perfil do seu pet.** Publique as novidades dele e, se precisar, peça ajuda.
+2. **Siga outros pets.** Quando houver vacina, fim de tratamento ou adoção, a cartinha chega no seu e-mail.
+3. **Ajude como puder.** Ofereça ração, transporte ou um lar temporário, ou apoie uma ONG verificada.
 
-<x-mail::button :url="config('app.frontend_url').'/pets'">
-Conhecer os pets
+<x-mail::button :url="config('app.frontend_url').'/my-pets'">
+Criar o perfil do meu pet
 </x-mail::button>
 @endif
 

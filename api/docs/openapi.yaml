@@ -27,9 +27,9 @@ paths:
       summary: Expose runtime flags
   /api/pets:
     get:
-      summary: List public pets, filtered by species, status and urgency_level, searching name, city and animal; followed and managed require a token
+      summary: List public pets, filtered by species, status and urgency_level, searching name, city and animal; help and supportable filters; followed and managed require a token
     post:
-      summary: Create a pet of any species; the server builds the slug; wild animals require a verified organization
+      summary: Create a pet of any species, personal for common accounts; the server builds the slug; wild animals require a verified organization
       security:
         - bearerAuth: []
   /api/pets/{slug}:
@@ -74,6 +74,20 @@ paths:
   /api/pets/{slug}/transparency:
     get:
       summary: List transparency records for a pet
+  /api/pets/{slug}/help:
+    post:
+      summary: Open a help request without money (FOOD, MEDICINE, TRANSPORT, FOSTER, LOST, VET or OTHER); one open per pet
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Close the open help request
+      security:
+        - bearerAuth: []
+  /api/pets/{slug}/help/offers:
+    post:
+      summary: Offer help; e-mails the caretaker, who can answer the helper. Once per request, 20 per day
+      security:
+        - bearerAuth: []
   /api/pets/{slug}/follow:
     post:
       summary: Follow a pet
@@ -113,6 +127,11 @@ paths:
   /api/admin/temporary-homes/{temporaryHome}/verification:
     patch:
       summary: Verify or revoke a temporary home (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/pets/{pet}/visibility:
+    patch:
+      summary: Take a pet profile down or bring it back (admin)
       security:
         - bearerAuth: []
   /api/admin/reports:

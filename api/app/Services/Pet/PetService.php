@@ -4,22 +4,28 @@ namespace App\Services\Pet;
 
 use App\Enums\PetLetterEvent;
 use App\Enums\PetStatus;
+use App\Enums\UrgencyLevel;
+use App\Enums\UserRole;
 use App\Jobs\GeneratePetLetterJob;
 use App\Models\Pet;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class PetService
 {
+    /** Fields that rank pets, notify followers or load outside images stay out of the tutors' reach. */
+    private const NOT_FOR_TUTORS = ['status', 'urgency_level', 'avatar'];
+
     /**
      * @param  User|null  $viewer  required by the `followed` and `managed` filters
      */
     public function list(array $filters = [], ?User $viewer = null): LengthAwarePaginator
     {
         return Pet::query()
-            ->with(['organization', 'needs', 'letters'])
+            ->with(['organization', 'tutor', 'openHelpRequest', 'needs', 'letters'])
             ->withCount(['followers', 'sponsorships'])
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->whereAny(
                 ['name', 'city', 'species_name'],
@@ -35,6 +41,13 @@ class PetService
             ->when($filters['managed'] ?? false, fn ($query) => $query->where(fn ($managed) => $managed
                 ->whereRelation('organization', 'user_id', $viewer?->id)
                 ->orWhereRelation('temporaryHome', 'user_id', $viewer?->id)
+                ->orWhere('user_id', $viewer?->id)
+            ), fn ($query) => $query->visible())
+            ->when($filters['help'] ?? null, fn ($query, $help) => $query->whereHas(
+                'openHelpRequest', fn ($request) => $request->when($help !== '1', fn ($typed) => $typed->where('type', $help))
+            ))
+            ->when($filters['supportable'] ?? false, fn ($query) => $query->where(fn ($funded) => $funded
+                ->whereNotNull('organization_id')->orWhereNotNull('temporary_home_id')
             ))
             ->when(($filters['sort'] ?? null) === 'urgency', fn ($query) => $query
                 ->whereNotIn('status', [PetStatus::ADOPTED, PetStatus::MEMORIAL])
@@ -47,12 +60,16 @@ class PetService
 
     public function show(Pet $pet): Pet
     {
-        return $pet->load(['organization', 'temporaryHome', 'needs', 'timelinePosts', 'letters'])
+        return $pet->load(['organization', 'temporaryHome', 'tutor', 'openHelpRequest', 'needs', 'timelinePosts', 'letters'])
             ->loadCount(['followers', 'sponsorships']);
     }
 
-    public function create(array $data): Pet
+    public function create(array $data, User $author): Pet
     {
+        if ($author->role === UserRole::USER) {
+            $data = ['user_id' => $author->id, 'urgency_level' => UrgencyLevel::LOW] + Arr::except($data, self::NOT_FOR_TUTORS);
+        }
+
         $base = Str::slug($data['name']);
         $withSuffix = fn (): string => ($base ?: 'pet').'-'.Str::lower(Str::random(6));
         $slug = $base === '' || Pet::query()->where('slug', $base)->exists() ? $withSuffix() : $base;
@@ -64,11 +81,16 @@ class PetService
             $pet = Pet::create($data + ['slug' => $withSuffix()]);
         }
 
-        return $pet->load('organization')->loadCount(['followers', 'sponsorships']);
+        // Brings the defaults filled in by the database.
+        return $pet->refresh();
     }
 
-    public function update(Pet $pet, array $data): Pet
+    public function update(Pet $pet, array $data, User $author): Pet
     {
+        if ($pet->belongsToTutor() && $author->role !== UserRole::ADMIN) {
+            $data = Arr::except($data, self::NOT_FOR_TUTORS);
+        }
+
         // A new species must not keep the name of the previous one.
         if (isset($data['species']) && $data['species'] !== $pet->species->value) {
             $data += ['species_name' => null];

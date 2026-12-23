@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DonationController;
+use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\NeedController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PetController;
@@ -46,6 +47,7 @@ Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function ()
     Route::patch('organizations/{organization}/verification', [AdminController::class, 'verifyOrganization']);
     Route::get('temporary-homes', [AdminController::class, 'temporaryHomes']);
     Route::patch('temporary-homes/{temporaryHome}/verification', [AdminController::class, 'verifyTemporaryHome']);
+    Route::patch('pets/{pet}/visibility', [AdminController::class, 'petVisibility']);
     Route::get('reports', [AdminController::class, 'reports']);
     Route::patch('reports/{report}', [AdminController::class, 'updateReport']);
 });
@@ -53,9 +55,12 @@ Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function ()
 Route::middleware('auth:api')->group(function (): void {
     Route::post('organizations', [ResponsibleProfileController::class, 'storeOrganization']);
     Route::post('temporary-homes', [ResponsibleProfileController::class, 'storeTemporaryHome']);
-    Route::post('pets', [PetController::class, 'store']);
+    Route::post('pets', [PetController::class, 'store'])->middleware('throttle:new-pets');
     Route::put('pets/{pet:slug}', [PetController::class, 'update']);
     Route::delete('pets/{pet:slug}', [PetController::class, 'destroy']);
+    Route::post('pets/{pet:slug}/help', [HelpController::class, 'store']);
+    Route::delete('pets/{pet:slug}/help', [HelpController::class, 'destroy']);
+    Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
     Route::post('pets/{pet:slug}/follow', [PetFollowController::class, 'store']);
     Route::delete('pets/{pet:slug}/follow', [PetFollowController::class, 'destroy']);
     Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);

@@ -16,7 +16,8 @@ Este documento lista os proximos passos reais do projeto. O que ja foi entregue 
 
 ## Rede social
 
-- Permitir que tutores comuns criem o perfil do proprio animal, sem receber doacoes nem apoio.
+- Arrecadacao para pet de tutor por meio de uma ONG verificada, que recebe o valor e publica os comprovantes.
+- Confirmar o e-mail das contas, para que quem cuida do pet consiga responder a quem ofereceu ajuda.
 - Comentarios nas novidades, com denuncia e moderacao.
 
 ## Prioridade 1

@@ -38,6 +38,11 @@ class ReviewService
         return $target->refresh()->load('user');
     }
 
+    public function setPetHidden(Pet $pet, bool $hidden): void
+    {
+        $pet->forceFill(['hidden_at' => $hidden ? now() : null])->save();
+    }
+
     public function reports(?ReportStatus $status): LengthAwarePaginator
     {
         $reports = Report::query()
@@ -74,14 +79,17 @@ class ReviewService
     {
         $ids = fn (string $type) => $reports->where('target_type', $type)->pluck('target_id');
 
+        $pets = Pet::query()->whereKey($ids('pet'))->get(['id', 'name', 'slug', 'hidden_at'])->keyBy('id');
         $names = [
-            'pet' => Pet::query()->whereKey($ids('pet'))->pluck('name', 'id'),
+            'pet' => $pets->map->name,
             'organization' => Organization::query()->whereKey($ids('organization'))->pluck('name', 'id'),
             'temporary_home' => TemporaryHome::query()->whereKey($ids('temporary_home'))->with('user')->get()
                 ->mapWithKeys(fn (TemporaryHome $home) => [$home->id => $home->user?->name]),
         ];
 
-        $reports->each(function (Report $report) use ($names): void {
+        $reports->each(function (Report $report) use ($names, $pets): void {
+            // Not a column: a relation-like value that only the admin list shows.
+            $report->setRelation('targetPet', $report->target_type === 'pet' ? $pets->get($report->target_id) : null);
             $report->target_name = $names[$report->target_type][$report->target_id] ?? null;
             $report->syncOriginalAttribute('target_name');
         });

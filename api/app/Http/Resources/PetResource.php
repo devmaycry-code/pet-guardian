@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 class PetResource extends JsonResource
 {
@@ -33,6 +34,12 @@ class PetResource extends JsonResource
             'sponsorships_count' => $this->sponsorships_count,
             'organization' => new OrganizationResource($this->whenLoaded('organization')),
             'temporary_home' => new TemporaryHomeResource($this->whenLoaded('temporaryHome')),
+            // Only the first name of a tutor is public.
+            'tutor' => $this->whenLoaded('tutor', fn (): ?array => $this->belongsToTutor()
+                ? ['id' => $this->tutor->id, 'name' => Str::before($this->tutor->name, ' ')]
+                : null),
+            'help_request' => new HelpRequestResource($this->whenLoaded('openHelpRequest')),
+            'hidden' => $this->hidden_at !== null,
             'needs' => PetNeedResource::collection($this->whenLoaded('needs')),
             'timeline' => TimelinePostResource::collection($this->whenLoaded('timelinePosts')),
             'letters' => PetLetterResource::collection($this->whenLoaded('letters')),

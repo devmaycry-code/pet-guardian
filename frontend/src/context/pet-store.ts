@@ -16,6 +16,7 @@ import type {
 interface PetStoreState extends AppDataState {
   followPet: (petId: string) => void;
   unfollowPet: (petId: string) => void;
+  removePet: (petId: string) => void;
   mergeRemotePets: (pets: Pet[]) => void;
   mergeRemoteOrganizations: (organizations: Organization[]) => void;
   mergeRemoteNeeds: (needs: Need[]) => void;
@@ -102,6 +103,8 @@ export const usePetStore = create<PetStoreState>()(
             }),
           ),
         })),
+      removePet: (petId) =>
+        set((state) => ({ pets: state.pets.filter((pet) => pet.id !== petId) })),
       mergeRemoteOrganizations: (remoteOrganizations) =>
         set((state) => ({
           organizations: mergeById(state.organizations, remoteOrganizations),

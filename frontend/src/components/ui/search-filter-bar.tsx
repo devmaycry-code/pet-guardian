@@ -1,5 +1,11 @@
-import type { NeedPriority, PetSpecies, PetStatus } from '../../types/domain';
+import type {
+  HelpType,
+  NeedPriority,
+  PetSpecies,
+  PetStatus,
+} from '../../types/domain';
 import {
+  helpLabels,
   needPriorityLabels,
   petStatusLabels,
   speciesLabels,
@@ -8,7 +14,11 @@ import { Icon } from './icons';
 
 type Species = 'all' | PetSpecies;
 
+export type HelpFilter = 'all' | '1' | HelpType;
+
 interface SearchFilterBarProps {
+  help: HelpFilter;
+  onHelpChange: (value: HelpFilter) => void;
   query: string;
   species: Species;
   status: 'all' | PetStatus;
@@ -23,7 +33,7 @@ interface SearchFilterBarProps {
 export function SearchFilterBar(props: SearchFilterBarProps) {
   return (
     <div
-      className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_auto_auto_auto]"
+      className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_auto_auto_auto_auto]"
       role="search"
     >
       <div className="relative col-span-2 lg:col-span-1">
@@ -42,7 +52,7 @@ export function SearchFilterBar(props: SearchFilterBarProps) {
       </div>
       <select
         aria-label="Animal"
-        className="field col-span-2 lg:col-span-1"
+        className="field"
         value={props.species}
         onChange={(event) =>
           props.onSpeciesChange(event.target.value as Species)
@@ -54,6 +64,24 @@ export function SearchFilterBar(props: SearchFilterBarProps) {
             {label}
           </option>
         ))}
+      </select>
+      <select
+        aria-label="Pedidos de ajuda"
+        className="field"
+        value={props.help}
+        onChange={(event) =>
+          props.onHelpChange(event.target.value as HelpFilter)
+        }
+      >
+        <option value="all">Ajuda</option>
+        <option value="1">Qualquer pedido de ajuda</option>
+        {Object.entries(helpLabels)
+          .filter(([value]) => value !== 'OTHER')
+          .map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
       </select>
       <select
         aria-label="Situação"

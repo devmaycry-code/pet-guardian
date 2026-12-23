@@ -17,6 +17,12 @@ trait ValidatesPetOwnership
         return $this->user()?->role === UserRole::ADMIN;
     }
 
+    /** Common accounts register their own pets, without an organization or home. */
+    protected function isTutor(): bool
+    {
+        return $this->user()?->role === UserRole::USER;
+    }
+
     protected function requireVerifiedOrganizationForWild(Validator $validator, bool $wild, mixed $organizationId): void
     {
         if (! $wild || $this->isAdmin()) {

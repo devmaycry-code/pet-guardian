@@ -35,7 +35,7 @@ class StorePetRequest extends FormRequest
         return [
             'organization_id' => [
                 'nullable',
-                Rule::requiredIf(fn (): bool => ! $this->isAdmin() && ! $this->filled('temporary_home_id')),
+                Rule::requiredIf(fn (): bool => ! $this->isAdmin() && ! $this->isTutor() && ! $this->filled('temporary_home_id')),
                 $this->ownedBy('organizations', 'organization_id'),
             ],
             'temporary_home_id' => ['nullable', $this->ownedBy('temporary_homes', 'temporary_home_id')],

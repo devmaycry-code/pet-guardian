@@ -1,5 +1,6 @@
 import { usePetStore } from '../context/pet-store';
 import type {
+  HelpType,
   Need,
   NeedPriority,
   Pet,
@@ -24,6 +25,9 @@ export interface PetFilters {
   species?: 'all' | PetSpecies;
   status?: 'all' | PetStatus;
   urgency?: 'all' | NeedPriority;
+  help?: 'all' | '1' | HelpType;
+  /** Leaves out personal pets, which never receive money. */
+  supportable?: boolean;
 }
 
 type ApiEnvelope<T> = {
@@ -98,6 +102,9 @@ export const petsService = {
           ? apiStatus[filters.status]
           : undefined,
       urgency_level: chosen(filters.urgency)?.toUpperCase(),
+      help: chosen(filters.help),
+      // Only rescued pets look for sponsors, although the API status is the same.
+      supportable: filters.supportable || filters.status === 'available' ? 1 : undefined,
       page,
     });
   },
@@ -140,14 +147,14 @@ export const petsService = {
   },
 
   async profile(slug: string): Promise<PetProfileData | null> {
+    // Public routes; the token tells which posts the user liked and opens the caretaker's hidden pets.
     try {
       const [petResponse, needsResponse, timelineResponse, transparencyResponse] =
         await Promise.all([
-          publicHttp.get<ApiEnvelope<ApiPet>>(`/pets/${slug}`),
-          publicHttp.get<ApiEnvelope<ApiNeed[]>>(`/pets/${slug}/needs`),
-          // Public route; the token only tells which posts the user liked.
+          http.get<ApiEnvelope<ApiPet>>(`/pets/${slug}`),
+          http.get<ApiEnvelope<ApiNeed[]>>(`/pets/${slug}/needs`),
           http.get<ApiEnvelope<ApiTimelinePost[]>>(`/pets/${slug}/timeline`),
-          publicHttp.get<ApiEnvelope<ApiTransparencyRecord[]>>(`/pets/${slug}/transparency`),
+          http.get<ApiEnvelope<ApiTransparencyRecord[]>>(`/pets/${slug}/transparency`),
         ]);
 
       const remotePet = petResponse.data?.result;
@@ -196,44 +203,18 @@ export const petsService = {
           transparency: mappedTransparency,
         };
       }
-    } catch {
-      // Local fallback below.
+    } catch (error) {
+      if ((error as { response?: { status?: number } }).response?.status !== 404) {
+        throw error;
+      }
     }
 
-    const localPet = usePetStore.getState().pets.find((entry) => entry.slug === slug);
-
-    if (!localPet) {
-      return null;
+    // A copy kept in the browser could bring back a pet that was removed.
+    const removed = usePetStore.getState().pets.find((entry) => entry.slug === slug);
+    if (removed) {
+      usePetStore.getState().removePet(removed.id);
     }
 
-    const localOrganization = usePetStore
-      .getState()
-      .organizations.find((entry) => entry.id === localPet.organizationId);
-    const localNeeds = usePetStore.getState().needs.filter((need) => need.petId === localPet.id);
-    const localTimeline = usePetStore
-      .getState()
-      .timelinePosts.filter((entry) => entry.petId === localPet.id);
-    const localLetters = usePetStore.getState().petLetters.filter((entry) => entry.petId === localPet.id);
-    const localTransparency = usePetStore
-      .getState()
-      .transparencyRecords.filter((entry) => entry.petId === localPet.id);
-
-    return {
-      pet: localPet,
-      organization: localOrganization
-        ? {
-            id: localOrganization.id,
-            slug: localOrganization.slug,
-            name: localOrganization.name,
-            description: localOrganization.description,
-            city: localOrganization.city,
-            state: localOrganization.state,
-          }
-        : null,
-      needs: localNeeds,
-      timeline: localTimeline,
-      letters: localLetters,
-      transparency: localTransparency,
-    };
+    return null;
   },
 };

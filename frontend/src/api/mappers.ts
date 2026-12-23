@@ -4,6 +4,7 @@ import type {
   Need,
   NeedPriority,
   NeedStatus,
+  HelpInfo,
   Organization,
   Pet,
   PetLetter,
@@ -38,6 +39,9 @@ type ApiPet = {
   verified?: boolean | null;
   followers_count?: number | null;
   sponsorships_count?: number | null;
+  tutor?: { id: number | string; name: string } | null;
+  help_request?: { type: HelpInfo['type']; description: string; created_at: string } | null;
+  hidden?: boolean;
   organization?: ApiOrganization | null;
   temporary_home?: { verified?: boolean | null } | null;
   needs?: ApiNeed[];
@@ -239,6 +243,15 @@ export const mapRemotePetToPet = (pet: ApiPet): Pet => ({
   gallery: pet.avatar ? [pet.avatar] : [],
   organizationId: resolveOrganizationId(pet),
   temporaryHomeId: pet.temporary_home_id ? String(pet.temporary_home_id) : undefined,
+  tutor: pet.tutor ? { id: String(pet.tutor.id), name: pet.tutor.name } : undefined,
+  help: pet.help_request
+    ? {
+        type: pet.help_request.type,
+        description: pet.help_request.description,
+        createdAt: pet.help_request.created_at,
+      }
+    : undefined,
+  hidden: pet.hidden ?? false,
   followerCount: pet.followers_count ?? 0,
   sponsorCount: pet.sponsorships_count ?? 0,
   vaccineRecords: [],

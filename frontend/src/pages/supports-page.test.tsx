@@ -73,6 +73,17 @@ describe('SupportsPage', () => {
     },
   );
 
+  it('does not take money for a personal pet', async () => {
+    vi.spyOn(petsService, 'show').mockResolvedValue({
+      ...second,
+      tutor: { id: '7', name: 'Marina' },
+    });
+    await open(`/supports?pet=${second.slug}`);
+
+    expect(container.textContent).toContain('não recebe dinheiro');
+    expect(submit().disabled).toBe(true);
+  });
+
   it('chooses a pet with the keyboard', async () => {
     await open('/supports');
     const input = container.querySelector<HTMLInputElement>('[role=combobox]')!;

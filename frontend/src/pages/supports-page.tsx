@@ -76,7 +76,11 @@ export function SupportsPage() {
     organizations.find((entry) => entry.slug === organizationSlug)?.id ??
     '';
   const targetId =
-    targetType === 'pet' ? (petChoice.pet?.id ?? '') : organizationId;
+    targetType === 'pet'
+      ? petChoice.pet && !petChoice.pet.tutor
+        ? petChoice.pet.id
+        : ''
+      : organizationId;
   const [monthlyAmount, setMonthlyAmount] = useState('50');
   const checkoutResult = searchParams.get('checkout');
 
@@ -188,7 +192,15 @@ export function SupportsPage() {
               ))}
             </div>
             {targetType === 'pet' ? (
-              <PetPicker {...petChoice} />
+              <>
+                <PetPicker {...petChoice} supportable />
+                {petChoice.pet?.tutor ? (
+                  <Notice tone="warning">
+                    {petChoice.pet.name} vive com a própria família e não recebe
+                    dinheiro. Veja na caderneta se há um pedido de ajuda.
+                  </Notice>
+                ) : null}
+              </>
             ) : (
               <FormField label="ONG">
                 <select

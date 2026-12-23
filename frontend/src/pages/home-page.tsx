@@ -48,7 +48,8 @@ function FeaturedRecord({ pet, need }: { pet: Pet; need?: Need }) {
             pet.estimatedAge,
           ]
             .filter(Boolean)
-            .join(', ')} · {pet.city}, {pet.state}
+            .join(', ')}{' '}
+          · {pet.city}, {pet.state}
         </p>
         {need ? (
           <div className="mt-4 border-t border-line pt-4">
@@ -85,7 +86,10 @@ export function HomePage() {
     .filter((need) => petById.has(need.petId))
     .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
   const highlightedPets = [...pets]
-    .filter((pet) => pet.status !== 'adopted' && pet.status !== 'memorial')
+    .filter(
+      (pet) =>
+        !pet.tutor && pet.status !== 'adopted' && pet.status !== 'memorial',
+    )
     .sort(
       (a, b) => priorityOrder[a.urgencyLevel] - priorityOrder[b.urgencyLevel],
     )

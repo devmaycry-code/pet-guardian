@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import type { Page } from '../api/collection';
 import { EmptyState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
@@ -186,9 +186,11 @@ function ReportCard({
   report,
   busy,
   onReview,
+  onHide,
 }: {
   report: AdminReport;
   busy: boolean;
+  onHide: (hidden: boolean) => void;
   onReview: (status: Exclude<ReviewStatus, 'OPEN'>, note: string) => void;
 }) {
   const [note, setNote] = useState(report.resolution_note ?? '');
@@ -208,6 +210,26 @@ function ReportCard({
         </p>
       </div>
       <p className="max-w-prose">{report.description}</p>
+      {report.target_slug ? (
+        <div className="flex flex-wrap items-center gap-4">
+          <Link className="link" to={`/pets/${report.target_slug}`}>
+            Abrir o perfil
+          </Link>
+          <button
+            className={
+              report.target_hidden ? secondaryButton : 'btn btn-danger'
+            }
+            disabled={busy}
+            onClick={() => onHide(!report.target_hidden)}
+            type="button"
+          >
+            {report.target_hidden ? 'Devolver ao ar' : 'Tirar do ar'}
+          </button>
+          {report.target_hidden ? (
+            <span className="font-semibold text-danger">Perfil fora do ar</span>
+          ) : null}
+        </div>
+      ) : null}
       <textarea
         aria-label="Justificativa da decisão"
         className="field min-h-24"
@@ -300,6 +322,11 @@ export function ReportsPanel() {
                 key={report.id}
                 busy={busy}
                 report={report}
+                onHide={(hidden) => {
+                  void run(() =>
+                    adminService.setPetHidden(report.target_id, hidden),
+                  );
+                }}
                 onReview={(nextStatus, note) => {
                   void run(async () => {
                     await adminService.reviewReport(

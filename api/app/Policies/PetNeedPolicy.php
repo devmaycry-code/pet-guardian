@@ -10,10 +10,15 @@ class PetNeedPolicy
 {
     public function createForPet(User $user, Pet $pet): bool
     {
+        // Needs raise money, and tutors may not receive it.
+        if ($pet->belongsToTutor()) {
+            return false;
+        }
+
         if ($user->role === UserRole::ADMIN) {
             return true;
         }
 
-        return $pet->organization?->user_id === $user->id || $pet->temporaryHome?->user_id === $user->id;
+        return $pet->isManagedBy($user);
     }
 }

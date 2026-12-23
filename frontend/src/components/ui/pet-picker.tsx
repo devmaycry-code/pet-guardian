@@ -20,14 +20,18 @@ export function PetPicker({
   choose,
   linkLoading,
   linkMissing,
-}: ReturnType<typeof usePetChoice>) {
+  supportable = false,
+}: ReturnType<typeof usePetChoice> & { supportable?: boolean }) {
   const id = useId();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const { data, loading, failed } = useRequest(
-    useCallback(() => petsService.list({ query }), [query]),
+    useCallback(
+      () => petsService.list({ query, supportable }),
+      [query, supportable],
+    ),
   );
   const options = data?.data ?? [];
   const searching = loading || text.trim() !== query;

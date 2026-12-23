@@ -13,6 +13,10 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Tutores comuns criam, editam e excluem o perfil do proprio pet, sem receber dinheiro.
+- Pedidos de ajuda sem dinheiro (racao, transporte, pet perdido e outros), com filtro na lista e oferta por e-mail.
+- Edicao de pets tambem para ONG e lar temporario.
+- A equipe pode tirar um perfil de pet do ar e devolve-lo; novo motivo de denuncia "Pediu dinheiro".
 - Pets podem ter o mesmo nome: o endereco do perfil passa a ser gerado pelo servidor e nao muda.
 - Lista de pets, feed e pets seguidos em paginas, com botao para ver mais.
 - Endpoints `GET /api/feed` e `GET /api/transparency/summary`; filtros `followed`, `managed` e `sort=urgency` em `GET /api/pets`.
@@ -66,6 +70,7 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Pet excluido ou tirado do ar nao reaparece mais pela copia guardada no navegador.
 - Excluir um pet respondia erro 500.
 - Porte dos pets de exemplo aparece certo (antes todos apareciam como medio).
 - Erros 403, 404, 405 e 429 da API seguem o mesmo formato dos demais e nao expoem nomes internos.

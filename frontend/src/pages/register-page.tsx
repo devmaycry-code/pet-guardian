@@ -7,7 +7,7 @@ import { apiErrorMessage } from '../api/http';
 import { pathAfterLogin } from '../utils/access';
 
 const accountTypes: [RegistrationRole, string][] = [
-  ['USER', 'Quero acompanhar e apoiar pets'],
+  ['USER', 'Tenho um pet ou quero ajudar outros'],
   ['ONG', 'Represento uma ONG'],
   ['TEMPORARY_HOME', 'Tenho um lar temporário'],
 ];

@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\Pet;
 use App\Services\Fraud\FraudScreeningService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreSponsorshipRequest extends FormRequest
@@ -18,7 +19,7 @@ class StoreSponsorshipRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pet_id' => ['nullable', 'required_without:organization_id', 'exists:pets,id'],
+            'pet_id' => ['nullable', 'required_without:organization_id', Rule::exists('pets', 'id')->whereNull('hidden_at')],
             'organization_id' => ['nullable', 'required_without:pet_id', 'exists:organizations,id'],
             'monthly_amount' => ['required', 'numeric', 'min:1'],
         ];

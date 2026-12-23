@@ -25,6 +25,8 @@ export interface AdminReport {
   target_type: string;
   target_id: number;
   target_name: string | null;
+  target_slug: string | null;
+  target_hidden: boolean;
   reporter_name: string | null;
   reason: string;
   description: string;
@@ -55,6 +57,10 @@ export const adminService = {
       params: { status, page },
     });
     return response.data.result;
+  },
+
+  async setPetHidden(petId: number, hidden: boolean) {
+    await http.patch(`/admin/pets/${petId}/visibility`, { hidden });
   },
 
   async reviewReport(id: number, status: Exclude<ReviewStatus, 'OPEN'>, note: string) {

@@ -32,9 +32,18 @@ Pets: `GET /api/pets`, `GET /api/pets/{slug}`, `POST /api/pets`, `PUT /api/pets/
 - `wild: true` exige uma ONG verificada como responsavel (422 nos outros casos).
 - Nomes podem se repetir: o servidor gera o `slug` a partir do nome e ele nunca muda. Um `slug` enviado e ignorado.
 - Filtros da lista: `species`, `status`, `urgency_level` e `search` (nome, cidade ou animal).
+- Conta `USER` cadastra o proprio pet: o servidor preenche o tutor, ignora `status`, `urgency_level` e `avatar` e aceita ate 10 cadastros por hora. A resposta traz `tutor` (`id` e primeiro nome).
+- Pet de tutor nunca recebe dinheiro: necessidade com valor responde 403; doacao e apoio respondem 422. `supportable=1` lista so os que podem receber.
+- `hidden: true` indica perfil tirado do ar. Para os demais usuarios ele responde 404.
 - Com login: `followed=1` (pets que o usuario segue) e `managed=1` (pets da ONG ou do lar dele).
 - `sort=urgency` traz primeiro os mais urgentes, sem adotados nem memorial. O padrao e `latest`.
 - Paginas: `page` e `per_page` (1 a 50, padrao 12). A resposta traz `result.data` e `result.meta` (`current_page`, `last_page`, `total`).
+
+Help: `POST /api/pets/{slug}/help`, `DELETE /api/pets/{slug}/help`, `POST /api/pets/{slug}/help/offers`.
+
+- `type`: `FOOD`, `MEDICINE`, `TRANSPORT`, `FOSTER`, `LOST`, `VET` ou `OTHER`. So um pedido aberto por pet (422 no segundo).
+- O pedido aberto aparece em `help_request` no pet. `GET /api/pets?help=1` filtra todos; `help=LOST` filtra um tipo.
+- A oferta envia um e-mail a quem cuida do pet; a resposta vai para quem ofereceu. Uma oferta por pessoa em cada pedido e 20 por dia.
 
 Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `GET /api/feed`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
 

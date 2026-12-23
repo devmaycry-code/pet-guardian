@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateReportRequest;
 use App\Http\Resources\Admin\AdminReportResource;
 use App\Http\Resources\Admin\ResponsibleResource;
 use App\Models\Organization;
+use App\Models\Pet;
 use App\Models\Report;
 use App\Models\TemporaryHome;
 use App\Services\Admin\ReviewService;
@@ -40,6 +41,14 @@ class AdminController extends Controller
     public function verifyTemporaryHome(Request $request, TemporaryHome $temporaryHome): JsonResponse
     {
         return $this->verify($request, $temporaryHome);
+    }
+
+    public function petVisibility(Request $request, Pet $pet): JsonResponse
+    {
+        $request->validate(['hidden' => ['required', 'boolean']]);
+        $this->reviewService->setPetHidden($pet, $request->boolean('hidden'));
+
+        return $this->success(['hidden' => $pet->hidden_at !== null], 200, $pet->hidden_at ? 'Perfil tirado do ar' : 'Perfil de volta ao ar');
     }
 
     public function reports(Request $request): JsonResponse

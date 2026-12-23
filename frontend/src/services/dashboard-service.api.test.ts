@@ -5,11 +5,15 @@ import { dashboardService } from './dashboard-service';
 
 const httpMock = vi.hoisted(() => ({
   post: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
 }));
 
 vi.mock('../api/http', () => ({
   http: {
     post: httpMock.post,
+    put: httpMock.put,
+    delete: httpMock.delete,
   },
 }));
 
@@ -220,6 +224,46 @@ describe('dashboardService api integration', () => {
     const form = httpMock.post.mock.calls[1]?.[1] as FormData;
     expect(form.get('temporary_home_id')).toBe('1');
     expect(form.has('organization_id')).toBe(false);
+  });
+
+  it('edits and removes a personal pet without naming its owner', async () => {
+    const payload = {
+      name: 'Mel',
+      species: 'cat' as const,
+      city: 'Curitiba',
+      state: 'PR',
+      summary: 'Resumo',
+      story: 'Historia',
+    };
+    const remotePet = {
+      ...payload,
+      id: 77,
+      slug: 'mel',
+      gender: 'female',
+      age: '1 ano',
+      size: 'small',
+      tutor: { id: 7, name: 'Marina' },
+    };
+    httpMock.post.mockResolvedValue(response(remotePet));
+    httpMock.put.mockResolvedValue(response({ ...remotePet, name: 'Melissa' }));
+
+    const pet = await dashboardService.createPet(payload);
+    const body = httpMock.post.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(body).not.toHaveProperty('organization_id');
+    expect(body).not.toHaveProperty('temporary_home_id');
+    expect(pet.tutor).toEqual({ id: '7', name: 'Marina' });
+
+    await dashboardService.updatePet(pet, { ...payload, name: 'Melissa' });
+    expect(httpMock.put).toHaveBeenCalledWith('/pets/mel', expect.objectContaining({ name: 'Melissa' }));
+    expect(usePetStore.getState().pets[0]?.name).toBe('Melissa');
+
+    const avatarFile = new File(['x'], 'x.jpg', { type: 'image/jpeg' });
+    await dashboardService.updatePet(pet, { ...payload, avatarFile });
+    expect((httpMock.post.mock.calls[1]?.[1] as FormData).get('_method')).toBe('PUT');
+
+    await dashboardService.removePet(pet);
+    expect(httpMock.delete).toHaveBeenCalledWith('/pets/mel');
+    expect(usePetStore.getState().pets).toHaveLength(0);
   });
 
   it('submits avatar files as multipart form data when provided', async () => {

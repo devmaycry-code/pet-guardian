@@ -59,7 +59,24 @@ export type ReportReason =
   | 'mistreatment'
   | 'missing_accountability'
   | 'misuse_of_money'
-  | 'duplicate_profile';
+  | 'duplicate_profile'
+  | 'money_request';
+
+/** Kinds of help that never involve money. */
+export type HelpType =
+  | 'FOOD'
+  | 'MEDICINE'
+  | 'TRANSPORT'
+  | 'FOSTER'
+  | 'LOST'
+  | 'VET'
+  | 'OTHER';
+
+export interface HelpInfo {
+  type: HelpType;
+  description: string;
+  createdAt: string;
+}
 
 export interface VaccineRecord {
   id: string;
@@ -235,6 +252,11 @@ export interface Pet {
   gallery: string[];
   organizationId: string;
   temporaryHomeId?: string;
+  /** Present only in personal pets, which never receive money. */
+  tutor?: { id: string; name: string };
+  help?: HelpInfo;
+  /** Taken down by the team; only caretakers and the team receive it. */
+  hidden?: boolean;
   followerCount: number;
   sponsorCount: number;
   vaccineRecords: VaccineRecord[];

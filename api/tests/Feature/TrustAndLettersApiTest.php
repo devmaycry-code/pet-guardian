@@ -193,7 +193,7 @@ class TrustAndLettersApiTest extends TestCase
 
         $this->assertStringContainsString('/pets/luna', $html);
         $this->assertStringNotContainsString('href="https://golpe.test"', $html);
-        $this->assertStringContainsString('/pets', (new WelcomeMail(new User(['name' => 'Ana', 'role' => 'USER'])))->render());
+        $this->assertStringContainsString('/my-pets', (new WelcomeMail(new User(['name' => 'Ana', 'role' => 'USER'])))->render());
         $this->assertStringContainsString('/responsible-profile', (new WelcomeMail(new User(['name' => 'Patinhas', 'role' => 'ONG'])))->render());
         $this->assertStringContainsString('/reports', (new ReportReceivedMail(new Report))->render());
     }

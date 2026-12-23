@@ -1,4 +1,4 @@
-import type { User, UserRole } from '../types/domain';
+import type { Pet, User, UserRole } from '../types/domain';
 
 export const roleLabels: Record<UserRole, string> = {
   pawdrinho: 'Pawdrinho',
@@ -9,6 +9,18 @@ export const roleLabels: Record<UserRole, string> = {
 
 export const canAccessNgoDashboard = (user: User | null) =>
   user?.role === 'ngo_manager' || user?.role === 'temporary_home_manager';
+
+export const dashboardPathFor = (user: User | null) =>
+  canAccessNgoDashboard(user) ? '/ngo/dashboard' : '/my-pets';
+
+/** Organization and home IDs come from different tables and may be equal. */
+export const managesPet = (user: User | null, pet: Pet) =>
+  user !== null &&
+  (pet.tutor
+    ? pet.tutor.id === user.id
+    : user.organizationId
+      ? pet.organizationId === user.organizationId
+      : user.temporaryHomeId !== undefined && pet.temporaryHomeId === user.temporaryHomeId);
 
 export const needsResponsibleProfile = (user: User | null) =>
   (user?.role === 'ngo_manager' && !user.organizationId) ||
