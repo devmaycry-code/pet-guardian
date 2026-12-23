@@ -10,6 +10,7 @@ import {
   type SupportTransactionView,
   type SupportView,
 } from '../services/sponsorship-service';
+import { apiErrorMessage } from '../services/http';
 import { formatCurrency, formatDate } from '../utils/format';
 
 type TargetType = 'pet' | 'organization';
@@ -31,6 +32,7 @@ export function SupportsPage() {
   const [targetId, setTargetId] = useState(searchParams.get('targetId') ?? pets[0]?.id ?? organizations[0]?.id ?? '');
   const [monthlyAmount, setMonthlyAmount] = useState('50');
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const supportTargets = useMemo(
     () => ({
@@ -99,13 +101,13 @@ export function SupportsPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitting(true);
+    setSubmitError(null);
 
     try {
       const payload: SupportCreationPayload = {
         targetType,
         targetId: selectedTargetId,
         monthlyAmount: Number(monthlyAmount),
-        sponsorName: currentUser?.name,
       };
 
       const createdSupport = await sponsorshipService.createSupport(payload);
@@ -117,6 +119,8 @@ export function SupportsPage() {
       }
 
       setTransactions(await sponsorshipService.myTransactions());
+    } catch (error) {
+      setSubmitError(apiErrorMessage(error, 'Nao foi possivel registrar o apoio agora.'));
     } finally {
       setSubmitting(false);
     }
@@ -214,6 +218,11 @@ export function SupportsPage() {
           >
             {submitting ? 'Salvando...' : 'Ativar apoio mensal'}
           </button>
+          {submitError ? (
+            <p className="text-sm font-semibold text-brand-orange-strong" role="alert">
+              {submitError}
+            </p>
+          ) : null}
           <p className="text-sm leading-6 text-brand-muted">
             Ao ativar, o app registra o apoio como recorrente, mostra a proxima cobranca e adiciona o
             historico simbolico para transparencia.

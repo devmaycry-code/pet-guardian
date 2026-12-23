@@ -47,7 +47,10 @@ export type TimelinePostType =
   | 'milestone'
   | 'need'
   | 'adoption'
-  | 'letter';
+  | 'letter'
+  | 'update'
+  | 'vaccine'
+  | 'treatment_completed';
 
 export type ReportReason =
   | 'fake_pet'
@@ -211,6 +214,7 @@ export interface Pet {
   image: string;
   gallery: string[];
   organizationId: string;
+  temporaryHomeId?: string;
   followerCount: number;
   sponsorCount: number;
   vaccineRecords: VaccineRecord[];

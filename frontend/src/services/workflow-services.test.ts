@@ -3,124 +3,126 @@ import { useAuthStore } from '../features/auth/auth-store';
 import { usePetStore } from '../features/pets/pet-store';
 import { initialAppData } from '../mocks/data';
 import { authService } from './auth-service';
-import { dashboardService } from './dashboard-service';
 import { followService } from './follow-service';
 import { petsService } from './pets-service';
 import { reportsService } from './reports-service';
 import { sponsorshipService } from './sponsorship-service';
 
-vi.mock('./delay', () => ({
-  delay: vi.fn(() => Promise.resolve()),
+const httpMock = vi.hoisted(() => ({
+  http: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+  publicHttp: { get: vi.fn(), post: vi.fn() },
 }));
 
-vi.mock('./http', () => ({
-  http: {
-    post: vi.fn(async () => ({ data: {} })),
-    delete: vi.fn(async () => ({ data: {} })),
-    get: vi.fn(async () => ({ data: {} })),
-  },
-  publicHttp: {
-    post: vi.fn(async () => ({ data: {} })),
-    delete: vi.fn(async () => ({ data: {} })),
-    get: vi.fn(async () => ({ data: {} })),
-  },
-}));
+vi.mock('./http', () => httpMock);
 
-const resetState = () => {
-  localStorage.clear();
-  useAuthStore.getState().logout();
-  usePetStore.getState().resetData();
-};
+const response = (result: unknown) => Promise.resolve({ data: { result } });
+
+const apiUser = { id: 7, name: 'Marina Rocha', email: 'marina@petguardian.dev', role: 'USER' };
+
+const followerCount = (petId: string) =>
+  usePetStore.getState().pets.find((pet) => pet.id === petId)?.followerCount ?? 0;
 
 describe('workflow services', () => {
-  beforeEach(resetState);
+  beforeEach(() => {
+    localStorage.clear();
+    vi.resetAllMocks();
+    useAuthStore.getState().clearSession();
+    usePetStore.getState().clearCatalog();
+    usePetStore.getState().mergeRemotePets(structuredClone(initialAppData.pets));
+  });
 
-  it('authenticates profiles through the mock auth service', async () => {
-    const profiles = authService.listProfiles();
-    expect(profiles).toHaveLength(initialAppData.users.length);
+  it('authenticates with email and password and clears the session on logout', async () => {
+    const credentials = { email: 'marina@petguardian.dev', password: 'password' };
+    httpMock.publicHttp.post.mockReturnValue(response({ access_token: 'token', user: apiUser }));
 
-    const user = authService.login('user-marina');
+    const user = await authService.login(credentials);
+
+    expect(httpMock.publicHttp.post).toHaveBeenCalledWith('/auth/login', credentials);
     expect(user?.email).toBe('marina@petguardian.dev');
+    expect(user?.role).toBe('pawdrinho');
+    expect(useAuthStore.getState().accessToken).toBe('token');
 
     await authService.logout();
     expect(useAuthStore.getState().currentUser).toBeNull();
+    expect(useAuthStore.getState().accessToken).toBeNull();
   });
 
   it('keeps the auth and pet stores aligned when following pets', async () => {
-    useAuthStore.getState().loginAs('user-marina');
-
-    const pet = usePetStore.getState().pets.find((entry) => entry.id === 'pet-mel');
-    const initialFollowerCount = pet?.followerCount ?? 0;
+    useAuthStore
+      .getState()
+      .setCurrentUser(initialAppData.users.find((user) => user.id === 'user-marina') ?? null);
+    const initialCount = followerCount('pet-mel');
+    httpMock.http.post.mockReturnValue(response({ ...apiUser, followed_pet_ids: ['pet-mel'] }));
+    httpMock.http.delete.mockReturnValue(response({ ...apiUser, followed_pet_ids: [] }));
 
     await expect(followService.followPet('pet-mel')).resolves.toBe(true);
-    expect(useAuthStore.getState().currentUser?.followedPetIds).toContain('pet-mel');
-    expect(
-      usePetStore.getState().pets.find((entry) => entry.id === 'pet-mel')?.followerCount,
-    ).toBe(initialFollowerCount + 1);
+    expect(useAuthStore.getState().currentUser?.followedPetIds).toEqual(['pet-mel']);
+    expect(followerCount('pet-mel')).toBe(initialCount + 1);
 
     await expect(followService.followPet('pet-mel')).resolves.toBe(false);
+    expect(httpMock.http.post).toHaveBeenCalledTimes(1);
 
     await expect(followService.unfollowPet('pet-mel')).resolves.toBe(true);
     expect(useAuthStore.getState().currentUser?.followedPetIds).not.toContain('pet-mel');
-    expect(
-      usePetStore.getState().pets.find((entry) => entry.id === 'pet-mel')?.followerCount,
-    ).toBe(initialFollowerCount);
+    expect(followerCount('pet-mel')).toBe(initialCount);
   });
 
-  it('creates dashboard records and restores the initial dataset on reset', async () => {
-    const organizationId = usePetStore.getState().organizations[0]?.id;
-
-    const createdPet = await dashboardService.createPet({
-      name: 'Pingo',
-      species: 'cat',
-      city: 'Curitiba',
-      state: 'PR',
-      summary: 'Filhote em socializacao.',
-      story: 'Pingo veio de um resgate e esta ganhando confianca.',
-      organizationId,
-    });
-
-    const newNeed = await dashboardService.addNeed({
-      petId: createdPet.id,
-      title: 'Racao',
-      description: 'Racao especifica para a fase atual.',
-      estimatedAmount: 120,
-    });
-
-    const newTimelinePost = await dashboardService.addTimelinePost({
-      petId: createdPet.id,
-      title: 'Primeiro dia',
-      content: 'Pingo comeu bem e interagiu com a equipe.',
-    });
-
-    await sponsorshipService.sponsorPet(createdPet.id, 'Marina Rocha');
-    await reportsService.create({
-      petId: createdPet.id,
-      reporterName: 'Marina Rocha',
-      reason: 'missing_accountability',
-      description: 'Registro de teste para validar o fluxo de denuncia.',
-    });
-
-    expect(usePetStore.getState().pets[0]?.id).toBe(createdPet.id);
-    expect(usePetStore.getState().organizations[0]?.petIds).toContain(createdPet.id);
-    expect(newNeed.petId).toBe(createdPet.id);
-    expect(newTimelinePost.petId).toBe(createdPet.id);
-    expect(usePetStore.getState().petLetters[0]?.petId).toBe(createdPet.id);
-    expect(usePetStore.getState().reports[0]?.petId).toBe(createdPet.id);
-
-    dashboardService.reset();
-
-    expect(usePetStore.getState().pets).toHaveLength(initialAppData.pets.length);
-    expect(usePetStore.getState().organizations[0]?.petIds).toEqual(
-      initialAppData.organizations[0]?.petIds,
+  it('stores the support returned by the API', async () => {
+    httpMock.http.post.mockReturnValue(
+      response({
+        sponsorship: {
+          id: 11,
+          user_id: 7,
+          pet_id: 901,
+          target_type: 'pet',
+          target_identifier: '901',
+          monthly_amount: '50.00',
+          status: 'PENDING_CHECKOUT',
+          gateway: 'stripe',
+        },
+        checkout_url: 'https://checkout.test/session',
+      }),
     );
+
+    const { support, checkoutUrl } = await sponsorshipService.createSupport({
+      targetType: 'pet',
+      targetId: '901',
+      monthlyAmount: 50,
+    });
+
+    expect(httpMock.http.post).toHaveBeenCalledWith('/sponsorships/checkout', {
+      pet_id: 901,
+      monthly_amount: 50,
+    });
+    expect(support.status).toBe('pending_checkout');
+    expect(checkoutUrl).toBe('https://checkout.test/session');
+    expect(usePetStore.getState().sponsorships[0]?.id).toBe('11');
   });
 
-  it('filters pets using the same rules exposed to the UI', async () => {
+  it('reports only pets already synchronized with the API', async () => {
+    const payload = { reason: 'missing_accountability' as const, description: 'Teste' };
+    const pet = { ...initialAppData.pets[0], id: '901', remoteId: '901', slug: 'pingo' };
+    usePetStore.getState().mergeRemotePets([pet]);
+    httpMock.http.post.mockReturnValue(
+      response({ id: 21, target_id: 901, status: 'OPEN', ...payload }),
+    );
+
+    const report = await reportsService.create({ petId: '901', ...payload });
+
+    expect(report.petId).toBe('901');
+    expect(usePetStore.getState().reports[0]?.id).toBe('21');
+    await expect(reportsService.create({ petId: 'inexistente', ...payload })).rejects.toThrow();
+  });
+
+  it('filters pets using the same rules exposed to the UI when the API is offline', async () => {
+    httpMock.publicHttp.get.mockRejectedValue(new Error('offline'));
+
     const cats = await petsService.list({ species: 'cat' });
+    expect(cats.length).toBeGreaterThan(0);
     expect(cats.every((pet) => pet.species === 'cat')).toBe(true);
 
     const campinas = await petsService.list({ query: 'campinas' });
+    expect(campinas.length).toBeGreaterThan(0);
     expect(campinas.every((pet) => pet.city === 'Campinas')).toBe(true);
 
     const urgent = await petsService.list({ status: 'urgent' });

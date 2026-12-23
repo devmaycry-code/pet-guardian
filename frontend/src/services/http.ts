@@ -97,3 +97,11 @@ http.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+export const apiErrorMessage = (error: unknown, fallback: string): string => {
+  if (!axios.isAxiosError<{ errors?: Record<string, string[]> }>(error)) {
+    return fallback;
+  }
+
+  return Object.values(error.response?.data?.errors ?? {})[0]?.[0] ?? fallback;
+};

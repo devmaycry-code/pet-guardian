@@ -3,17 +3,22 @@ import { Navigate } from 'react-router-dom';
 import { StatCard } from '../components/stat-card';
 import { useAuthStore } from '../features/auth/auth-store';
 import { usePetStore } from '../features/pets/pet-store';
-import { dashboardService } from '../services/dashboard-service';
+import { dashboardService, type DashboardTimelineType } from '../services/dashboard-service';
 import { roleLabels } from '../utils/access';
 import { formatCurrency } from '../utils/format';
 
 export function NgoDashboardPage() {
   const currentUser = useAuthStore((state) => state.currentUser);
   const { organizations, pets, needs, timelinePosts } = usePetStore();
-  const managedOrganizationId = currentUser?.organizationId ?? currentUser?.temporaryHomeId;
-
-  const organization = organizations.find((entry) => entry.id === managedOrganizationId);
-  const organizationPets = pets.filter((entry) => entry.organizationId === organization?.id);
+  const organization = organizations.find((entry) => entry.id === currentUser?.organizationId);
+  // IDs de ONG e de lar vem de tabelas diferentes e podem coincidir.
+  const temporaryHomeId = currentUser?.organizationId ? undefined : currentUser?.temporaryHomeId;
+  const ownerName = organization?.name ?? 'Seu lar temporario';
+  const organizationPets = pets.filter((entry) =>
+    temporaryHomeId
+      ? entry.temporaryHomeId === temporaryHomeId
+      : organization !== undefined && entry.organizationId === organization.id,
+  );
   const organizationNeeds = needs.filter((entry) =>
     organizationPets.some((pet) => pet.id === entry.petId),
   );
@@ -32,14 +37,18 @@ export function NgoDashboardPage() {
   const [petAvatarFile, setPetAvatarFile] = useState<File | null>(null);
   const petAvatarInputRef = useRef<HTMLInputElement>(null);
 
-  const [needPetId, setNeedPetId] = useState(organizationPets[0]?.id ?? '');
+  const [needPetId, setNeedPetId] = useState('');
   const [needTitle, setNeedTitle] = useState('');
   const [needDescription, setNeedDescription] = useState('');
   const [needAmount, setNeedAmount] = useState('0');
 
-  const [timelinePetId, setTimelinePetId] = useState(organizationPets[0]?.id ?? '');
+  const [timelinePetId, setTimelinePetId] = useState('');
+  const [timelineType, setTimelineType] = useState<DashboardTimelineType>('UPDATE');
   const [timelineTitle, setTimelineTitle] = useState('');
   const [timelineContent, setTimelineContent] = useState('');
+
+  const selectedNeedPetId = needPetId || (organizationPets[0]?.id ?? '');
+  const selectedTimelinePetId = timelinePetId || (organizationPets[0]?.id ?? '');
 
   const inputClassName =
     'h-12 rounded-2xl border border-brand-line px-4 outline-none focus:border-brand-sage';
@@ -48,16 +57,18 @@ export function NgoDashboardPage() {
     return <Navigate replace to="/login" />;
   }
 
-  if (!organization) {
+  const petOwner = organization
+    ? { organizationId: organization.id }
+    : temporaryHomeId
+      ? { temporaryHomeId }
+      : null;
+
+  if (!petOwner) {
     return <Navigate replace to="/" />;
   }
 
   const handleCreatePet = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!organization) {
-      return;
-    }
 
     await dashboardService.createPet({
       name: petName,
@@ -66,7 +77,7 @@ export function NgoDashboardPage() {
       state: petState,
       summary: petSummary,
       story: petStory,
-      organizationId: organization.id,
+      ...petOwner,
       avatarFile: petAvatarFile,
     });
 
@@ -83,7 +94,7 @@ export function NgoDashboardPage() {
     event.preventDefault();
 
     await dashboardService.addNeed({
-      petId: needPetId,
+      petId: selectedNeedPetId,
       title: needTitle,
       description: needDescription,
       estimatedAmount: Number(needAmount),
@@ -98,7 +109,8 @@ export function NgoDashboardPage() {
     event.preventDefault();
 
     await dashboardService.addTimelinePost({
-      petId: timelinePetId,
+      petId: selectedTimelinePetId,
+      type: timelineType,
       title: timelineTitle,
       content: timelineContent,
     });
@@ -112,16 +124,16 @@ export function NgoDashboardPage() {
       <section className="grid gap-6 lg:grid-cols-[1fr_0.95fr] lg:items-end">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-sage">
-            Dashboard ONG
+            {organization ? 'Dashboard ONG' : 'Dashboard lar temporario'}
           </p>
           <h1 className="mt-3 font-display text-5xl text-brand-ink">
-            {organization.name} em operacao
+            {ownerName} em operacao
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-brand-muted">
             Painel para acompanhar pets, publicar atualizacoes e abrir novas necessidades usando a API em tempo real.
           </p>
           <p className="mt-3 text-sm text-brand-muted">
-            Acesso atual: {roleLabels[currentUser.role]}. Esta area mostra apenas os pets vinculados a {organization.name}.
+            Acesso atual: {roleLabels[currentUser.role]}. Esta area mostra apenas os pets vinculados a {ownerName}.
           </p>
         </div>
       </section>
@@ -219,7 +231,7 @@ export function NgoDashboardPage() {
           <h2 className="font-display text-3xl text-brand-ink">Nova necessidade</h2>
           <select
             className={`${inputClassName} w-full`}
-            value={needPetId}
+            value={selectedNeedPetId}
             onChange={(event) => setNeedPetId(event.target.value)}
           >
             {organizationPets.map((pet) => (
@@ -268,7 +280,7 @@ export function NgoDashboardPage() {
           <h2 className="font-display text-3xl text-brand-ink">Publicar atualizacao</h2>
           <select
             className={`${inputClassName} w-full`}
-            value={timelinePetId}
+            value={selectedTimelinePetId}
             onChange={(event) => setTimelinePetId(event.target.value)}
           >
             {organizationPets.map((pet) => (
@@ -276,6 +288,17 @@ export function NgoDashboardPage() {
                 {pet.name}
               </option>
             ))}
+          </select>
+          <select
+            aria-label="Tipo da atualizacao"
+            className={`${inputClassName} w-full`}
+            value={timelineType}
+            onChange={(event) => setTimelineType(event.target.value as DashboardTimelineType)}
+          >
+            <option value="UPDATE">Atualizacao</option>
+            <option value="milestone">Conquista</option>
+            <option value="vaccine">Vacina realizada</option>
+            <option value="treatment_completed">Tratamento concluido</option>
           </select>
           <input
             className={`${inputClassName} w-full`}
@@ -302,7 +325,7 @@ export function NgoDashboardPage() {
 
       <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="rounded-[2rem] bg-white p-6">
-          <h2 className="font-display text-3xl text-brand-ink">Pets da organizacao</h2>
+          <h2 className="font-display text-3xl text-brand-ink">Pets sob cuidado</h2>
           <div className="mt-5 grid gap-4">
             {organizationPets.map((pet) => (
               <article key={pet.id} className="rounded-[1.5rem] bg-brand-panel p-4">

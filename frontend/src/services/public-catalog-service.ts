@@ -20,8 +20,6 @@ type ApiCollection<T> = {
 type ApiPet = Parameters<typeof mapRemotePetToPet>[0];
 type ApiOrganization = Parameters<typeof mapRemoteOrganization>[0];
 type ApiTransparencyRecord = Parameters<typeof mapRemoteTransparencyRecord>[0];
-type ApiNeed = Parameters<typeof mapRemoteNeed>[0];
-type ApiLetter = Parameters<typeof mapRemotePetLetter>[0];
 
 const readCollection = <T,>(payload: ApiEnvelope<ApiCollection<T>> | undefined): T[] =>
   payload?.result?.data ?? [];
@@ -49,13 +47,13 @@ export const publicCatalogService = {
     );
     const needs = petsPayload.flatMap((pet) =>
       (pet.needs ?? []).map((need) => ({
-        ...mapRemoteNeed(need as ApiNeed),
+        ...mapRemoteNeed(need),
         petId: String(pet.id),
       })),
     );
     const petLetters = petsPayload.flatMap((pet) =>
       (pet.letters ?? []).map((letter) => ({
-        ...mapRemotePetLetter(letter as ApiLetter),
+        ...mapRemotePetLetter(letter),
         petId: String(pet.id),
       })),
     );

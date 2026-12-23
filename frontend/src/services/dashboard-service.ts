@@ -3,16 +3,19 @@ import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from './api-m
 import { slugify } from '../utils/format';
 import { http } from './http';
 
-interface DashboardPetPayload {
+type PetOwner =
+  | { organizationId: string; temporaryHomeId?: undefined }
+  | { temporaryHomeId: string; organizationId?: undefined };
+
+type DashboardPetPayload = PetOwner & {
   name: string;
   species: 'dog' | 'cat';
   city: string;
   state: string;
   summary: string;
   story: string;
-  organizationId: string;
   avatarFile?: File | null;
-}
+};
 
 interface DashboardNeedPayload {
   petId: string;
@@ -21,10 +24,13 @@ interface DashboardNeedPayload {
   estimatedAmount: number;
 }
 
+export type DashboardTimelineType = 'UPDATE' | 'milestone' | 'vaccine' | 'treatment_completed';
+
 interface DashboardTimelinePayload {
   petId: string;
   title: string;
   content: string;
+  type: DashboardTimelineType;
 }
 
 type ApiEnvelope<T> = {
@@ -52,9 +58,13 @@ const buildPetRequestBody = (
   payload: DashboardPetPayload,
   draft: ReturnType<typeof buildPetDraft>,
 ) => {
+  const [ownerField, ownerId] = payload.organizationId
+    ? (['organization_id', payload.organizationId] as const)
+    : (['temporary_home_id', payload.temporaryHomeId ?? ''] as const);
+
   if (!payload.avatarFile) {
     return {
-      organization_id: Number(payload.organizationId),
+      [ownerField]: Number(ownerId),
       name: payload.name,
       slug: draft.slug,
       species: payload.species,
@@ -71,7 +81,7 @@ const buildPetRequestBody = (
 
   const formData = new FormData();
 
-  formData.append('organization_id', payload.organizationId);
+  formData.append(ownerField, ownerId);
   formData.append('name', payload.name);
   formData.append('slug', draft.slug);
   formData.append('species', payload.species);
@@ -119,9 +129,7 @@ export const dashboardService = {
         description: payload.description,
         type: 'care',
         goal_amount: payload.estimatedAmount,
-        current_amount: 0,
         urgency_level: 'HIGH',
-        status: 'OPEN',
         proof_required: true,
       },
     );
@@ -152,7 +160,7 @@ export const dashboardService = {
       {
         title: payload.title,
         content: payload.content,
-        type: 'milestone',
+        type: payload.type,
       },
     );
 

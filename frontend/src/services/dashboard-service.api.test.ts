@@ -56,7 +56,7 @@ describe('dashboardService api integration', () => {
   beforeEach(() => {
     localStorage.clear();
     useAuthStore.getState().logout();
-    usePetStore.getState().resetData();
+    usePetStore.getState().clearCatalog();
     httpMock.post.mockReset();
     useAuthStore.getState().setTokens({
       accessToken: 'token',
@@ -174,6 +174,7 @@ describe('dashboardService api integration', () => {
       petId: createdPet.id,
       title: 'Primeiro dia',
       content: 'Pet se adaptou bem.',
+      type: 'vaccine',
     });
 
     expect(httpMock.post).toHaveBeenCalledWith(
@@ -186,13 +187,38 @@ describe('dashboardService api integration', () => {
     );
     expect(createdPet.remoteId).toBe('901');
     expect(usePetStore.getState().pets[0]?.remoteId).toBe('901');
-    expect(usePetStore.getState().organizations.find((org) => org.id === organizationId)?.petIds).toContain(createdPet.id);
+    expect(usePetStore.getState().pets[0]?.organizationId).toBe(organizationId);
     expect(createdNeed.petId).toBe(createdPet.id);
     expect(usePetStore.getState().needs[0]?.id).toBe('501');
     expect(usePetStore.getState().needs[0]?.petId).toBe(createdPet.id);
+    expect(createdTimelinePost.type).toBe('vaccine');
     expect(createdTimelinePost.petId).toBe(createdPet.id);
     expect(usePetStore.getState().timelinePosts[0]?.id).toBe('601');
     expect(usePetStore.getState().timelinePosts[0]?.petId).toBe(createdPet.id);
+  });
+
+  it('sends the temporary home as owner when there is no organization', async () => {
+    httpMock.post.mockRejectedValue(new Error('stop'));
+    const payload = {
+      name: 'Pingo',
+      species: 'cat' as const,
+      city: 'Curitiba',
+      state: 'PR',
+      summary: 'Resumo',
+      story: 'Historia',
+      temporaryHomeId: '1',
+    };
+
+    await expect(dashboardService.createPet(payload)).rejects.toThrow('stop');
+    const body = httpMock.post.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(body.temporary_home_id).toBe(1);
+    expect(body).not.toHaveProperty('organization_id');
+
+    const avatarFile = new File(['x'], 'x.jpg', { type: 'image/jpeg' });
+    await expect(dashboardService.createPet({ ...payload, avatarFile })).rejects.toThrow('stop');
+    const form = httpMock.post.mock.calls[1]?.[1] as FormData;
+    expect(form.get('temporary_home_id')).toBe('1');
+    expect(form.has('organization_id')).toBe(false);
   });
 
   it('submits avatar files as multipart form data when provided', async () => {

@@ -27,7 +27,7 @@ export function ReportsPage() {
   const [reason, setReason] = useState<ReportReason>('missing_accountability');
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(Boolean(currentUser));
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const selectedPetName = useMemo(
@@ -39,7 +39,6 @@ export function ReportsPage() {
 
   useEffect(() => {
     if (!currentUser) {
-      setLoading(false);
       return;
     }
 

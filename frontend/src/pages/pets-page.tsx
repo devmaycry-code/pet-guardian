@@ -11,35 +11,38 @@ export function PetsPage() {
   const [species, setSpecies] = useState<'all' | 'dog' | 'cat'>('all');
   const [status, setStatus] = useState<'all' | PetStatus>('all');
   const [urgency, setUrgency] = useState<'all' | NeedPriority>('all');
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ key: string; pets: Pet[]; error: string | null } | null>(
+    null,
+  );
+  const requestKey = JSON.stringify([query, species, status, urgency]);
+  const loading = result?.key !== requestKey;
+  const pets = result?.pets ?? [];
+  const error = result?.error ?? null;
 
   useEffect(() => {
     let cancelled = false;
 
-    setLoading(true);
-    setError(null);
-
     void petsService
       .list({ query, species, status, urgency })
-      .then((result) => {
+      .then((loadedPets) => {
         if (!cancelled) {
-          setPets(result);
-          setLoading(false);
+          setResult({ key: requestKey, pets: loadedPets, error: null });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError('Nao foi possivel carregar os pets agora.');
-          setLoading(false);
+          setResult({
+            key: requestKey,
+            pets: [],
+            error: 'Nao foi possivel carregar os pets agora.',
+          });
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [query, species, status, urgency]);
+  }, [query, species, status, urgency, requestKey]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">

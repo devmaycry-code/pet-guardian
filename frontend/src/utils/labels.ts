@@ -2,6 +2,7 @@ import type {
   NeedPriority,
   NeedStatus,
   PetStatus,
+  TimelinePostType,
   TrustLevel,
 } from '../types/domain';
 
@@ -23,6 +24,18 @@ export const petStatusLabels: Record<PetStatus, string> = {
   temporary_home: 'Em lar temporario',
   adopted: 'Adotado',
   memorial: 'Memorial',
+};
+
+export const timelineTypeLabels: Record<TimelinePostType, string> = {
+  rescue: 'Resgate',
+  health: 'Saude',
+  milestone: 'Conquista',
+  need: 'Necessidade',
+  adoption: 'Adocao',
+  letter: 'Cartinha',
+  update: 'Atualizacao',
+  vaccine: 'Vacina',
+  treatment_completed: 'Tratamento concluido',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

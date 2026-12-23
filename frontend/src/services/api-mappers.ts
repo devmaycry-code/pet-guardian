@@ -139,6 +139,13 @@ const petStatusMap: Record<string, Pet['status']> = {
   urgent: 'urgent',
 };
 
+const timelineTypeMap: Record<string, TimelinePost['type']> = {
+  UPDATE: 'update',
+  milestone: 'milestone',
+  vaccine: 'vaccine',
+  treatment_completed: 'treatment_completed',
+};
+
 const urgencyMap: Record<string, NeedPriority> = {
   CRITICAL: 'critical',
   HIGH: 'high',
@@ -234,6 +241,7 @@ export const mapRemotePetToPet = (pet: ApiPet): Pet => ({
   image: pet.avatar ?? imageFallback,
   gallery: [pet.avatar ?? imageFallback],
   organizationId: resolveOrganizationId(pet),
+  temporaryHomeId: pet.temporary_home_id ? String(pet.temporary_home_id) : undefined,
   followerCount: pet.followers_count ?? 0,
   sponsorCount: pet.sponsorships_count ?? 0,
   vaccineRecords: [],
@@ -327,7 +335,7 @@ export const mapRemoteTimelinePost = (post: ApiTimelinePost): TimelinePost => ({
   petId: String(post.pet_id),
   title: post.title,
   content: post.content,
-  type: 'milestone',
+  type: timelineTypeMap[post.type] ?? 'update',
   createdAt: post.created_at,
 });
 

@@ -1,25 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { initialAppData } from '../../mocks/data';
 import { useAuthStore } from './auth-store';
-import { usePetStore } from '../pets/pet-store';
 
-const resetState = () => {
-  localStorage.clear();
-  useAuthStore.getState().logout();
-  usePetStore.getState().resetData();
-};
+const marina = initialAppData.users.find((user) => user.id === 'user-marina') ?? null;
 
 describe('useAuthStore', () => {
-  beforeEach(resetState);
+  beforeEach(() => {
+    localStorage.clear();
+    useAuthStore.getState().clearSession();
+  });
 
-  it('loads a profile and keeps the follow list consistent', () => {
-    useAuthStore.getState().loginAs('user-marina');
-
-    const currentUser = useAuthStore.getState().currentUser;
-    expect(currentUser?.name).toBe('Marina Rocha');
+  it('keeps the follow list consistent for the current user', () => {
+    useAuthStore.getState().setCurrentUser(marina);
+    expect(useAuthStore.getState().currentUser?.name).toBe('Marina Rocha');
 
     useAuthStore.getState().followPet('pet-mel');
     useAuthStore.getState().followPet('pet-mel');
-    expect(useAuthStore.getState().currentUser?.followedPetIds).toContain('pet-mel');
     expect(
       useAuthStore.getState().currentUser?.followedPetIds.filter((petId) => petId === 'pet-mel'),
     ).toHaveLength(1);
@@ -28,13 +24,15 @@ describe('useAuthStore', () => {
     expect(useAuthStore.getState().currentUser?.followedPetIds).not.toContain('pet-luna');
   });
 
-  it('clears the current user on logout and ignores unknown profiles', () => {
-    useAuthStore.getState().loginAs('missing-user');
-    expect(useAuthStore.getState().currentUser).toBeNull();
-
-    useAuthStore.getState().loginAs('user-marina');
+  it('clears user and tokens on logout and ignores follows without a session', () => {
+    useAuthStore.getState().setCurrentUser(marina);
+    useAuthStore.getState().setTokens({ accessToken: 'token', refreshToken: 'refresh' });
     useAuthStore.getState().logout();
 
+    expect(useAuthStore.getState().currentUser).toBeNull();
+    expect(useAuthStore.getState().accessToken).toBeNull();
+
+    useAuthStore.getState().followPet('pet-mel');
     expect(useAuthStore.getState().currentUser).toBeNull();
   });
 });

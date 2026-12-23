@@ -31,7 +31,6 @@ type ApiEnvelope<T> = {
 type ApiPet = Parameters<typeof mapRemotePetToPet>[0];
 type ApiNeed = Parameters<typeof mapRemoteNeed>[0];
 type ApiTimelinePost = Parameters<typeof mapRemoteTimelinePost>[0];
-type ApiPetLetter = Parameters<typeof mapRemotePetLetter>[0];
 type ApiTransparencyRecord = Parameters<typeof mapRemoteTransparencyRecord>[0];
 
 type ApiPetListResponse = {
@@ -136,7 +135,7 @@ export const petsService = {
           petId: mappedPet.id,
         }));
         const mappedLetters = (remotePet.letters ?? []).map((letter) => ({
-          ...mapRemotePetLetter(letter as ApiPetLetter),
+          ...mapRemotePetLetter(letter),
           petId: mappedPet.id,
         }));
         const mappedTransparency = (transparencyResponse.data?.result ?? []).map((record) => ({

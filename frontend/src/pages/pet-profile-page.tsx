@@ -16,9 +16,14 @@ export function PetProfilePage() {
   const { slug } = useParams();
   const currentUser = useAuthStore((state) => state.currentUser);
   const [following, setFollowing] = useState(false);
-  const [profile, setProfile] = useState<PetProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    slug: string;
+    profile: PetProfileData | null;
+    error: string | null;
+  } | null>(null);
+  const loading = result?.slug !== slug;
+  const profile = result?.profile ?? null;
+  const error = result?.error ?? null;
   const followedPetIds = currentUser?.followedPetIds ?? [];
 
   useEffect(() => {
@@ -26,22 +31,22 @@ export function PetProfilePage() {
       return;
     }
 
-    setLoading(true);
-    setError(null);
     let cancelled = false;
 
     void petsService
       .profile(slug)
-      .then((result) => {
+      .then((loadedProfile) => {
         if (!cancelled) {
-          setProfile(result);
-          setLoading(false);
+          setResult({ slug, profile: loadedProfile, error: null });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError('Nao foi possivel carregar o perfil deste pet.');
-          setLoading(false);
+          setResult({
+            slug,
+            profile: null,
+            error: 'Nao foi possivel carregar o perfil deste pet.',
+          });
         }
       });
 
