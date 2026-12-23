@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pet\IndexPetRequest;
 use App\Http\Requests\Pet\StorePetRequest;
 use App\Http\Requests\Pet\UpdatePetRequest;
 use App\Http\Resources\PetResource;
@@ -11,7 +12,6 @@ use App\Models\Pet;
 use App\Services\Pet\PetService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -23,9 +23,9 @@ class PetController extends Controller
 
     public function __construct(private readonly PetService $petService) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexPetRequest $request): JsonResponse
     {
-        return $this->success(PetResource::collection($this->petService->list($request->query()))->response()->getData(true));
+        return $this->success(PetResource::collection($this->petService->list($request->validated(), $request->user('api')))->response()->getData(true));
     }
 
     public function show(Pet $pet): JsonResponse

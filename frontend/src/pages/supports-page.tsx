@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FormError, FormField } from '../components/ui/form-field';
 import { LoginPrompt } from '../components/ui/login-prompt';
 import { Notice } from '../components/ui/notice';
+import { PetPicker } from '../components/ui/pet-picker';
 import { PageHeader } from '../components/layout/page-header';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
 import { useRuntimeStore } from '../context/runtime-store';
 import { runtimeService } from '../services/runtime-service';
+import { usePetChoice } from '../hooks/use-pet-choice';
 import { useSupports } from '../hooks/use-supports';
 import {
   sponsorshipService,
@@ -43,9 +45,6 @@ const supportStatus: Record<
   },
 };
 
-const isTargetType = (value: string | null): value is TargetType =>
-  value === 'pet' || value === 'organization';
-
 export function SupportsPage() {
   const currentUser = useAuthStore((state) => state.currentUser);
   const signedIn = currentUser !== null;
@@ -54,7 +53,6 @@ export function SupportsPage() {
   );
   const { pets, organizations } = usePetStore();
   const [searchParams] = useSearchParams();
-  const initialTargetType = searchParams.get('targetType');
   const {
     supports,
     transactions,
@@ -66,59 +64,50 @@ export function SupportsPage() {
     createSupport,
     changeSupport,
   } = useSupports(signedIn);
+  const organizationSlug = searchParams.get('organization');
   const [targetType, setTargetType] = useState<TargetType>(
-    isTargetType(initialTargetType) ? initialTargetType : 'pet',
+    organizationSlug ? 'organization' : 'pet',
   );
-  const [targetId, setTargetId] = useState(
-    searchParams.get('targetId') ?? pets[0]?.id ?? organizations[0]?.id ?? '',
-  );
+  const petChoice = usePetChoice();
+  // An unknown address in the link leaves the field empty, never another target.
+  const [chosenOrganizationId, setOrganizationId] = useState<string>();
+  const organizationId =
+    chosenOrganizationId ??
+    organizations.find((entry) => entry.slug === organizationSlug)?.id ??
+    '';
+  const targetId =
+    targetType === 'pet' ? (petChoice.pet?.id ?? '') : organizationId;
   const [monthlyAmount, setMonthlyAmount] = useState('50');
   const checkoutResult = searchParams.get('checkout');
-
-  const supportTargets = useMemo(
-    () => ({
-      pet: pets,
-      organization: organizations,
-    }),
-    [organizations, pets],
-  );
 
   useEffect(() => {
     void runtimeService.load();
   }, []);
 
-  const selectedTargetId = useMemo(() => {
-    const options = supportTargets[targetType];
-
-    if (options.length === 0) {
-      return '';
-    }
-
-    return options.some((entry) => entry.id === targetId)
-      ? targetId
-      : options[0].id;
-  }, [supportTargets, targetId, targetType]);
-
-  const resolveTargetLabel = (support: {
+  const resolveTargetLabel = (target: {
     targetType: TargetType;
     targetId: string;
+    targetName?: string;
   }) => {
-    if (support.targetType === 'pet') {
-      const pet = pets.find((entry) => entry.id === support.targetId);
-      return pet ? pet.name : `Pet #${support.targetId}`;
+    if (target.targetName) {
+      return target.targetName;
     }
 
-    const organization = organizations.find(
-      (entry) => entry.id === support.targetId,
+    const known = (target.targetType === 'pet' ? pets : organizations).find(
+      (entry) => entry.id === target.targetId,
     );
-    return organization ? organization.name : `ONG #${support.targetId}`;
+
+    return (
+      known?.name ??
+      `${target.targetType === 'pet' ? 'Pet' : 'ONG'} #${target.targetId}`
+    );
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void createSupport({
       targetType,
-      targetId: selectedTargetId,
+      targetId,
       monthlyAmount: Number(monthlyAmount),
     });
   };
@@ -198,20 +187,25 @@ export function SupportsPage() {
                 </button>
               ))}
             </div>
-            <FormField label={targetType === 'pet' ? 'Pet' : 'ONG'}>
-              <select
-                className="field"
-                disabled={supportTargets[targetType].length === 0}
-                value={selectedTargetId}
-                onChange={(event) => setTargetId(event.target.value)}
-              >
-                {supportTargets[targetType].map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+            {targetType === 'pet' ? (
+              <PetPicker {...petChoice} />
+            ) : (
+              <FormField label="ONG">
+                <select
+                  className="field"
+                  value={organizationId}
+                  onChange={(event) => setOrganizationId(event.target.value)}
+                  required
+                >
+                  <option value="">Escolha a ONG</option>
+                  {organizations.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            )}
             <div>
               <FormField label="Valor por mês (R$)">
                 <input
@@ -242,7 +236,7 @@ export function SupportsPage() {
             <FormError message={submitError} />
             <button
               className="btn btn-act w-full"
-              disabled={submitting || supportTargets[targetType].length === 0}
+              disabled={submitting || !targetId}
               type="submit"
             >
               {submitting ? 'Preparando...' : 'Apoiar todo mês'}

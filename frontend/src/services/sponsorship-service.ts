@@ -19,6 +19,7 @@ type ApiSupportDonation = {
   status: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
   external_id?: string | null;
   created_at?: string | null;
+  pet?: { name: string } | null;
 };
 
 type ApiSponsorship = {
@@ -61,6 +62,7 @@ export interface SupportView {
   userId: string;
   targetType: 'pet' | 'organization';
   targetId: string;
+  targetName?: string;
   petId?: string;
   organizationId?: string;
   gateway?: 'stripe' | 'local';
@@ -83,6 +85,7 @@ export interface SupportTransactionView {
   sponsorshipId: string;
   targetType: 'pet' | 'organization';
   targetId: string;
+  targetName?: string;
   petId?: string;
   organizationId?: string;
   amount: number;
@@ -96,6 +99,7 @@ const mapApiDonation = (donation: ApiSupportDonation): SupportTransactionView =>
   sponsorshipId: donation.sponsorship_id ? String(donation.sponsorship_id) : '',
   targetType: donation.target_type,
   targetId: donation.target_identifier,
+  targetName: donation.pet?.name,
   petId: donation.pet_id ? String(donation.pet_id) : undefined,
   organizationId: donation.organization_id ? String(donation.organization_id) : undefined,
   amount: Number(donation.amount),
@@ -109,6 +113,7 @@ const mapApiSponsorship = (support: ApiSponsorship): SupportView => ({
   userId: String(support.user_id),
   targetType: support.target_type,
   targetId: support.target_identifier,
+  targetName: support.target_type === 'pet' ? support.pet?.name : support.organization?.name,
   petId: support.pet_id ? String(support.pet_id) : undefined,
   organizationId: support.organization?.id ? String(support.organization.id) : undefined,
   gateway: support.gateway === 'stripe' ? 'stripe' : 'local',

@@ -20,6 +20,11 @@ class TransparencyController extends Controller
         return $this->success(TransparencyRecordResource::collection($this->transparencyService->list()));
     }
 
+    public function summary(): JsonResponse
+    {
+        return $this->success($this->transparencyService->summary());
+    }
+
     public function byPet(Pet $pet): JsonResponse
     {
         return $this->success(TransparencyRecordResource::collection($this->transparencyService->byPet($pet)));

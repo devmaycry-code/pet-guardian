@@ -155,18 +155,38 @@ describe('workflow services', () => {
     await expect(reportsService.create({ petId: 'inexistente', ...payload })).rejects.toThrow();
   });
 
-  it('filters pets using the same rules exposed to the UI when the API is offline', async () => {
-    httpMock.publicHttp.get.mockRejectedValue(new Error('offline'));
+  it('asks the API to filter and never answers with local pets', async () => {
+    const meta = { current_page: 2, last_page: 2, total: 13 };
+    httpMock.publicHttp.get.mockReturnValueOnce(response({ data: [], meta }));
 
-    const cats = await petsService.list({ species: 'cat' });
-    expect(cats.length).toBeGreaterThan(0);
-    expect(cats.every((pet) => pet.species === 'cat')).toBe(true);
+    await expect(
+      petsService.list({ query: 'thor', species: 'all', status: 'temporary_home', urgency: 'high' }, 2),
+    ).resolves.toEqual({ data: [], meta });
+    expect(httpMock.publicHttp.get).toHaveBeenCalledWith('/pets', {
+      params: { search: 'thor', status: 'SPONSORED', urgency_level: 'HIGH', page: 2 },
+    });
 
-    const campinas = await petsService.list({ query: 'campinas' });
-    expect(campinas.length).toBeGreaterThan(0);
-    expect(campinas.every((pet) => pet.city === 'Campinas')).toBe(true);
+    httpMock.publicHttp.get.mockRejectedValueOnce(new Error('offline'));
+    await expect(petsService.list()).rejects.toThrow('offline');
+  });
 
-    const urgent = await petsService.list({ status: 'urgent' });
-    expect(urgent.some((pet) => pet.slug === 'thor')).toBe(true);
+  it('loads every page of the managed pets', async () => {
+    const page = (current: number, id: number) =>
+      response({
+        data: [{ id, name: `Pet ${id}`, slug: `pet-${id}`, species: 'dog', gender: 'male', size: 'small', story: 'x' }],
+        meta: { current_page: current, last_page: 2, total: 2 },
+      });
+    httpMock.http.get.mockReturnValueOnce(page(1, 901)).mockReturnValueOnce(page(2, 902));
+
+    const pets = await petsService.managed();
+    expect(pets.map((pet) => pet.id)).toEqual(['901', '902']);
+  });
+
+  it('answers null for an unknown address and fails on other errors', async () => {
+    httpMock.publicHttp.get.mockRejectedValueOnce({ response: { status: 404 } });
+    await expect(petsService.show('sumiu')).resolves.toBeNull();
+
+    httpMock.publicHttp.get.mockRejectedValueOnce(new Error('offline'));
+    await expect(petsService.show('thor')).rejects.toThrow('offline');
   });
 });

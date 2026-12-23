@@ -30,15 +30,20 @@ Pets: `GET /api/pets`, `GET /api/pets/{slug}`, `POST /api/pets`, `PUT /api/pets/
 
 - `species`: `dog`, `cat`, `rabbit`, `bird`, `rodent`, `horse`, `reptile`, `fish`, `farm` ou `other`. Com `other`, `species_name` e obrigatorio.
 - `wild: true` exige uma ONG verificada como responsavel (422 nos outros casos).
+- Nomes podem se repetir: o servidor gera o `slug` a partir do nome e ele nunca muda. Um `slug` enviado e ignorado.
 - Filtros da lista: `species`, `status`, `urgency_level` e `search` (nome, cidade ou animal).
+- Com login: `followed=1` (pets que o usuario segue) e `managed=1` (pets da ONG ou do lar dele).
+- `sort=urgency` traz primeiro os mais urgentes, sem adotados nem memorial. O padrao e `latest`.
+- Paginas: `page` e `per_page` (1 a 50, padrao 12). A resposta traz `result.data` e `result.meta` (`current_page`, `last_page`, `total`).
 
-Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
+Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `GET /api/feed`, `POST /api/timeline/{id}/like`, `DELETE /api/timeline/{id}/like`.
 
 - Cada novidade traz `likes_count`; com login, traz tambem `liked`.
+- `GET /api/feed` exige login e traz, em paginas, as novidades dos pets seguidos com `pet` (`id`, `name`, `slug`).
 
 Needs: `GET /api/pets/{slug}/needs`, `POST /api/pets/{slug}/needs`.
 
-Transparency: `GET /api/transparency`, `GET /api/pets/{slug}/transparency`.
+Transparency: `GET /api/transparency`, `GET /api/transparency/summary`, `GET /api/pets/{slug}/transparency`.
 
 Organizations: `GET /api/organizations`, `GET /api/organizations/{slug}`.
 

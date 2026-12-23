@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import type { Page } from '../api/collection';
 import { EmptyState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
 import { PageHeader } from '../components/layout/page-header';
@@ -7,7 +8,6 @@ import { useAdminList } from '../hooks/use-admin-list';
 import {
   adminService,
   type AdminReport,
-  type Page,
   type Responsible,
   type ResponsibleType,
   type ReviewStatus,

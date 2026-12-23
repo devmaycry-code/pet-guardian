@@ -9,6 +9,7 @@ import type {
   TimelinePost,
   TransparencyRecord,
 } from '../types/domain';
+import type { Page } from '../api/collection';
 import { http, publicHttp } from '../api/http';
 import {
   mapRemoteNeed,
@@ -34,10 +35,6 @@ type ApiNeed = Parameters<typeof mapRemoteNeed>[0];
 type ApiTimelinePost = Parameters<typeof mapRemoteTimelinePost>[0];
 type ApiTransparencyRecord = Parameters<typeof mapRemoteTransparencyRecord>[0];
 
-type ApiPetListResponse = {
-  data?: ApiPet[];
-};
-
 export interface PetProfileData {
   pet: Pet;
   organization: {
@@ -54,64 +51,92 @@ export interface PetProfileData {
   transparency: TransparencyRecord[];
 }
 
-const filterPets = (pets: Pet[], filters: PetFilters = {}) =>
-  pets.filter((pet) => {
-    const matchesQuery =
-      !filters.query ||
-      `${pet.name} ${pet.speciesName ?? ''} ${pet.city}`.toLowerCase().includes(filters.query.toLowerCase());
-    const matchesSpecies =
-      !filters.species || filters.species === 'all' || pet.species === filters.species;
-    const matchesStatus =
-      !filters.status || filters.status === 'all' || pet.status === filters.status;
-    const matchesUrgency =
-      !filters.urgency || filters.urgency === 'all' || pet.urgencyLevel === filters.urgency;
+/** Statuses that exist in the API; the site shows some of them with another name. */
+const apiStatus: Partial<Record<PetStatus, string>> = {
+  available: 'AVAILABLE',
+  temporary_home: 'SPONSORED',
+  adopted: 'ADOPTED',
+  memorial: 'MEMORIAL',
+};
 
-    return matchesQuery && matchesSpecies && matchesStatus && matchesUrgency;
+export const petStatusOptions = Object.keys(apiStatus) as PetStatus[];
+
+const MAX_PER_PAGE = 50;
+
+const fetchPets = async (
+  client: typeof http,
+  params: Record<string, string | number | undefined>,
+): Promise<Page<Pet>> => {
+  const response = await client.get<{ result: Page<ApiPet> }>('/pets', {
+    params,
   });
+  const { data, meta } = response.data.result;
+  const pets = data.map((entry) => mapRemotePetToPet(entry));
+
+  usePetStore.getState().mergeRemotePets(pets);
+  usePetStore.getState().mergeRemoteNeeds(
+    data.flatMap((pet) =>
+      (pet.needs ?? []).map((need) => ({
+        ...mapRemoteNeed(need),
+        petId: String(pet.id),
+      })),
+    ),
+  );
+
+  return { data: pets, meta };
+};
 
 export const petsService = {
-  async list(filters: PetFilters = {}) {
-    try {
-      const response = await publicHttp.get<ApiEnvelope<ApiPetListResponse>>('/pets', {
-        params: {
-          search: filters.query || undefined,
-          species: filters.species && filters.species !== 'all' ? filters.species : undefined,
-          status:
-            filters.status && filters.status !== 'all' ? filters.status.toUpperCase() : undefined,
-          urgency_level:
-            filters.urgency && filters.urgency !== 'all'
-              ? filters.urgency.toUpperCase()
-              : undefined,
-        },
-      });
+  list(filters: PetFilters = {}, page = 1) {
+    const chosen = (value?: string) => (value === 'all' ? undefined : value);
 
-      const remotePets = (response.data?.result?.data ?? []).map((entry) => mapRemotePetToPet(entry));
-      if (remotePets.length > 0) {
-        usePetStore.getState().mergeRemotePets(remotePets);
-        return filterPets(remotePets, filters);
-      }
-    } catch {
-      // Local fallback below.
-    }
-
-    return filterPets(usePetStore.getState().pets, filters);
+    return fetchPets(publicHttp, {
+      search: filters.query || undefined,
+      species: chosen(filters.species),
+      status:
+        filters.status && filters.status !== 'all'
+          ? apiStatus[filters.status]
+          : undefined,
+      urgency_level: chosen(filters.urgency)?.toUpperCase(),
+      page,
+    });
   },
 
-  async show(slug: string) {
-    try {
-      const response = await publicHttp.get<ApiEnvelope<ApiPet>>(`/pets/${slug}`);
-      const remotePet = response.data?.result;
+  /** Pets the signed-in user follows. */
+  followed(page = 1) {
+    return fetchPets(http, { followed: 1, page });
+  },
 
-      if (remotePet) {
-        const pet = mapRemotePetToPet(remotePet);
-        usePetStore.getState().mergeRemotePets([pet]);
-        return pet;
-      }
-    } catch {
-      // Local fallback below.
+  /** Every pet under the care of the signed-in user, for the dashboard forms. */
+  async managed() {
+    const pets: Pet[] = [];
+
+    for (let page = 1, last = 1; page <= last; page += 1) {
+      const { data, meta } = await fetchPets(http, {
+        managed: 1,
+        per_page: MAX_PER_PAGE,
+        page,
+      });
+      pets.push(...data);
+      last = meta.last_page;
     }
 
-    return usePetStore.getState().pets.find((pet) => pet.slug === slug) ?? null;
+    return pets;
+  },
+
+  /** Returns null when there is no pet at this address. */
+  async show(slug: string) {
+    try {
+      const response = await publicHttp.get<{ result: ApiPet }>(`/pets/${encodeURIComponent(slug)}`);
+      const pet = mapRemotePetToPet(response.data.result);
+      usePetStore.getState().mergeRemotePets([pet]);
+      return pet;
+    } catch (error) {
+      if ((error as { response?: { status?: number } }).response?.status === 404) {
+        return null;
+      }
+      throw error;
+    }
   },
 
   async profile(slug: string): Promise<PetProfileData | null> {

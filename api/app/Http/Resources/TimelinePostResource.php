@@ -19,6 +19,7 @@ class TimelinePostResource extends JsonResource
             'image' => $this->image,
             'likes_count' => $this->whenCounted('likes'),
             'liked' => $this->whenHas('liked'),
+            'pet' => $this->whenLoaded('pet', fn (): array => $this->pet->only(['id', 'name', 'slug'])),
             'created_at' => $this->created_at,
         ];
     }

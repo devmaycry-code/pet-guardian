@@ -73,7 +73,7 @@ export function OrganizationPage() {
           {verified ? (
             <Link
               className="btn btn-act mt-4 w-full"
-              to={`/supports?targetType=organization&targetId=${organization.id}`}
+              to={`/supports?organization=${organization.slug}`}
             >
               <Icon name="heart" />
               Apoiar esta ONG

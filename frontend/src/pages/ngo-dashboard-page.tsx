@@ -1,12 +1,15 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { FormField } from '../components/ui/form-field';
+import { LoadingState } from '../components/ui/empty-state';
 import { Notice } from '../components/ui/notice';
 import { PageHeader } from '../components/layout/page-header';
 import { PetPhoto } from '../components/ui/pet-photo';
 import { ProgressBar } from '../components/ui/progress-bar';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
+import { useRequest } from '../hooks/use-request';
+import { petsService } from '../services/pets-service';
 import {
   dashboardService,
   type DashboardTimelineType,
@@ -27,7 +30,10 @@ const tasks: [Task, string][] = [
   ['pet', 'Cadastrar pet'],
 ];
 
+const loadManagedPets = () => petsService.managed();
+
 export function NgoDashboardPage() {
+  const managed = useRequest(loadManagedPets);
   const currentUser = useAuthStore((state) => state.currentUser);
   const { organizations, pets, needs } = usePetStore();
   const organization = organizations.find(
@@ -104,6 +110,15 @@ export function NgoDashboardPage() {
 
   if (!petOwner) {
     return <Navigate replace to="/" />;
+  }
+
+  // With a partial list, the pet selected in the forms could change by itself.
+  if (managed.loading) {
+    return (
+      <div className="page">
+        <LoadingState label="Carregando seus pets" />
+      </div>
+    );
   }
 
   const submit = async (
@@ -222,6 +237,15 @@ export function NgoDashboardPage() {
           <Notice tone="warning">
             Perfil em verificação. Você já pode cadastrar pets; doações e apoios
             são liberados depois da análise da equipe.
+          </Notice>
+        </div>
+      ) : null}
+
+      {managed.failed ? (
+        <div className="mb-6">
+          <Notice tone="error">
+            Não foi possível carregar todos os seus pets. Atualize a página para
+            tentar de novo.
           </Notice>
         </div>
       ) : null}

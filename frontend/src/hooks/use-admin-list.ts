@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import type { Page } from '../api/collection';
 import { apiErrorMessage } from '../api/http';
-import type { Page } from '../services/admin-service';
 import { useRequest } from './use-request';
 
 /** Paginated admin list that reloads after each action. */

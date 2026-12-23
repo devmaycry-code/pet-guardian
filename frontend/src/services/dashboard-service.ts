@@ -1,6 +1,5 @@
 import { usePetStore } from '../context/pet-store';
 import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from '../api/mappers';
-import { slugify } from '../utils/format';
 import { http } from '../api/http';
 import type { Pet, PetSpecies } from '../types/domain';
 
@@ -43,17 +42,12 @@ type ApiEnvelope<T> = {
   result?: T;
 };
 
-const resolvePetSlug = (petId: string) =>
-  usePetStore.getState().pets.find((pet) => pet.id === petId || pet.remoteId === petId)?.slug ??
-  slugify(petId);
-
 const resolvePet = (petId: string) =>
   usePetStore
     .getState()
     .pets.find((pet) => pet.id === petId || pet.remoteId === petId) ?? null;
 
 const buildPetDraft = (payload: DashboardPetPayload) => ({
-  slug: slugify(payload.name),
   sex: payload.sex ?? 'female',
   estimatedAge: payload.age?.trim() || 'Idade não informada',
   size: payload.size ?? 'medium',
@@ -71,7 +65,6 @@ const buildPetRequestBody = (
     return {
       [ownerField]: Number(ownerId),
       name: payload.name,
-      slug: draft.slug,
       species: payload.species,
       species_name: payload.speciesName || null,
       wild: payload.wild ?? false,
@@ -89,7 +82,6 @@ const buildPetRequestBody = (
 
   formData.append(ownerField, ownerId);
   formData.append('name', payload.name);
-  formData.append('slug', draft.slug);
   formData.append('species', payload.species);
   formData.append('species_name', payload.speciesName ?? '');
   formData.append('wild', payload.wild ? '1' : '0');
@@ -131,7 +123,7 @@ export const dashboardService = {
     }
 
     const response = await http.post<ApiEnvelope<Parameters<typeof mapRemoteNeed>[0]>>(
-      `/pets/${resolvePetSlug(pet.id)}/needs`,
+      `/pets/${pet.slug}/needs`,
       {
         title: payload.title,
         description: payload.description,
@@ -164,7 +156,7 @@ export const dashboardService = {
     }
 
     const response = await http.post<ApiEnvelope<Parameters<typeof mapRemoteTimelinePost>[0]>>(
-      `/pets/${resolvePetSlug(pet.id)}/timeline`,
+      `/pets/${pet.slug}/timeline`,
       {
         title: payload.title,
         content: payload.content,

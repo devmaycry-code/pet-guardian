@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { FormError, FormField } from '../components/ui/form-field';
+import { PetPicker } from '../components/ui/pet-picker';
 import { LoginPrompt } from '../components/ui/login-prompt';
 import { Notice } from '../components/ui/notice';
 import { PageHeader } from '../components/layout/page-header';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
 import { apiErrorMessage } from '../api/http';
+import { usePetChoice } from '../hooks/use-pet-choice';
 import { reportsService } from '../services/reports-service';
 import type { ReportReason } from '../types/domain';
 import { formatDate } from '../utils/format';
@@ -18,13 +19,10 @@ const reasons = Object.entries(reportReasonLabels).map(([value, label]) => ({
 }));
 
 export function ReportsPage() {
-  const [searchParams] = useSearchParams();
   const currentUser = useAuthStore((state) => state.currentUser);
-  const pets = usePetStore((state) => state.pets);
+  const petChoice = usePetChoice();
   const reports = usePetStore((state) => state.reports);
-  const petIdFromQuery = searchParams.get('petId') ?? '';
 
-  const [petId, setPetId] = useState(petIdFromQuery);
   const [reason, setReason] = useState<ReportReason>('missing_accountability');
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -66,7 +64,7 @@ export function ReportsPage() {
 
     try {
       await reportsService.create({
-        petId: petId || undefined,
+        petId: petChoice.pet?.id,
         reason,
         description,
       });
@@ -104,21 +102,7 @@ export function ReportsPage() {
             }}
           >
             <div className="grid gap-5 sm:grid-cols-2">
-              <FormField label="Pet">
-                <select
-                  className="field"
-                  value={petId}
-                  onChange={(event) => setPetId(event.target.value)}
-                  required
-                >
-                  <option value="">Escolha o pet</option>
-                  {pets.map((pet) => (
-                    <option key={pet.id} value={pet.id}>
-                      {pet.name} ({pet.city})
-                    </option>
-                  ))}
-                </select>
-              </FormField>
+              <PetPicker {...petChoice} />
               <FormField label="Motivo">
                 <select
                   className="field"
@@ -152,7 +136,11 @@ export function ReportsPage() {
                 Denúncia enviada. Acompanhe a situação abaixo.
               </Notice>
             ) : null}
-            <button className="btn btn-act" disabled={submitting} type="submit">
+            <button
+              className="btn btn-act"
+              disabled={submitting || !petChoice.pet}
+              type="submit"
+            >
               {submitting ? 'Enviando...' : 'Enviar denúncia'}
             </button>
           </form>

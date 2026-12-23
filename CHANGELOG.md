@@ -13,6 +13,10 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Pets podem ter o mesmo nome: o endereco do perfil passa a ser gerado pelo servidor e nao muda.
+- Lista de pets, feed e pets seguidos em paginas, com botao para ver mais.
+- Endpoints `GET /api/feed` e `GET /api/transparency/summary`; filtros `followed`, `managed` e `sort=urgency` em `GET /api/pets`.
+- Busca de pet nos formularios de apoio e denuncia.
 - Cadastro, filtro e desenhos para qualquer animal, com nome livre quando ele nao esta na lista.
 - Animais silvestres so podem ser cadastrados por ONG verificada.
 - Curtidas nas novidades dos pets, na caderneta e no feed.

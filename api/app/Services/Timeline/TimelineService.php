@@ -7,20 +7,37 @@ use App\Jobs\GeneratePetLetterJob;
 use App\Models\Pet;
 use App\Models\TimelinePost;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class TimelineService
 {
+    private const FEED_PER_PAGE = 12;
+
     public function list(Pet $pet, ?User $viewer = null): Collection
     {
-        return $pet->timelinePosts()
-            ->with('user')
+        return $this->newestWithLikes($pet->timelinePosts()->with('user')->getQuery(), $viewer)->get();
+    }
+
+    public function feed(User $user): LengthAwarePaginator
+    {
+        $posts = TimelinePost::query()
+            ->with('pet')
+            ->whereIn('pet_id', $user->followedPets()->select('pets.id'));
+
+        return $this->newestWithLikes($posts, $user)->paginate(self::FEED_PER_PAGE);
+    }
+
+    private function newestWithLikes(Builder $posts, ?User $viewer): Builder
+    {
+        return $posts
             ->withCount('likes')
             ->when($viewer, fn ($query) => $query->withExists([
                 'likes as liked' => fn ($likes) => $likes->whereKey($viewer->id),
             ]))
             ->latest()
-            ->get();
+            ->latest('id');
     }
 
     public function create(Pet $pet, User $user, array $data): TimelinePost

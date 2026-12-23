@@ -45,7 +45,6 @@ class UpdatePetRequest extends FormRequest
             'organization_id' => ['sometimes', 'nullable', $this->ownedBy('organizations', 'organization_id', $pet)],
             'temporary_home_id' => ['sometimes', 'nullable', $this->ownedBy('temporary_homes', 'temporary_home_id', $pet)],
             'name' => ['sometimes', 'string', 'max:120'],
-            'slug' => ['sometimes', 'string', 'max:140', Rule::unique('pets', 'slug')->ignore($pet?->id)],
             'species' => ['sometimes', new Enum(PetSpecies::class)],
             'species_name' => [
                 Rule::requiredIf(fn (): bool => $this->hasAny(['species', 'species_name'])

@@ -17,8 +17,6 @@ Este documento lista os proximos passos reais do projeto. O que ja foi entregue 
 ## Rede social
 
 - Permitir que tutores comuns criem o perfil do proprio animal, sem receber doacoes nem apoio.
-- Gerar endereco unico para pets com o mesmo nome. Hoje um segundo "Thor" e recusado.
-- Paginar a lista de pets, que mostra apenas os 12 mais recentes.
 - Comentarios nas novidades, com denuncia e moderacao.
 
 ## Prioridade 1

@@ -22,6 +22,13 @@ class TimelineController extends Controller
         return $this->success(TimelinePostResource::collection($this->timelineService->list($pet, $request->user('api'))));
     }
 
+    public function feed(Request $request): JsonResponse
+    {
+        $posts = $this->timelineService->feed($request->user('api'));
+
+        return $this->success(TimelinePostResource::collection($posts)->response()->getData(true));
+    }
+
     public function store(StoreTimelinePostRequest $request, Pet $pet): JsonResponse
     {
         return $this->success(

@@ -117,6 +117,8 @@ export interface TimelinePost {
   content: string;
   type: TimelinePostType;
   createdAt: string;
+  /** Sent only by the feed, where posts of several pets appear together. */
+  pet?: { name: string; slug: string };
   likesCount?: number;
   liked?: boolean;
 }

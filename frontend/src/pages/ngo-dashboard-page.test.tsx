@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '../context/auth-store';
 import { usePetStore } from '../context/pet-store';
+import { petsService } from '../services/pets-service';
 import { initialAppData } from '../test/app-data';
 import type { User } from '../types/domain';
 import { NgoDashboardPage } from './ngo-dashboard-page';
@@ -11,7 +12,7 @@ import { NgoDashboardPage } from './ngo-dashboard-page';
 let root: Root;
 let container: HTMLElement;
 
-const renderFor = (user: Partial<User>) => {
+const renderFor = async (user: Partial<User>) => {
   useAuthStore.getState().setCurrentUser({
     ...initialAppData.users[0],
     organizationId: undefined,
@@ -19,12 +20,13 @@ const renderFor = (user: Partial<User>) => {
     ...user,
   });
 
-  act(() => {
+  await act(async () => {
     root.render(
       <MemoryRouter>
         <NgoDashboardPage />
       </MemoryRouter>,
     );
+    await Promise.resolve();
   });
 
   return container.innerHTML;
@@ -33,6 +35,7 @@ const renderFor = (user: Partial<User>) => {
 describe('NgoDashboardPage', () => {
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.spyOn(petsService, 'managed').mockResolvedValue([]);
     container = document.createElement('div');
     root = createRoot(container);
 
@@ -66,11 +69,12 @@ describe('NgoDashboardPage', () => {
 
   afterEach(() => {
     act(() => root.unmount());
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('does not open the organization that shares the temporary home id', () => {
-    const html = renderFor({
+  it('does not open the organization that shares the temporary home id', async () => {
+    const html = await renderFor({
       role: 'temporary_home_manager',
       temporaryHomeId: '1',
     });
@@ -81,8 +85,8 @@ describe('NgoDashboardPage', () => {
     expect(html).not.toContain('PetDaOng');
   });
 
-  it('shows only the pets of the managed organization', () => {
-    const html = renderFor({ role: 'ngo_manager', organizationId: '1' });
+  it('shows only the pets of the managed organization', async () => {
+    const html = await renderFor({ role: 'ngo_manager', organizationId: '1' });
 
     expect(html).toContain('ONG Um');
     expect(html).toContain('PetDaOng');
@@ -94,8 +98,8 @@ describe('NgoDashboardPage', () => {
     [false, true],
   ])(
     'asks which animal it is and limits wild ones (verified: %s)',
-    (responsibleVerified, wildDisabled) => {
-      renderFor({
+    async (responsibleVerified, wildDisabled) => {
+      await renderFor({
         role: 'ngo_manager',
         organizationId: '1',
         responsibleVerified,

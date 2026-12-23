@@ -36,6 +36,7 @@ Route::get('pets/{pet:slug}/transparency', [TransparencyController::class, 'byPe
 Route::get('organizations', [OrganizationController::class, 'index']);
 Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show']);
 Route::get('transparency', [TransparencyController::class, 'index']);
+Route::get('transparency/summary', [TransparencyController::class, 'summary']);
 Route::get('runtime', [RuntimeController::class, 'index']);
 Route::get('docs/openapi.yaml', fn () => response()->file(base_path('docs/openapi.yaml')));
 Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle']);
@@ -58,6 +59,7 @@ Route::middleware('auth:api')->group(function (): void {
     Route::post('pets/{pet:slug}/follow', [PetFollowController::class, 'store']);
     Route::delete('pets/{pet:slug}/follow', [PetFollowController::class, 'destroy']);
     Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
+    Route::get('feed', [TimelineController::class, 'feed']);
     Route::post('timeline/{post}/like', [TimelineLikeController::class, 'store']);
     Route::delete('timeline/{post}/like', [TimelineLikeController::class, 'destroy']);
     Route::post('pets/{pet:slug}/needs', [NeedController::class, 'store']);

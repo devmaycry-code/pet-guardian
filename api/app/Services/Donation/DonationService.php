@@ -40,6 +40,6 @@ class DonationService
 
     public function my(User $user): Collection
     {
-        return Donation::query()->where('user_id', $user->id)->latest()->get();
+        return Donation::query()->where('user_id', $user->id)->with('pet')->latest()->get();
     }
 }

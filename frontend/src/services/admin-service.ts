@@ -1,3 +1,4 @@
+import type { Page } from '../api/collection';
 import { http } from '../api/http';
 
 export type ResponsibleType = 'organization' | 'temporary_home';
@@ -30,11 +31,6 @@ export interface AdminReport {
   status: ReviewStatus;
   resolution_note: string | null;
   created_at: string;
-}
-
-export interface Page<T> {
-  data: T[];
-  meta: { current_page: number; last_page: number; total: number };
 }
 
 const paths: Record<ResponsibleType, string> = {

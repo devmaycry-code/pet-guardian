@@ -182,9 +182,10 @@ describe('dashboardService api integration', () => {
       expect.objectContaining({
         organization_id: 1,
         name: 'Pingo',
-        slug: 'pingo',
       }),
     );
+    // The server builds the address, so pets may share a name.
+    expect(httpMock.post.mock.calls[0]?.[1]).not.toHaveProperty('slug');
     expect(createdPet.remoteId).toBe('901');
     expect(usePetStore.getState().pets[0]?.remoteId).toBe('901');
     expect(usePetStore.getState().pets[0]?.organizationId).toBe(organizationId);
@@ -258,7 +259,7 @@ describe('dashboardService api integration', () => {
         organization_id: organizationId,
         temporary_home_id: null,
         name: getFormText(body, 'name'),
-        slug: getFormText(body, 'slug'),
+        slug: 'pingo',
         species: getFormText(body, 'species'),
         gender: getFormText(body, 'gender'),
         age: getFormText(body, 'age'),

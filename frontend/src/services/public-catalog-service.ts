@@ -31,13 +31,21 @@ export interface PublicCatalog {
 
 export const publicCatalogService = {
   async sync(): Promise<PublicCatalog> {
-    const [petsResponse, organizationsResponse, transparencyResponse] = await Promise.all([
+    // The home page shows the newest letters and highlights whoever needs help first.
+    const [petsResponse, urgentResponse, organizationsResponse, transparencyResponse] = await Promise.all([
       publicHttp.get<ApiEnvelope<ApiCollection<ApiPet>>>('/pets'),
+      publicHttp.get<ApiEnvelope<ApiCollection<ApiPet>>>('/pets', { params: { sort: 'urgency' } }),
       publicHttp.get<ApiEnvelope<ApiCollection<ApiOrganization>>>('/organizations'),
       publicHttp.get<ApiEnvelope<ApiCollection<ApiTransparencyRecord>>>('/transparency'),
     ]);
 
-    const petsPayload = readCollection(petsResponse.data);
+    const petsPayload = [
+      ...new Map(
+        [...readCollection(petsResponse.data), ...readCollection(urgentResponse.data)].map(
+          (pet) => [pet.id, pet],
+        ),
+      ).values(),
+    ];
     const pets = petsPayload.map((pet) => mapRemotePetToPet(pet));
     const organizations = readCollection(organizationsResponse.data).map((organization) =>
       mapRemoteOrganization(organization),

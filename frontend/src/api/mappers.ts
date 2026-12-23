@@ -107,6 +107,7 @@ type ApiTimelinePost = {
   type: string;
   created_at: string;
   image?: string | null;
+  pet?: { name: string; slug: string };
   likes_count?: number;
   liked?: boolean;
 };
@@ -334,6 +335,7 @@ export const mapRemoteTimelinePost = (post: ApiTimelinePost): TimelinePost => ({
   content: post.content,
   type: timelineTypeMap[post.type] ?? 'update',
   createdAt: post.created_at,
+  pet: post.pet,
   likesCount: post.likes_count ?? 0,
   liked: post.liked ?? false,
 });

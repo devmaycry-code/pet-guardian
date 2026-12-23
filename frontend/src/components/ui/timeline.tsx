@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Pet, TimelinePost, TimelinePostType } from '../../types/domain';
+import type { TimelinePost, TimelinePostType } from '../../types/domain';
 import { formatDate } from '../../utils/format';
 import { timelineTypeLabels } from '../../data/labels';
 import { Icon, type IconName } from './icons';
@@ -14,17 +14,11 @@ const icons: Partial<Record<TimelinePostType, IconName>> = {
 };
 
 /** Journey trail, from the most recent update to the oldest. */
-export function Timeline({
-  posts,
-  pets = [],
-}: {
-  posts: TimelinePost[];
-  pets?: Pet[];
-}) {
+export function Timeline({ posts }: { posts: TimelinePost[] }) {
   return (
     <ol className="relative space-y-7 before:absolute before:top-3 before:bottom-3 before:left-[1.1875rem] before:border-l-2 before:border-dashed before:border-[#9dbba7]">
       {posts.map((post) => {
-        const pet = pets.find((entry) => entry.id === post.petId);
+        const { pet } = post;
 
         return (
           <li key={post.id} className="relative flex gap-4">

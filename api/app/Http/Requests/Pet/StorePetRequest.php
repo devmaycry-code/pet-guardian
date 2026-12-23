@@ -40,7 +40,6 @@ class StorePetRequest extends FormRequest
             ],
             'temporary_home_id' => ['nullable', $this->ownedBy('temporary_homes', 'temporary_home_id')],
             'name' => ['required', 'string', 'max:120'],
-            'slug' => ['required', 'string', 'max:140', 'unique:pets,slug'],
             'species' => ['required', new Enum(PetSpecies::class)],
             'species_name' => ['nullable', 'required_if:species,other', 'string', 'max:60'],
             'wild' => ['sometimes', 'boolean'],

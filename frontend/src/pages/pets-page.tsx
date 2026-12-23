@@ -3,9 +3,9 @@ import { EmptyState, LoadingState } from '../components/ui/empty-state';
 import { PageHeader } from '../components/layout/page-header';
 import { PetCard } from '../components/ui/pet-card';
 import { SearchFilterBar } from '../components/ui/search-filter-bar';
-import { usePetStore } from '../context/pet-store';
-import { useRequest } from '../hooks/use-request';
-import { petsService } from '../services/pets-service';
+import { LoadMore } from '../components/ui/load-more';
+import { usePagedList } from '../hooks/use-paged-list';
+import { petStatusOptions, petsService } from '../services/pets-service';
 import type { NeedPriority, PetSpecies, PetStatus } from '../types/domain';
 
 export function PetsPage() {
@@ -13,15 +13,14 @@ export function PetsPage() {
   const [species, setSpecies] = useState<'all' | PetSpecies>('all');
   const [status, setStatus] = useState<'all' | PetStatus>('all');
   const [urgency, setUrgency] = useState<'all' | NeedPriority>('all');
-  const catalog = usePetStore((state) => state.pets);
-  const statusOptions = [...new Set(catalog.map((pet) => pet.status))];
-  const { loading, data, failed } = useRequest(
+  const list = usePagedList(
     useCallback(
-      () => petsService.list({ query, species, status, urgency }),
+      (page: number) =>
+        petsService.list({ query, species, status, urgency }, page),
       [query, species, status, urgency],
     ),
   );
-  const pets = data ?? [];
+  const { items: pets, total, loading, failed } = list;
 
   const hasFilters =
     query !== '' || species !== 'all' || status !== 'all' || urgency !== 'all';
@@ -42,7 +41,7 @@ export function PetsPage() {
         query={query}
         species={species}
         status={status}
-        statusOptions={statusOptions}
+        statusOptions={petStatusOptions}
         urgency={urgency}
         onQueryChange={setQuery}
         onSpeciesChange={setSpecies}
@@ -52,7 +51,11 @@ export function PetsPage() {
 
       <div className="mt-5 mb-5 flex min-h-8 flex-wrap items-center justify-between gap-3">
         <p className="text-muted" role="status">
-          {data ? `${pets.length} ${pets.length === 1 ? 'pet' : 'pets'}` : ''}
+          {!list.ready || failed
+            ? ''
+            : pets.length < total
+              ? `${pets.length} de ${total} pets`
+              : `${total} ${total === 1 ? 'pet' : 'pets'}`}
         </p>
         {hasFilters ? (
           <button className="link" onClick={clearFilters} type="button">
@@ -61,7 +64,7 @@ export function PetsPage() {
         ) : null}
       </div>
 
-      {!data && !failed ? (
+      {!list.ready ? (
         <LoadingState label="Carregando pets" />
       ) : failed ? (
         <EmptyState
@@ -69,14 +72,17 @@ export function PetsPage() {
           title="Não foi possível carregar os pets"
         />
       ) : pets.length ? (
-        <div
-          aria-busy={loading}
-          className={`grid gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-50' : ''}`}
-        >
-          {pets.map((pet) => (
-            <PetCard key={pet.id} pet={pet} />
-          ))}
-        </div>
+        <>
+          <div
+            aria-busy={loading}
+            className={`grid gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-50' : ''}`}
+          >
+            {pets.map((pet) => (
+              <PetCard key={pet.id} pet={pet} />
+            ))}
+          </div>
+          <LoadMore label="Ver mais pets" list={list} />
+        </>
       ) : (
         <EmptyState
           description="Tente outro nome, cidade ou animal, ou tire algum filtro."

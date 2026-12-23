@@ -36,7 +36,7 @@ class AnySpeciesApiTest extends TestCase
     public function test_every_listed_species_is_accepted_and_has_an_email_drawing(): void
     {
         foreach (PetSpecies::cases() as $species) {
-            $this->store(['slug' => $species->value, 'species' => $species->value, 'species_name' => 'Furão'])
+            $this->store(['name' => $species->value, 'species' => $species->value, 'species_name' => 'Furão'])
                 ->assertCreated()
                 ->assertJsonPath('result.species', $species->value)
                 ->assertJsonPath('result.species_name', 'Furão')
@@ -57,7 +57,7 @@ class AnySpeciesApiTest extends TestCase
         $this->store(['species' => 'other'])->assertUnprocessable()
             ->assertJsonPath('errors.species_name.0', 'Escreva qual é o animal.');
 
-        $this->store(['slug' => 'furao', 'species' => 'other', 'species_name' => 'Furão'])->assertCreated();
+        $this->store(['name' => 'furao', 'species' => 'other', 'species_name' => 'Furão'])->assertCreated();
         $this->putJson('/api/pets/furao', ['name' => 'Novo nome'])->assertOk()->assertJsonPath('result.species_name', 'Furão');
         $this->putJson('/api/pets/furao', ['species_name' => null])->assertUnprocessable();
         $this->putJson('/api/pets/furao', ['species' => 'dog'])->assertOk()->assertJsonPath('result.species_name', null);
@@ -75,7 +75,7 @@ class AnySpeciesApiTest extends TestCase
             ->assertJsonPath('errors.wild.0', 'Só uma ONG verificada pode cadastrar animais silvestres.');
         $this->store($wild + ['organization_id' => null, 'temporary_home_id' => $home->id])
             ->assertUnprocessable()->assertJsonValidationErrors('wild');
-        $this->store($wild + ['slug' => 'tuga'])->assertCreated()->assertJsonPath('result.wild', true);
+        $this->store($wild + ['name' => 'tuga'])->assertCreated()->assertJsonPath('result.wild', true);
 
         // The rule covers the resulting pet on updates.
         $this->putJson('/api/pets/tuga', ['organization_id' => $this->unverified->id])->assertUnprocessable();
@@ -89,7 +89,7 @@ class AnySpeciesApiTest extends TestCase
 
     public function test_only_the_caretaker_deletes_the_pet(): void
     {
-        $this->store(['slug' => 'thor'])->assertCreated();
+        $this->store(['name' => 'thor'])->assertCreated();
 
         $this->actingAs(User::factory()->create(['role' => UserRole::ONG]), 'api')
             ->deleteJson('/api/pets/thor')->assertForbidden();
@@ -99,8 +99,8 @@ class AnySpeciesApiTest extends TestCase
 
     public function test_list_filters_by_species_and_searches_name_city_and_animal(): void
     {
-        $this->store(['slug' => 'kiko', 'name' => 'Kiko', 'species' => 'bird', 'species_name' => 'Calopsita', 'city' => 'Joinville']);
-        $this->store(['slug' => 'thor', 'name' => 'Thor', 'city' => 'Curitiba']);
+        $this->store(['name' => 'Kiko', 'species' => 'bird', 'species_name' => 'Calopsita', 'city' => 'Joinville']);
+        $this->store(['name' => 'Thor', 'city' => 'Curitiba']);
 
         foreach (['species=bird' => 'kiko', 'species=dog' => 'thor', 'search=KIKO' => 'kiko', 'search=joinv' => 'kiko', 'search=calop' => 'kiko', 'search=curitiba' => 'thor'] as $query => $slug) {
             $this->getJson("/api/pets?{$query}")->assertOk()
@@ -134,7 +134,7 @@ class AnySpeciesApiTest extends TestCase
     private function store(array $data)
     {
         return $this->actingAs($this->owner, 'api')->postJson('/api/pets', $data + [
-            'organization_id' => $this->verified->id, 'name' => 'Pet', 'slug' => 'pet', 'species' => 'dog', 'gender' => 'unknown',
+            'organization_id' => $this->verified->id, 'name' => 'Pet', 'species' => 'dog', 'gender' => 'unknown',
             'age' => '1 ano', 'size' => 'small', 'story' => 'História', 'city' => 'Curitiba', 'state' => 'PR',
         ]);
     }

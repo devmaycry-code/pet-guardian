@@ -28,23 +28,15 @@ const protections: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const loadRecords = () => transparencyService.list();
+const loadSummary = () => transparencyService.summary();
 
 export function TransparencyPage() {
-  const { organizations, needs } = usePetStore();
+  const { organizations } = usePetStore();
   const { loading, data, failed } = useRequest(loadRecords);
+  const { data: summary, failed: summaryFailed } = useRequest(loadSummary);
   const remoteRecords = data ?? [];
-
-  const verifiedCount = organizations.filter(
-    (org) => org.trustLevel === 'verified',
-  ).length;
-  const totalUsed = remoteRecords.reduce(
-    (sum, record) => sum + record.amountUsed,
-    0,
-  );
-  const totalRaised = needs.reduce(
-    (sum, need) => sum + need.collectedAmount,
-    0,
-  );
+  const total = (format: (values: NonNullable<typeof summary>) => string) =>
+    summary ? format(summary) : summaryFailed ? 'Indisponível' : '...';
 
   return (
     <div className="page">
@@ -55,12 +47,18 @@ export function TransparencyPage() {
 
       <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
         {[
-          ['Arrecadado para necessidades', formatCurrency(totalRaised)],
+          [
+            'Arrecadado para necessidades',
+            total((values) => formatCurrency(values.raised_total)),
+          ],
           [
             'Despesas publicadas',
-            loading || failed ? '...' : formatCurrency(totalUsed),
+            total((values) => formatCurrency(values.spent_total)),
           ],
-          ['ONGs verificadas', String(verifiedCount)],
+          [
+            'ONGs verificadas',
+            total((values) => String(values.verified_organizations)),
+          ],
         ].map(([label, value]) => (
           <div
             key={label}

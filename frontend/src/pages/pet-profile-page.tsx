@@ -141,7 +141,7 @@ export function PetProfilePage() {
             ) : (
               <Link
                 className="btn btn-act"
-                to={`/supports?targetType=pet&targetId=${pet.remoteId ?? pet.id}`}
+                to={`/supports?pet=${pet.slug}`}
               >
                 <Icon name="heart" />
                 Apoiar {pet.name}
@@ -254,7 +254,7 @@ export function PetProfilePage() {
             <p className="text-muted">Algo neste perfil parece errado?</p>
             <Link
               className="btn btn-danger mt-2"
-              to={`/reports?petId=${pet.id}`}
+              to={`/reports?pet=${pet.slug}`}
             >
               <Icon name="flag" />
               Denunciar
