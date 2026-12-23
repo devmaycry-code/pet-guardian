@@ -30,6 +30,8 @@ All notable changes to this project are documented in this file.
 - Runner de testes programatico no frontend para contornar o problema de resolucao do Vitest no Windows.
 
 ### Changed
+- PostgreSQL do Docker Compose passou a usar a porta `5433` no host.
+- Vitest atualizado para a versao 5.
 - Frontend voltou a expor contratos de compatibilidade para login demo, fallback local e stores antigos usados por testes e telas legadas.
 - Frontend passou a operar em modo API-first nos fluxos principais.
 - Seed/local ficou como cache e fallback explicito.

@@ -63,7 +63,7 @@ services:
       dockerfile: docker/postgres/Dockerfile
     container_name: pet-guardian-database
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_DB: pet_guardian
       POSTGRES_USER: pet_guardian

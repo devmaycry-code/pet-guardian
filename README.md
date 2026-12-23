@@ -104,7 +104,7 @@ http://localhost:8080/api/pets
 - `pet-guardian-api`: Laravel/PHP-FPM.
 - `pet-guardian-worker`: Horizon.
 - `pet-guardian-scheduler`: tarefas agendadas.
-- `pet-guardian-database`: PostgreSQL.
+- `pet-guardian-database`: PostgreSQL. No host, usa a porta `5433` para nao conflitar com outros projetos.
 - `pet-guardian-cache`: Redis.
 
 ## Validacao
