@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Enums\ReportStatus;
+use App\Models\Organization;
+use App\Models\Pet;
+use App\Models\Report;
+use App\Models\TemporaryHome;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+
+class ReviewService
+{
+    private const PER_PAGE = 20;
+
+    /**
+     * @param  class-string<Organization|TemporaryHome>  $model
+     */
+    public function responsibles(string $model, ?bool $verified): LengthAwarePaginator
+    {
+        return $model::query()
+            ->with('user')
+            ->when($verified !== null, fn ($query) => $query->where('verified', $verified))
+            ->oldest('id')
+            ->paginate(self::PER_PAGE);
+    }
+
+    public function verify(Organization|TemporaryHome $target, User $admin, bool $verified): Organization|TemporaryHome
+    {
+        $target->update([
+            'verified' => $verified,
+            'verified_at' => $verified ? now() : null,
+            'verified_by' => $admin->id,
+        ]);
+
+        return $target->refresh()->load('user');
+    }
+
+    public function reports(?ReportStatus $status): LengthAwarePaginator
+    {
+        $reports = Report::query()
+            ->with('reporter')
+            ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->oldest('id')
+            ->paginate(self::PER_PAGE);
+
+        $this->attachTargetNames($reports->getCollection());
+
+        return $reports;
+    }
+
+    public function review(Report $report, User $admin, ReportStatus $status, ?string $note): Report
+    {
+        $closed = $status !== ReportStatus::REVIEWING;
+
+        $report->update([
+            'status' => $status,
+            'resolution_note' => $note,
+            'resolved_by' => $closed ? $admin->id : null,
+            'resolved_at' => $closed ? now() : null,
+        ]);
+
+        $this->attachTargetNames(collect([$report->load('reporter')]));
+
+        return $report;
+    }
+
+    /**
+     * @param  Collection<int, Report>  $reports
+     */
+    private function attachTargetNames(Collection $reports): void
+    {
+        $ids = fn (string $type) => $reports->where('target_type', $type)->pluck('target_id');
+
+        $names = [
+            'pet' => Pet::query()->whereKey($ids('pet'))->pluck('name', 'id'),
+            'organization' => Organization::query()->whereKey($ids('organization'))->pluck('name', 'id'),
+            'temporary_home' => TemporaryHome::query()->whereKey($ids('temporary_home'))->with('user')->get()
+                ->mapWithKeys(fn (TemporaryHome $home) => [$home->id => $home->user?->name]),
+        ];
+
+        $reports->each(function (Report $report) use ($names): void {
+            $report->target_name = $names[$report->target_type][$report->target_id] ?? null;
+            $report->syncOriginalAttribute('target_name');
+        });
+    }
+}

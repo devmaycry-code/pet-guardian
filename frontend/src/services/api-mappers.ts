@@ -77,6 +77,7 @@ type ApiUser = {
   trust_score?: number | null;
   organization_id?: number | string | null;
   temporary_home_id?: number | string | null;
+  responsible_verified?: boolean | null;
   followed_pet_ids?: Array<number | string>;
   sponsored_pet_ids?: Array<number | string>;
 };
@@ -169,6 +170,7 @@ const needStatusMap: Record<string, NeedStatus> = {
 };
 
 const roleMap: Record<string, UserRole> = {
+  ADMIN: 'admin',
   ONG: 'ngo_manager',
   TEMPORARY_HOME: 'temporary_home_manager',
   USER: 'pawdrinho',
@@ -308,6 +310,7 @@ export const mapApiUserToLocalUser = (user: ApiUser, fallback: User | null): Use
     temporaryHomeId: user.temporary_home_id
       ? String(user.temporary_home_id)
       : fallback?.temporaryHomeId,
+    responsibleVerified: user.responsible_verified ?? undefined,
     followedPetIds: user.followed_pet_ids
       ? user.followed_pet_ids.map((id) => normalizePetId(id))
       : baseFollowedPetIds,

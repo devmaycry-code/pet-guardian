@@ -30,7 +30,7 @@ class PetResource extends JsonResource
             'followers_count' => $this->followers_count,
             'sponsorships_count' => $this->sponsorships_count,
             'organization' => new OrganizationResource($this->whenLoaded('organization')),
-            'temporary_home' => $this->whenLoaded('temporaryHome'),
+            'temporary_home' => new TemporaryHomeResource($this->whenLoaded('temporaryHome')),
             'needs' => PetNeedResource::collection($this->whenLoaded('needs')),
             'timeline' => TimelinePostResource::collection($this->whenLoaded('timelinePosts')),
             'letters' => PetLetterResource::collection($this->whenLoaded('letters')),

@@ -17,7 +17,6 @@ Este documento lista os proximos passos reais do projeto. O que ja foi entregue 
 
 ## Prioridade 1
 
-- Criar tela administrativa para verificar ONG e lar temporario e para julgar denuncias. Hoje isso e feito direto no banco, e responsavel nao verificado nao recebe apoio.
 
 - Criar painel de meus apoios com eventos financeiros mais ricos e status de conciliacao.
 - Expor historico financeiro consolidado por apoio, necessidade e campanha.

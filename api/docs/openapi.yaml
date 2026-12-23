@@ -72,6 +72,45 @@ paths:
   /api/organizations:
     get:
       summary: List organizations
+    post:
+      summary: Create the organization profile of the current ONG user
+      security:
+        - bearerAuth: []
+  /api/temporary-homes:
+    post:
+      summary: Create the temporary home profile of the current user
+      security:
+        - bearerAuth: []
+  /api/admin/organizations:
+    get:
+      summary: List organizations for review (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/organizations/{organization}/verification:
+    patch:
+      summary: Verify or revoke an organization (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/temporary-homes:
+    get:
+      summary: List temporary homes for review (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/temporary-homes/{temporaryHome}/verification:
+    patch:
+      summary: Verify or revoke a temporary home (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/reports:
+    get:
+      summary: List reports for review (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/reports/{report}:
+    patch:
+      summary: Review a report with a justification (admin)
+      security:
+        - bearerAuth: []
   /api/organizations/{slug}:
     get:
       summary: Show organization profile

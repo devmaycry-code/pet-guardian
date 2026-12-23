@@ -5,16 +5,9 @@ import { useAuthStore } from '../features/auth/auth-store';
 import { usePetStore } from '../features/pets/pet-store';
 import { reportsService } from '../services/reports-service';
 import type { ReportReason } from '../types/domain';
+import { reportReasonLabels } from '../utils/labels';
 
-const reasons: { value: ReportReason; label: string }[] = [
-  { value: 'fake_pet', label: 'Pet suspeito' },
-  { value: 'suspicious_image', label: 'Imagem suspeita' },
-  { value: 'fake_campaign', label: 'Campanha suspeita' },
-  { value: 'mistreatment', label: 'Maus-tratos' },
-  { value: 'missing_accountability', label: 'Falta de prestacao de contas' },
-  { value: 'misuse_of_money', label: 'Uso indevido de dinheiro' },
-  { value: 'duplicate_profile', label: 'Perfil duplicado' },
-];
+const reasons = Object.entries(reportReasonLabels).map(([value, label]) => ({ value, label }));
 
 export function ReportsPage() {
   const [searchParams] = useSearchParams();

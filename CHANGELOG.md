@@ -11,6 +11,9 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Tela de cadastro de conta e formulario para criar o perfil de ONG ou lar temporario.
+- Area administrativa para verificar responsaveis e julgar denuncias com justificativa.
+- Comando `admin:promote {email}` para conceder o papel de administrador.
 - Score de confianca calculado para ONG e lar temporario, com comando `trust:recalculate` diario e servico `scheduler` no Docker Compose.
 - Bloqueio de doacoes e apoios para responsaveis com score abaixo de 30.
 - Cartinhas automaticas para vacina, fim de tratamento, adocao e memorial.
@@ -44,6 +47,8 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- ONGs, apoios e cobrancas voltaram a aparecer no site, que lia as listas da API no formato errado.
+- Perfil publico do pet nao expoe mais campos internos do lar temporario.
 - Painel do lar temporario nao abre mais a ONG que tem o mesmo ID.
 - Build, lint e testes do frontend voltaram a passar.
 - Imagem Docker da API inclui GD, exigido pela otimizacao de avatar.

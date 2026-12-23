@@ -5,6 +5,7 @@ import { initialAppData } from '../mocks/data';
 import { authService } from './auth-service';
 import { followService } from './follow-service';
 import { petsService } from './pets-service';
+import { publicCatalogService } from './public-catalog-service';
 import { reportsService } from './reports-service';
 import { sponsorshipService } from './sponsorship-service';
 
@@ -97,6 +98,46 @@ describe('workflow services', () => {
     expect(support.status).toBe('pending_checkout');
     expect(checkoutUrl).toBe('https://checkout.test/session');
     expect(usePetStore.getState().sponsorships[0]?.id).toBe('11');
+  });
+
+  it('reads the plain lists returned by the API for supports and transactions', async () => {
+    httpMock.http.get.mockReturnValueOnce(
+      response([
+        {
+          id: 11,
+          user_id: 7,
+          target_type: 'organization',
+          target_identifier: '1',
+          monthly_amount: '35.00',
+          status: 'ACTIVE',
+        },
+      ]),
+    );
+    await expect(sponsorshipService.mySupports()).resolves.toHaveLength(1);
+
+    httpMock.http.get.mockReturnValueOnce(
+      response([
+        {
+          id: 1,
+          target_type: 'organization',
+          target_identifier: '1',
+          amount: '35.00',
+          payment_method: 'card',
+          status: 'PAID',
+        },
+      ]),
+    );
+    await expect(sponsorshipService.myTransactions()).resolves.toHaveLength(1);
+  });
+
+  it('loads organizations and paginated pets into the catalog', async () => {
+    const organization = { id: 1, name: 'ONG', slug: 'ong', city: 'Curitiba', state: 'PR' };
+    httpMock.publicHttp.get.mockImplementation((url: string) =>
+      response(url === '/organizations' ? [organization] : url === '/pets' ? { data: [] } : []),
+    );
+
+    await publicCatalogService.sync();
+    expect(usePetStore.getState().organizations[0]?.name).toBe('ONG');
   });
 
   it('reports only pets already synchronized with the API', async () => {

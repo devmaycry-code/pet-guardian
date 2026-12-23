@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AccessSummaryCard } from '../components/access-summary-card';
 import { authService } from '../services/auth-service';
-import { roleCapabilities, roleLabels } from '../utils/access';
+import { homePathFor, roleCapabilities, roleLabels } from '../utils/access';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -18,7 +18,7 @@ export function LoginPage() {
 
     try {
       const user = await authService.login({ email, password });
-      void navigate(user?.organizationId || user?.temporaryHomeId ? '/ngo/dashboard' : '/pets');
+      void navigate(homePathFor(user));
     } catch {
       setError('Nao foi possivel autenticar com essas credenciais.');
     } finally {
@@ -87,6 +87,12 @@ export function LoginPage() {
           >
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
+          <p className="text-sm text-brand-muted">
+            Ainda nao tem conta?{' '}
+            <Link className="font-semibold text-brand-orange-strong" to="/cadastro">
+              Criar conta
+            </Link>
+          </p>
         </form>
       </section>
       <div className="mx-auto mt-8 grid w-full max-w-6xl gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -97,7 +103,7 @@ export function LoginPage() {
       <section className="mx-auto mt-8 max-w-5xl rounded-[2rem] bg-white p-6">
         <h2 className="font-display text-3xl text-brand-ink">Permissoes por papel</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {Object.entries(roleCapabilities).map(([role, capabilities]) => (
+          {Object.entries(roleCapabilities).filter(([role]) => role !== 'admin').map(([role, capabilities]) => (
             <article key={role} className="rounded-[1.5rem] bg-brand-panel p-5">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">
                 {roleLabels[role as keyof typeof roleLabels]}

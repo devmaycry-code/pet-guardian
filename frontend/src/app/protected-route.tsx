@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '../features/auth/auth-store';
 import type { UserRole } from '../types/domain';
-import { canAccessNgoDashboard } from '../utils/access';
+import { needsResponsibleProfile } from '../utils/access';
 
 export function ProtectedRoute({
   children,
@@ -21,13 +21,8 @@ export function ProtectedRoute({
     return <Navigate replace to="/" />;
   }
 
-  if (allowedRoles?.includes('ngo_manager') || allowedRoles?.includes('temporary_home_manager')) {
-    if (
-      !canAccessNgoDashboard(currentUser) ||
-      (!currentUser.organizationId && !currentUser.temporaryHomeId)
-    ) {
-      return <Navigate replace to="/" />;
-    }
+  if (needsResponsibleProfile(currentUser)) {
+    return <Navigate replace to="/responsavel" />;
   }
 
   return <>{children}</>;

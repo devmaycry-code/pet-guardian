@@ -15,4 +15,4 @@
 - [x] Score de confianca e bloqueio de arrecadacao.
 - [x] Cartinhas automaticas e e-mails.
 - [ ] Pendencias do Stripe (ver `BACKLOG.md`).
-- [ ] Verificacao de ONG/lar e julgamento de denuncias por tela.
+- [x] Verificacao de ONG/lar e julgamento de denuncias por tela.

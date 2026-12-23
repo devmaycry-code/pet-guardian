@@ -20,6 +20,10 @@ De 0 a 100, para ONG e lar temporario:
 - O recalculo roda quando mudam a verificacao, o `transparency_score` ou o status de uma denuncia, e diariamente por `php artisan trust:recalculate`.
 - Alteracoes feitas direto por SQL so entram no proximo recalculo.
 
+## Verificacao e julgamento
+
+ONG e lar nascem nao verificados. Um administrador verifica o perfil e julga as denuncias em `/admin`; toda decisao de denuncia exige justificativa. O primeiro administrador e criado com `php artisan admin:promote {email}`.
+
 ## Bloqueio
 
 Doacoes e apoios exigem score minimo de 30 do responsavel. Abaixo disso a API responde 422. Pet sem responsavel tambem nao recebe.

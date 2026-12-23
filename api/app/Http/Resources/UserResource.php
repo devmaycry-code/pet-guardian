@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'trust_score' => $this->trust_score,
             'organization_id' => $this->organization?->id,
             'temporary_home_id' => $this->temporaryHome?->id,
+            'responsible_verified' => $this->organization?->verified ?? $this->temporaryHome?->verified,
             'followed_pet_ids' => $this->followedPets()->pluck('pet_follows.pet_id')->map(fn ($id) => (string) $id)->values(),
             'sponsored_pet_ids' => $this->sponsorships()->pluck('pet_id')->map(fn ($id) => (string) $id)->values(),
         ];

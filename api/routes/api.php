@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\NeedController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PetController;
 use App\Http\Controllers\Api\PetFollowController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\ResponsibleProfileController;
 use App\Http\Controllers\Api\RuntimeController;
 use App\Http\Controllers\Api\SponsorshipController;
 use App\Http\Controllers\Api\StripeWebhookController;
@@ -37,7 +39,18 @@ Route::get('runtime', [RuntimeController::class, 'index']);
 Route::get('docs/openapi.yaml', fn () => response()->file(base_path('docs/openapi.yaml')));
 Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle']);
 
+Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function (): void {
+    Route::get('organizations', [AdminController::class, 'organizations']);
+    Route::patch('organizations/{organization}/verification', [AdminController::class, 'verifyOrganization']);
+    Route::get('temporary-homes', [AdminController::class, 'temporaryHomes']);
+    Route::patch('temporary-homes/{temporaryHome}/verification', [AdminController::class, 'verifyTemporaryHome']);
+    Route::get('reports', [AdminController::class, 'reports']);
+    Route::patch('reports/{report}', [AdminController::class, 'updateReport']);
+});
+
 Route::middleware('auth:api')->group(function (): void {
+    Route::post('organizations', [ResponsibleProfileController::class, 'storeOrganization']);
+    Route::post('temporary-homes', [ResponsibleProfileController::class, 'storeTemporaryHome']);
     Route::post('pets', [PetController::class, 'store']);
     Route::put('pets/{pet:slug}', [PetController::class, 'update']);
     Route::delete('pets/{pet:slug}', [PetController::class, 'destroy']);

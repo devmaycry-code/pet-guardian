@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Report extends Model
 {
-    protected $fillable = ['reporter_user_id', 'target_type', 'target_id', 'reason', 'description', 'status', 'resolved_at'];
+    protected $fillable = ['reporter_user_id', 'target_type', 'target_id', 'reason', 'description', 'status', 'resolved_at', 'resolution_note', 'resolved_by'];
 
     protected static function booted(): void
     {
@@ -17,6 +17,11 @@ class Report extends Model
                 RecalculateTrustScoreJob::dispatch($report->target_type, $report->target_id)->afterCommit();
             }
         });
+    }
+
+    public function reporter()
+    {
+        return $this->belongsTo(User::class, 'reporter_user_id');
     }
 
     protected function casts(): array

@@ -7,14 +7,11 @@ import {
   mapRemoteTransparencyRecord,
 } from './api-mappers';
 import { publicHttp } from './http';
+import { collectionItems, type ApiCollection } from '../utils/api';
 import { usePetStore } from '../features/pets/pet-store';
 
 type ApiEnvelope<T> = {
   result?: T;
-};
-
-type ApiCollection<T> = {
-  data?: T[];
 };
 
 type ApiPet = Parameters<typeof mapRemotePetToPet>[0];
@@ -22,7 +19,7 @@ type ApiOrganization = Parameters<typeof mapRemoteOrganization>[0];
 type ApiTransparencyRecord = Parameters<typeof mapRemoteTransparencyRecord>[0];
 
 const readCollection = <T,>(payload: ApiEnvelope<ApiCollection<T>> | undefined): T[] =>
-  payload?.result?.data ?? [];
+  collectionItems(payload?.result);
 
 export interface PublicCatalog {
   pets: Pet[];

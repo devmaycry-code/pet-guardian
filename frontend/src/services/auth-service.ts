@@ -15,10 +15,20 @@ type ApiAuthPayload = {
 
 type ApiUser = Parameters<typeof mapApiUserToLocalUser>[0];
 
+export type RegistrationRole = 'USER' | 'ONG' | 'TEMPORARY_HOME';
+
 export const authService = {
   async login(credentials: { email: string; password: string }) {
     const response = await publicHttp.post<ApiEnvelope<ApiAuthPayload>>('/auth/login', credentials);
-    const payload = response.data?.result;
+    return this.startSession(response.data?.result);
+  },
+
+  async register(account: { name: string; email: string; password: string; role: RegistrationRole }) {
+    const response = await publicHttp.post<ApiEnvelope<ApiAuthPayload>>('/auth/register', account);
+    return this.startSession(response.data?.result);
+  },
+
+  async startSession(payload: ApiAuthPayload | undefined): Promise<User | null> {
     const accessToken = payload?.access_token;
     const refreshToken = payload?.refresh_token ?? payload?.access_token ?? null;
 

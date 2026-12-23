@@ -4,6 +4,7 @@ export const roleLabels: Record<UserRole, string> = {
   pawdrinho: 'Pawdrinho',
   ngo_manager: 'Gestor de ONG',
   temporary_home_manager: 'Responsavel por lar temporario',
+  admin: 'Administrador',
 };
 
 export const roleCapabilities: Record<UserRole, string[]> = {
@@ -28,10 +29,27 @@ export const roleCapabilities: Record<UserRole, string[]> = {
     'Publicar rotina, necessidades e progresso dos pets acolhidos',
     'Enviar denuncias',
   ],
+  admin: ['Verificar ONGs e lares temporarios', 'Julgar denuncias'],
 };
 
 export const canAccessNgoDashboard = (user: User | null) =>
   user?.role === 'ngo_manager' || user?.role === 'temporary_home_manager';
+
+export const needsResponsibleProfile = (user: User | null) =>
+  (user?.role === 'ngo_manager' && !user.organizationId) ||
+  (user?.role === 'temporary_home_manager' && !user.temporaryHomeId);
+
+export const homePathFor = (user: User | null) => {
+  if (user?.role === 'admin') {
+    return '/admin';
+  }
+
+  if (needsResponsibleProfile(user)) {
+    return '/responsavel';
+  }
+
+  return canAccessNgoDashboard(user) ? '/ngo/dashboard' : '/pets';
+};
 
 export const canSponsorPets = (user: User | null) => user?.role === 'pawdrinho';
 

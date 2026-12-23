@@ -1,13 +1,10 @@
 import { usePetStore } from '../features/pets/pet-store';
 import { mapRemoteDonation, mapRemoteOrganization, mapRemotePetToPet } from './api-mappers';
+import { collectionItems, type ApiCollection } from '../utils/api';
 import { http } from './http';
 
 type ApiEnvelope<T> = {
   result?: T;
-};
-
-type ApiCollectionEnvelope<T> = {
-  data?: T[];
 };
 
 type ApiSupportDonation = {
@@ -189,20 +186,20 @@ export const sponsorshipService = {
   },
 
   async mySupports() {
-    const response = await http.get<ApiEnvelope<ApiCollectionEnvelope<ApiSponsorship>>>(
+    const response = await http.get<ApiEnvelope<ApiCollection<ApiSponsorship>>>(
       '/sponsorships/my',
     );
-    const remoteSupports = response.data?.result?.data ?? [];
+    const remoteSupports = collectionItems(response.data?.result);
     const mappedSupports = remoteSupports.map(mapApiSponsorship);
     usePetStore.getState().mergeRemoteSponsorships(mappedSupports);
     return mappedSupports;
   },
 
   async myTransactions() {
-    const response = await http.get<ApiEnvelope<ApiCollectionEnvelope<ApiSupportDonation>>>(
+    const response = await http.get<ApiEnvelope<ApiCollection<ApiSupportDonation>>>(
       '/donations/my',
     );
-    const remoteTransactions = response.data?.result?.data ?? [];
+    const remoteTransactions = collectionItems(response.data?.result);
     const mappedTransactions = remoteTransactions.map(mapApiDonation);
     usePetStore.getState().mergeRemoteSupportTransactions(mappedTransactions);
     usePetStore

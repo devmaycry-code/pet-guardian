@@ -75,6 +75,20 @@ export function AppShell() {
                 Area gestora
               </NavLink>
             ) : null}
+            {currentUser?.role === 'admin' ? (
+              <NavLink
+                className={({ isActive }) =>
+                  `rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    isActive
+                      ? 'bg-brand-sage text-white'
+                      : 'bg-brand-sage-soft text-brand-sage-strong hover:bg-brand-sage hover:text-white'
+                  }`
+                }
+                to="/admin"
+              >
+                Administracao
+              </NavLink>
+            ) : null}
           </nav>
           <div className="flex items-center gap-3">
             {currentUser ? (

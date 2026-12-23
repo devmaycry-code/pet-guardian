@@ -2,6 +2,7 @@ import type {
   NeedPriority,
   NeedStatus,
   PetStatus,
+  ReportReason,
   TimelinePostType,
   TrustLevel,
 } from '../types/domain';
@@ -36,6 +37,16 @@ export const timelineTypeLabels: Record<TimelinePostType, string> = {
   update: 'Atualizacao',
   vaccine: 'Vacina',
   treatment_completed: 'Tratamento concluido',
+};
+
+export const reportReasonLabels: Record<ReportReason, string> = {
+  fake_pet: 'Pet suspeito',
+  suspicious_image: 'Imagem suspeita',
+  fake_campaign: 'Campanha suspeita',
+  mistreatment: 'Maus-tratos',
+  missing_accountability: 'Falta de prestacao de contas',
+  misuse_of_money: 'Uso indevido de dinheiro',
+  duplicate_profile: 'Perfil duplicado',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

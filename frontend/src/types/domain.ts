@@ -9,7 +9,7 @@ export type TrustLevel =
 
 export type OrganizationKind = 'ngo' | 'temporary_home';
 
-export type UserRole = 'pawdrinho' | 'ngo_manager' | 'temporary_home_manager';
+export type UserRole = 'pawdrinho' | 'ngo_manager' | 'temporary_home_manager' | 'admin';
 export type SupportTargetType = 'pet' | 'organization';
 export type SupportStatus = 'pending_checkout' | 'active' | 'paused' | 'payment_failed' | 'canceled';
 
@@ -80,6 +80,7 @@ export interface User {
   sponsoredPetIds: string[];
   organizationId?: string;
   temporaryHomeId?: string;
+  responsibleVerified?: boolean;
 }
 
 export interface Organization {

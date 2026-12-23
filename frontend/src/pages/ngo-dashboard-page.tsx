@@ -135,6 +135,12 @@ export function NgoDashboardPage() {
           <p className="mt-3 text-sm text-brand-muted">
             Acesso atual: {roleLabels[currentUser.role]}. Esta area mostra apenas os pets vinculados a {ownerName}.
           </p>
+          {currentUser.responsibleVerified === false ? (
+            <p className="mt-4 rounded-[1.5rem] bg-brand-orange-soft p-4 text-sm leading-6 text-brand-orange-strong">
+              Perfil em verificacao. Voce ja pode cadastrar pets; doacoes e apoios ficam liberados
+              depois da analise da equipe.
+            </p>
+          ) : null}
         </div>
       </section>
 
