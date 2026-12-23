@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+/*
+ * Colors by role: `act` only for actions, `care` for care and progress,
+ * `trust` for verification and `sun` as a highlight over dark green.
+ */
+@theme {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Gabarito', 'Figtree', system-ui, sans-serif;
+  --font-letter: 'Kalam', 'Segoe Print', cursive;
+
+  --color-paper: #f3f7f1;
+  --color-card: #ffffff;
+  --color-ink: #17332a;
+  --color-muted: #52665d;
+  --color-line: #d5e0d6;
+
+  --color-act: #c1480f;
+  --color-act-strong: #9b370a;
+  --color-act-soft: #ffe8da;
+
+  --color-care: #22734f;
+  --color-care-deep: #123c30;
+  --color-care-soft: #dcefe1;
+
+  --color-trust: #1c5c86;
+  --color-trust-soft: #ddecf6;
+
+  --color-sun: #ffc83d;
+  --color-danger: #a92438;
+  --color-danger-soft: #fdeaec;
+}
+
+@layer base {
+  body {
+    min-width: 320px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-trust);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 md:py-12;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-line bg-card p-5 sm:p-6;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-5 py-2.5 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .btn-act {
+    @apply bg-act text-white not-disabled:hover:bg-act-strong;
+  }
+
+  .btn-care {
+    @apply bg-care text-white not-disabled:hover:bg-care-deep;
+  }
+
+  .btn-quiet {
+    @apply border-line bg-card text-ink not-disabled:hover:border-care not-disabled:hover:bg-care-soft;
+  }
+
+  .btn-danger {
+    @apply border-line bg-card text-danger not-disabled:hover:border-danger not-disabled:hover:bg-danger-soft;
+  }
+
+  .link {
+    @apply font-semibold text-care underline decoration-line decoration-2 underline-offset-4 hover:decoration-care;
+  }
+
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-[#8fa497] bg-card px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-care;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold;
+  }
+
+  /* Linhas da caderneta: rotulo a esquerda, dado a direita. */
+  .ruled > * {
+    @apply flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-2xl bg-line;
+  }
+
+  .letter-paper {
+    background-image: repeating-linear-gradient(
+      transparent 0 1.9rem,
+      var(--color-trust-soft) 1.9rem 2rem
+    );
+    background-position-y: -0.4rem;
+    line-height: 2rem;
+  }
+}

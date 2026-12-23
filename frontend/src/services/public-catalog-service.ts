@@ -5,10 +5,10 @@ import {
   mapRemotePetLetter,
   mapRemotePetToPet,
   mapRemoteTransparencyRecord,
-} from './api-mappers';
-import { publicHttp } from './http';
-import { collectionItems, type ApiCollection } from '../utils/api';
-import { usePetStore } from '../features/pets/pet-store';
+} from '../api/mappers';
+import { publicHttp } from '../api/http';
+import { collectionItems, type ApiCollection } from '../api/collection';
+import { usePetStore } from '../context/pet-store';
 
 type ApiEnvelope<T> = {
   result?: T;

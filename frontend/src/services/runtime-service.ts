@@ -1,5 +1,5 @@
-import { useRuntimeStore } from '../features/runtime/runtime-store';
-import { publicHttp } from './http';
+import { useRuntimeStore } from '../context/runtime-store';
+import { publicHttp } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;

@@ -1,7 +1,7 @@
 import type { User } from '../types/domain';
-import { useAuthStore } from '../features/auth/auth-store';
-import { http, publicHttp } from './http';
-import { mapApiUserToLocalUser } from './api-mappers';
+import { useAuthStore } from '../context/auth-store';
+import { http, publicHttp } from '../api/http';
+import { mapApiUserToLocalUser } from '../api/mappers';
 
 type ApiEnvelope<T> = {
   result?: T;

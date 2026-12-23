@@ -35,6 +35,13 @@ All notable changes to this project are documented in this file.
 - Runner de testes programatico no frontend para contornar o problema de resolucao do Vitest no Windows.
 
 ### Changed
+- Enderecos do site em ingles: `/register`, `/supports` e `/responsible-profile`. Quem ja tem `.env` deve trocar `/apoios` por `/supports` nas duas URLs `STRIPE_CHECKOUT_*`.
+- Respostas da API, validacoes, e-mails e dados de exemplo em portugues, com acentos. Quem ja tem `.env` deve usar `APP_LOCALE=pt_BR`.
+- Frontend reorganizado em `api`, `assets`, `components/layout`, `components/ui`, `context`, `data`, `hooks`, `pages`, `routes`, `services` e `utils`.
+- Denuncias do admin ganharam endereco proprio (`/admin/reports`) e enderecos inexistentes mostram uma pagina com saida.
+- Novo visual em todas as telas, baseado na caderneta do pet, com navegacao inferior no celular e textos revisados.
+- Painel da ONG mostra uma tarefa por vez e o cadastro de pet pede sexo, idade e porte.
+- Entrar ou criar conta devolve a pessoa para a pagina onde ela estava.
 - PostgreSQL do Docker Compose passou a usar a porta `5433` no host.
 - Vitest atualizado para a versao 5.
 - Frontend voltou a expor contratos de compatibilidade para login demo, fallback local e stores antigos usados por testes e telas legadas.
@@ -49,6 +56,11 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Porte dos pets de exemplo aparece certo (antes todos apareciam como medio).
+- Erros 403, 404, 405 e 429 da API seguem o mesmo formato dos demais e nao expoem nomes internos.
+- Selo de verificacao do pet e da ONG mostra a decisao da equipe, e nao uma faixa de pontuacao.
+- Pet sem foto mostra um desenho em vez da foto de outros animais.
+- Formularios do painel e de denuncia mostram erro quando o envio falha.
 - Cancelar, pausar e retomar um apoio agora age na assinatura do Stripe; se o Stripe falhar, nada muda no app.
 - Apoio so fica ativo com pagamento confirmado. Sem Stripe configurado, so existe apoio simulado em ambiente local.
 - Cada fatura paga gera uma unica doacao, com o valor realmente cobrado.

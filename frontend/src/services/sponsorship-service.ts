@@ -1,7 +1,7 @@
-import { usePetStore } from '../features/pets/pet-store';
-import { mapRemoteDonation, mapRemoteOrganization, mapRemotePetToPet } from './api-mappers';
-import { collectionItems, type ApiCollection } from '../utils/api';
-import { http } from './http';
+import { usePetStore } from '../context/pet-store';
+import { mapRemoteDonation, mapRemoteOrganization, mapRemotePetToPet } from '../api/mappers';
+import { collectionItems, type ApiCollection } from '../api/collection';
+import { http } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;

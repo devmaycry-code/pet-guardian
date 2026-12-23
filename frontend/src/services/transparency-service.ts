@@ -1,7 +1,7 @@
-import { usePetStore } from '../features/pets/pet-store';
+import { usePetStore } from '../context/pet-store';
 import type { TransparencyRecord } from '../types/domain';
-import { mapRemoteTransparencyRecord } from './api-mappers';
-import { publicHttp } from './http';
+import { mapRemoteTransparencyRecord } from '../api/mappers';
+import { publicHttp } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;

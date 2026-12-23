@@ -1,90 +1,88 @@
-import { useEffect, useState } from 'react';
-import { EmptyState } from '../components/empty-state';
-import { PetCard } from '../components/pet-card';
-import { SearchFilterBar } from '../components/search-filter-bar';
-import { SectionHeading } from '../components/section-heading';
+import { useCallback, useState } from 'react';
+import { EmptyState, LoadingState } from '../components/ui/empty-state';
+import { PageHeader } from '../components/layout/page-header';
+import { PetCard } from '../components/ui/pet-card';
+import { SearchFilterBar } from '../components/ui/search-filter-bar';
+import { usePetStore } from '../context/pet-store';
+import { useRequest } from '../hooks/use-request';
 import { petsService } from '../services/pets-service';
-import type { NeedPriority, Pet, PetStatus } from '../types/domain';
+import type { NeedPriority, PetStatus } from '../types/domain';
 
 export function PetsPage() {
   const [query, setQuery] = useState('');
   const [species, setSpecies] = useState<'all' | 'dog' | 'cat'>('all');
   const [status, setStatus] = useState<'all' | PetStatus>('all');
   const [urgency, setUrgency] = useState<'all' | NeedPriority>('all');
-  const [result, setResult] = useState<{ key: string; pets: Pet[]; error: string | null } | null>(
-    null,
+  const catalog = usePetStore((state) => state.pets);
+  const statusOptions = [...new Set(catalog.map((pet) => pet.status))];
+  const { loading, data, failed } = useRequest(
+    useCallback(
+      () => petsService.list({ query, species, status, urgency }),
+      [query, species, status, urgency],
+    ),
   );
-  const requestKey = JSON.stringify([query, species, status, urgency]);
-  const loading = result?.key !== requestKey;
-  const pets = result?.pets ?? [];
-  const error = result?.error ?? null;
+  const pets = data ?? [];
 
-  useEffect(() => {
-    let cancelled = false;
-
-    void petsService
-      .list({ query, species, status, urgency })
-      .then((loadedPets) => {
-        if (!cancelled) {
-          setResult({ key: requestKey, pets: loadedPets, error: null });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setResult({
-            key: requestKey,
-            pets: [],
-            error: 'Nao foi possivel carregar os pets agora.',
-          });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [query, species, status, urgency, requestKey]);
+  const hasFilters =
+    query !== '' || species !== 'all' || status !== 'all' || urgency !== 'all';
+  const clearFilters = () => {
+    setQuery('');
+    setSpecies('all');
+    setStatus('all');
+    setUrgency('all');
+  };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
-      <section className="space-y-8">
-        <SectionHeading
-          eyebrow="Catalogo de pets"
-          title="Encontre um pet para acompanhar com calma, contexto e confianca."
-          description="A busca prioriza clareza: status real, urgencia, verificacao e historico do responsavel."
-        />
-        <SearchFilterBar
-          query={query}
-          species={species}
-          status={status}
-          urgency={urgency}
-          onQueryChange={setQuery}
-          onSpeciesChange={setSpecies}
-          onStatusChange={setStatus}
-          onUrgencyChange={setUrgency}
-        />
-      </section>
+    <div className="page">
+      <PageHeader
+        description="Abra a caderneta para conhecer a história, as necessidades e quem cuida de cada um."
+        title="Pets para acompanhar"
+      />
+      <SearchFilterBar
+        query={query}
+        species={species}
+        status={status}
+        statusOptions={statusOptions}
+        urgency={urgency}
+        onQueryChange={setQuery}
+        onSpeciesChange={setSpecies}
+        onStatusChange={setStatus}
+        onUrgencyChange={setUrgency}
+      />
 
-      <section className="mt-10">
-        {loading ? (
-          <EmptyState
-            title="Carregando pets"
-            description="Estamos buscando o catalogo publico na API."
-          />
-        ) : error ? (
-          <EmptyState title="Falha ao carregar" description={error} />
-        ) : pets.length ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {pets.map((pet) => (
-              <PetCard key={pet.id} pet={pet} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Nenhum pet encontrado"
-            description="Tente ajustar a busca ou limpar os filtros para descobrir outros perfis."
-          />
-        )}
-      </section>
+      <div className="mt-5 mb-5 flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <p className="text-muted" role="status">
+          {data ? `${pets.length} ${pets.length === 1 ? 'pet' : 'pets'}` : ''}
+        </p>
+        {hasFilters ? (
+          <button className="link" onClick={clearFilters} type="button">
+            Limpar filtros
+          </button>
+        ) : null}
+      </div>
+
+      {!data && !failed ? (
+        <LoadingState label="Carregando pets" />
+      ) : failed ? (
+        <EmptyState
+          description="Verifique sua conexão e tente de novo."
+          title="Não foi possível carregar os pets"
+        />
+      ) : pets.length ? (
+        <div
+          aria-busy={loading}
+          className={`grid gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-50' : ''}`}
+        >
+          {pets.map((pet) => (
+            <PetCard key={pet.id} pet={pet} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          description="Tente outro nome ou cidade, ou tire algum filtro."
+          title="Nenhum pet com esses filtros"
+        />
+      )}
     </div>
   );
 }

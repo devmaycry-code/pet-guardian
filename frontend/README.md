@@ -34,14 +34,21 @@ npm run format
 
 ## Rotas
 
+Definidas em `src/routes/router.tsx`. Enderecos em ingles, textos de tela em portugues. Cada tela tem seu endereco e funciona com voltar, recarregar e link direto.
+
 - `/`: home publica.
-- `/pets`: listagem de pets com busca e filtros.
-- `/pets/:slug`: perfil publico do pet com carteira de vacinacao, linha do tempo e arvore genealogica.
-- `/following`: feed pessoal dos pets seguidos.
-- `/transparency`: transparencia publica.
+- `/pets`: lista de pets com busca e filtros.
+- `/pets/:slug`: caderneta do pet.
+- `/organizations/:slug`: pagina da ONG.
+- `/transparency`: uso do dinheiro.
+- `/login` e `/register`: entrar e criar conta.
+- `/following`: novidades dos pets seguidos.
+- `/supports`: apoios mensais e pagamentos.
 - `/reports`: denuncias.
-- `/login`: login demo.
-- `/ngo/dashboard`: dashboard de ONG ou lar temporario com fallback local.
+- `/responsible-profile`: criar o perfil da ONG ou do lar.
+- `/ngo/dashboard`: painel da ONG ou do lar (exige esse papel).
+- `/admin` e `/admin/reports`: analise da equipe (exige admin).
+- Qualquer outro endereco: pagina nao encontrada.
 
 ## O Que Ja Funciona
 
@@ -86,29 +93,30 @@ O seed/local continua existindo, mas agora como contingencia e cache do frontend
 
 ```txt
 src/
-  app/
+  api/           cliente HTTP e conversao das respostas da API
+  assets/        estilos e arquivos estaticos
   components/
-  features/
-  mocks/
-  pages/
-  services/
-  types/
-  utils/
+    layout/      moldura das telas (menu, cabecalho, login)
+    ui/          pecas reutilizaveis (cartoes, campos, avisos)
+  context/       estado global (stores Zustand)
+  data/          conteudo fixo (rotulos)
+  hooks/         logica reutilizavel das telas
+  pages/         uma tela por arquivo
+  routes/        rotas e protecao por papel
+  services/      operacoes do app (login, pets, apoios)
+  test/          preparo e dados usados so nos testes
+  types/         tipos do dominio
+  utils/         funcoes puras
+  app.tsx        inicializacao do app
 ```
+
+O estado global usa so Zustand, em `context/`. Nao ha pasta `redux/`: seria uma segunda solucao para o mesmo problema.
 
 ## Services De Integracao
 
-Os services usam `Promise` e pequenos delays artificiais para simular latencia e manter fallback local quando a API nao responde:
+Cada service em `src/services/` cuida de um assunto: chama a API por `src/api/http.ts`, converte a resposta com `src/api/mappers.ts` e atualiza as stores de `src/context/`.
 
-- `auth-service.ts`
-- `pets-service.ts`
-- `follow-service.ts`
-- `sponsorship-service.ts`
-- `reports-service.ts`
-- `dashboard-service.ts`
-- `http.ts`
-
-`http.ts` ja possui Axios configurado com `VITE_API_BASE_URL` e usa `http://localhost:8080/api` por padrao.
+`http.ts` usa `VITE_API_BASE_URL` e, sem ela, `http://localhost:8080/api`.
 
 ## Documentacao SDD
 

@@ -1,4 +1,4 @@
-import { usePetStore } from '../features/pets/pet-store';
+import { usePetStore } from '../context/pet-store';
 import type {
   Need,
   NeedPriority,
@@ -8,14 +8,14 @@ import type {
   TimelinePost,
   TransparencyRecord,
 } from '../types/domain';
-import { publicHttp } from './http';
+import { publicHttp } from '../api/http';
 import {
   mapRemoteNeed,
   mapRemotePetLetter,
   mapRemotePetToPet,
   mapRemoteTimelinePost,
   mapRemoteTransparencyRecord,
-} from './api-mappers';
+} from '../api/mappers';
 
 export interface PetFilters {
   query?: string;
@@ -89,7 +89,7 @@ export const petsService = {
         return filterPets(remotePets, filters);
       }
     } catch {
-      // Fallback local abaixo.
+      // Local fallback below.
     }
 
     return filterPets(usePetStore.getState().pets, filters);
@@ -106,7 +106,7 @@ export const petsService = {
         return pet;
       }
     } catch {
-      // Fallback local abaixo.
+      // Local fallback below.
     }
 
     return usePetStore.getState().pets.find((pet) => pet.slug === slug) ?? null;
@@ -169,7 +169,7 @@ export const petsService = {
         };
       }
     } catch {
-      // Fallback local abaixo.
+      // Local fallback below.
     }
 
     const localPet = usePetStore.getState().pets.find((entry) => entry.slug === slug);

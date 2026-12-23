@@ -1,12 +1,20 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FormError, FormField, fieldClassName } from '../components/form-field';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/layout/auth-layout';
+import { FormError, FormField } from '../components/ui/form-field';
 import { authService, type RegistrationRole } from '../services/auth-service';
-import { apiErrorMessage } from '../services/http';
-import { homePathFor } from '../utils/access';
+import { apiErrorMessage } from '../api/http';
+import { pathAfterLogin } from '../utils/access';
+
+const accountTypes: [RegistrationRole, string][] = [
+  ['USER', 'Quero acompanhar e apoiar pets'],
+  ['ONG', 'Represento uma ONG'],
+  ['TEMPORARY_HOME', 'Tenho um lar temporário'],
+];
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,58 +29,73 @@ export function RegisterPage() {
 
     try {
       const user = await authService.register({ name, email, password, role });
-      void navigate(homePathFor(user));
+      void navigate(pathAfterLogin(user, location.state));
     } catch (requestError) {
-      setError(apiErrorMessage(requestError, 'Nao foi possivel criar a conta agora.'));
+      setError(
+        apiErrorMessage(requestError, 'Não foi possível criar a conta agora.'),
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10 md:py-16">
+    <AuthLayout title="Criar conta">
       <form
-        className="space-y-4 rounded-[2.5rem] bg-white p-6 shadow-[0_22px_55px_rgba(117,97,70,0.1)] md:p-8"
+        className="space-y-5"
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
       >
-        <h1 className="font-display text-4xl text-brand-ink">Criar conta</h1>
-        <FormField label="Tipo de conta">
-          <select
-            className={fieldClassName}
-            value={role}
-            onChange={(event) => setRole(event.target.value as RegistrationRole)}
-          >
-            <option value="USER">Quero acompanhar e apoiar pets</option>
-            <option value="ONG">Represento uma ONG</option>
-            <option value="TEMPORARY_HOME">Tenho um lar temporario</option>
-          </select>
-        </FormField>
-        <FormField label="Nome">
+        <fieldset>
+          <legend className="mb-1.5 font-semibold">
+            Como você quer participar?
+          </legend>
+          <div className="grid gap-2">
+            {accountTypes.map(([value, label]) => (
+              <label
+                key={value}
+                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#8fa497] px-3.5 py-2 has-checked:border-care has-checked:bg-care-soft"
+              >
+                <input
+                  checked={role === value}
+                  className="size-4 accent-care"
+                  name="role"
+                  type="radio"
+                  value={value}
+                  onChange={() => setRole(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <FormField
+          label={role === 'USER' ? 'Seu nome' : 'Nome da pessoa responsável'}
+        >
           <input
             autoComplete="name"
-            className={fieldClassName}
+            className="field"
             maxLength={120}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
           />
         </FormField>
-        <FormField label="Email">
+        <FormField label="E-mail">
           <input
             autoComplete="email"
-            className={fieldClassName}
+            className="field"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
           />
         </FormField>
-        <FormField label="Senha (minimo de 8 caracteres)">
+        <FormField hint="Use pelo menos 8 caracteres." label="Senha">
           <input
             autoComplete="new-password"
-            className={fieldClassName}
+            className="field"
             minLength={8}
             type="password"
             value={password}
@@ -82,19 +105,19 @@ export function RegisterPage() {
         </FormField>
         <FormError message={error} />
         <button
-          className="rounded-full bg-brand-orange px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-orange-strong disabled:opacity-60"
+          className="btn btn-act w-full"
           disabled={submitting}
           type="submit"
         >
-          {submitting ? 'Criando...' : 'Criar conta'}
+          {submitting ? 'Criando conta...' : 'Criar conta'}
         </button>
-        <p className="text-sm text-brand-muted">
-          Ja tem conta?{' '}
-          <Link className="font-semibold text-brand-orange-strong" to="/login">
-            Entrar
-          </Link>
-        </p>
       </form>
-    </div>
+      <p className="mt-6 text-muted">
+        Já tem conta?{' '}
+        <Link className="link" state={location.state as unknown} to="/login">
+          Entrar
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

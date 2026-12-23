@@ -1,144 +1,142 @@
-import { useEffect, useState } from 'react';
-import { StatCard } from '../components/stat-card';
-import { TrustBadge } from '../components/trust-badge';
-import { usePetStore } from '../features/pets/pet-store';
+import { Link } from 'react-router-dom';
+import { Icon, type IconName } from '../components/ui/icons';
+import { Ledger } from '../components/ui/ledger';
+import { Notice } from '../components/ui/notice';
+import { PageHeader } from '../components/layout/page-header';
+import { TrustBadge } from '../components/ui/trust-badge';
+import { usePetStore } from '../context/pet-store';
+import { useRequest } from '../hooks/use-request';
 import { transparencyService } from '../services/transparency-service';
-import { formatCurrency, formatDate } from '../utils/format';
+import { formatCurrency } from '../utils/format';
+
+const protections: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'shield',
+    title: 'Verificação antes do apoio',
+    text: 'ONGs e lares só recebem depois que a nossa equipe analisa o perfil.',
+  },
+  {
+    icon: 'receipt',
+    title: 'Histórico público',
+    text: 'Necessidades, atualizações e despesas ficam no perfil de cada pet.',
+  },
+  {
+    icon: 'flag',
+    title: 'Denúncias com consequência',
+    text: 'Uma denúncia procedente reduz a pontuação de quem cuida e pode bloquear novos apoios.',
+  },
+];
+
+const loadRecords = () => transparencyService.list();
 
 export function TransparencyPage() {
   const { organizations, needs } = usePetStore();
-  const [remoteRecords, setRemoteRecords] = useState<
-    ReturnType<typeof usePetStore.getState>['transparencyRecords']
-  >([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { loading, data, failed } = useRequest(loadRecords);
+  const remoteRecords = data ?? [];
 
-  useEffect(() => {
-    let cancelled = false;
-
-    void transparencyService
-      .list()
-      .then((records) => {
-        if (!cancelled) {
-          setRemoteRecords(records);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError('Nao foi possivel carregar os registros de transparencia.');
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const verifiedCount = organizations.filter((org) =>
-    ['verified', 'veterinary_verified', 'community_verified'].includes(org.trustLevel),
+  const verifiedCount = organizations.filter(
+    (org) => org.trustLevel === 'verified',
   ).length;
-  const totalTracked = remoteRecords.reduce((sum, record) => sum + record.amountUsed, 0);
-  const totalDonations = needs.reduce((sum, need) => sum + need.collectedAmount, 0);
+  const totalUsed = remoteRecords.reduce(
+    (sum, record) => sum + record.amountUsed,
+    0,
+  );
+  const totalRaised = needs.reduce(
+    (sum, need) => sum + need.collectedAmount,
+    0,
+  );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
-      <section className="space-y-8">
-        <div className="max-w-4xl space-y-5">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-sage">
-            Transparencia publica
-          </p>
-          <h1 className="font-display text-5xl text-brand-ink md:text-6xl">
-            Confianca se constroi com rastro, contexto e acesso publico.
-          </h1>
-          <p className="max-w-2xl text-lg leading-8 text-brand-muted">
-            O MVP expoe verificacao, historico de uso e canal de denuncia para que o cuidado seja
-            verificavel, nao apenas bem intencionado.
-          </p>
-        </div>
-        <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-4">
-          <StatCard label="ONGs e lares verificados" value={String(verifiedCount)} tone="sky" />
-          <StatCard
-            label="Doacoes rastreadas"
-            value={formatCurrency(totalDonations)}
-            tone="warm"
-          />
-          <StatCard label="Uso publicado" value={formatCurrency(totalTracked)} tone="sage" />
-        </div>
-      </section>
+    <div className="page">
+      <PageHeader
+        description="Todo valor publicado por ONGs e lares temporários fica aberto para qualquer pessoa conferir."
+        title="Para onde vai o dinheiro"
+      />
 
-      <section className="mt-16 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-[2rem] bg-white p-6">
-          <h2 className="font-display text-3xl text-brand-ink">Como reduzimos fraude</h2>
-          <div className="mt-5 grid gap-4">
-            {[
-              'Selo de confianca no perfil do responsavel e do pet.',
-              'Historico publico de necessidades, timeline e prestacao de contas.',
-              'Canal de denuncias para pet falso, imagem suspeita e uso indevido.',
-              'Contratos documentados e integracao direta com a API Laravel.',
-            ].map((item) => (
-              <article
-                key={item}
-                className="rounded-[1.5rem] bg-brand-panel p-4 text-sm leading-6 text-brand-muted"
-              >
-                {item}
-              </article>
-            ))}
+      <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+        {[
+          ['Arrecadado para necessidades', formatCurrency(totalRaised)],
+          [
+            'Despesas publicadas',
+            loading || failed ? '...' : formatCurrency(totalUsed),
+          ],
+          ['ONGs verificadas', String(verifiedCount)],
+        ].map(([label, value]) => (
+          <div
+            key={label}
+            className="flex flex-col-reverse justify-end bg-card p-5 sm:p-6"
+          >
+            <dt className="text-muted">{label}</dt>
+            <dd className="font-display text-3xl font-semibold tabular-nums md:text-4xl">
+              {value}
+            </dd>
           </div>
-        </div>
+        ))}
+      </dl>
 
-        <div className="space-y-4">
-          <h2 className="font-display text-3xl text-brand-ink">Registros recentes</h2>
+      <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
+        <section>
+          <h2 className="mb-5 text-3xl">Despesas recentes</h2>
           {loading ? (
-            <article className="rounded-[1.75rem] border border-brand-line bg-white p-5 text-sm text-brand-muted">
-              Carregando registros...
-            </article>
-          ) : error ? (
-            <article className="rounded-[1.75rem] border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
-              {error}
-            </article>
+            <div className="skeleton h-64" />
+          ) : failed ? (
+            <Notice tone="error">
+              Não foi possível carregar as despesas. Tente de novo em instantes.
+            </Notice>
+          ) : remoteRecords.length ? (
+            <div className="panel">
+              <Ledger records={remoteRecords} />
+            </div>
           ) : (
-            remoteRecords.map((record) => (
-              <article
-                key={record.id}
-                className="rounded-[1.75rem] border border-brand-line bg-white p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-2xl text-brand-ink">{record.title}</h3>
-                    <p className="text-sm text-brand-muted">{record.description}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-brand-sage-strong">
-                      {formatCurrency(record.amountUsed)}
-                    </p>
-                    <p className="text-sm text-brand-muted">{formatDate(record.date)}</p>
-                  </div>
-                </div>
-              </article>
-            ))
+            <p className="text-muted">Nenhuma despesa publicada até agora.</p>
           )}
-        </div>
-      </section>
+        </section>
 
-      <section className="mt-16">
-        <h2 className="font-display text-3xl text-brand-ink">Responsaveis destacados</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <section>
+          <h2 className="mb-5 text-3xl">Como protegemos você</h2>
+          <ul className="space-y-5">
+            {protections.map(({ icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-trust-soft text-trust">
+                  <Icon name={icon} />
+                </span>
+                <div>
+                  <h3 className="text-lg">{title}</h3>
+                  <p className="text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link className="btn btn-quiet mt-6" to="/reports">
+            Fazer uma denúncia
+          </Link>
+        </section>
+      </div>
+
+      <section className="mt-14">
+        <h2 className="mb-5 text-3xl">ONGs na plataforma</h2>
+        <ul className="divide-y divide-line border-y border-line">
           {organizations.map((organization) => (
-            <article key={organization.id} className="rounded-[1.75rem] bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-display text-2xl text-brand-ink">{organization.name}</h3>
-                <TrustBadge level={organization.trustLevel} />
+            <li
+              key={organization.id}
+              className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6"
+            >
+              <div>
+                <Link
+                  className="link font-display text-xl"
+                  to={`/organizations/${organization.slug}`}
+                >
+                  {organization.name}
+                </Link>
+                <p className="text-muted">
+                  {organization.city}, {organization.state} · Nota de
+                  transparência {organization.transparencyScore} de 100
+                </p>
               </div>
-              <p className="mt-3 text-sm leading-6 text-brand-muted">{organization.description}</p>
-              <div className="mt-4 flex items-center justify-between text-sm text-brand-muted">
-                <span>Score {organization.transparencyScore}/100</span>
-                <span>{organization.city}</span>
-              </div>
-            </article>
+              <TrustBadge level={organization.trustLevel} />
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     </div>
   );

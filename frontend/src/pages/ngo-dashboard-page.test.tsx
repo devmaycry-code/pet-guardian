@@ -2,9 +2,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../features/auth/auth-store';
-import { usePetStore } from '../features/pets/pet-store';
-import { initialAppData } from '../mocks/data';
+import { useAuthStore } from '../context/auth-store';
+import { usePetStore } from '../context/pet-store';
+import { initialAppData } from '../test/app-data';
 import type { User } from '../types/domain';
 import { NgoDashboardPage } from './ngo-dashboard-page';
 
@@ -40,9 +40,18 @@ describe('NgoDashboardPage', () => {
     usePetStore.getState().clearCatalog();
     usePetStore
       .getState()
-      .mergeRemoteOrganizations([{ ...initialAppData.organizations[0], id: '1', name: 'ONG Um' }]);
+      .mergeRemoteOrganizations([
+        { ...initialAppData.organizations[0], id: '1', name: 'ONG Um' },
+      ]);
     usePetStore.getState().mergeRemotePets([
-      { ...pet, id: '10', remoteId: '10', slug: 'da-ong', name: 'PetDaOng', organizationId: '1' },
+      {
+        ...pet,
+        id: '10',
+        remoteId: '10',
+        slug: 'da-ong',
+        name: 'PetDaOng',
+        organizationId: '1',
+      },
       {
         ...pet,
         id: '20',
@@ -61,9 +70,12 @@ describe('NgoDashboardPage', () => {
   });
 
   it('does not open the organization that shares the temporary home id', () => {
-    const html = renderFor({ role: 'temporary_home_manager', temporaryHomeId: '1' });
+    const html = renderFor({
+      role: 'temporary_home_manager',
+      temporaryHomeId: '1',
+    });
 
-    expect(html).toContain('Seu lar temporario');
+    expect(html).toContain('Seu lar temporário');
     expect(html).toContain('PetDoLar');
     expect(html).not.toContain('ONG Um');
     expect(html).not.toContain('PetDaOng');

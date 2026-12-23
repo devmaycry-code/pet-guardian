@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { EmptyState } from '../components/empty-state';
-import { FormError, fieldClassName, textareaClassName } from '../components/form-field';
+import { useCallback, useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { EmptyState } from '../components/ui/empty-state';
+import { FormError } from '../components/ui/form-field';
+import { PageHeader } from '../components/layout/page-header';
+import { useAdminList } from '../hooks/use-admin-list';
 import {
   adminService,
   type AdminReport,
@@ -9,23 +12,20 @@ import {
   type ResponsibleType,
   type ReviewStatus,
 } from '../services/admin-service';
-import { apiErrorMessage } from '../services/http';
 import { formatDate } from '../utils/format';
-import { reportReasonLabels } from '../utils/labels';
+import { reportReasonLabels } from '../data/labels';
 
-const primaryButton =
-  'rounded-full bg-brand-sage px-4 py-2 text-sm font-semibold text-white disabled:opacity-60';
-const secondaryButton =
-  'rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink disabled:opacity-60';
+const primaryButton = 'btn btn-care';
+const secondaryButton = 'btn btn-quiet';
 
 const responsibleLabels: Record<ResponsibleType, string> = {
   organization: 'ONGs',
-  temporary_home: 'Lares temporarios',
+  temporary_home: 'Lares temporários',
 };
 
 const statusLabels: Record<ReviewStatus, string> = {
   OPEN: 'Abertas',
-  REVIEWING: 'Em analise',
+  REVIEWING: 'Em análise',
   RESOLVED: 'Procedentes',
   DISMISSED: 'Improcedentes',
 };
@@ -33,57 +33,20 @@ const statusLabels: Record<ReviewStatus, string> = {
 const targetLabels: Record<string, string> = {
   pet: 'Pet',
   organization: 'ONG',
-  temporary_home: 'Lar temporario',
+  temporary_home: 'Lar temporário',
 };
 
-/** Carrega uma pagina e recarrega quando `load` (memoizada) muda ou apos uma acao. */
-function usePage<T>(load: () => Promise<Page<T>>) {
-  const [version, setVersion] = useState(0);
-  const [result, setResult] = useState<{ load: unknown; page: Page<T> | null } | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    load()
-      .then((page) => {
-        if (!cancelled) {
-          setResult({ load, page });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setResult({ load, page: null });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [load, version]);
-
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    setActionError(null);
-    try {
-      await action();
-      setVersion((current) => current + 1);
-    } catch (error) {
-      setActionError(apiErrorMessage(error, 'Nao foi possivel concluir a acao.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return { loading: result?.load !== load, page: result?.page ?? null, actionError, busy, run };
-}
-
-function Pager({ page, onChange }: { page: Page<unknown>; onChange: (page: number) => void }) {
+function Pager({
+  page,
+  onChange,
+}: {
+  page: Page<unknown>;
+  onChange: (page: number) => void;
+}) {
   const { current_page: current, last_page: last } = page.meta;
 
   return last > 1 ? (
-    <div className="mt-6 flex items-center gap-3 text-sm text-brand-muted">
+    <div className="mt-6 flex items-center gap-3 text-sm text-muted">
       <button
         className={secondaryButton}
         disabled={current <= 1}
@@ -92,24 +55,24 @@ function Pager({ page, onChange }: { page: Page<unknown>; onChange: (page: numbe
       >
         Anterior
       </button>
-      Pagina {current} de {last}
+      Página {current} de {last}
       <button
         className={secondaryButton}
         disabled={current >= last}
         onClick={() => onChange(current + 1)}
         type="button"
       >
-        Proxima
+        Próxima
       </button>
     </div>
   ) : null;
 }
 
-function ResponsiblesPanel() {
+export function ResponsiblesPanel() {
   const [type, setType] = useState<ResponsibleType>('organization');
   const [verified, setVerified] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
-  const { loading, page, actionError, busy, run } = usePage(
+  const { loading, page, actionError, busy, run } = useAdminList(
     useCallback(
       () => adminService.responsibles(type, verified, pageNumber),
       [type, verified, pageNumber],
@@ -119,7 +82,9 @@ function ResponsiblesPanel() {
   const toggle = (target: Responsible) => {
     if (
       target.verified &&
-      !window.confirm(`Revogar a verificacao de ${target.name ?? 'este perfil'}? Novos apoios serao bloqueados.`)
+      !window.confirm(
+        `Revogar a verificação de ${target.name ?? 'este perfil'}? Novos apoios serão bloqueados.`,
+      )
     ) {
       return;
     }
@@ -134,8 +99,8 @@ function ResponsiblesPanel() {
     <section className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2">
         <select
-          aria-label="Tipo de responsavel"
-          className={fieldClassName}
+          aria-label="Tipo de responsável"
+          className="field"
           value={type}
           onChange={(event) => {
             setType(event.target.value as ResponsibleType);
@@ -149,15 +114,15 @@ function ResponsiblesPanel() {
           ))}
         </select>
         <select
-          aria-label="Situacao"
-          className={fieldClassName}
+          aria-label="Situação"
+          className="field"
           value={verified ? 'verified' : 'pending'}
           onChange={(event) => {
             setVerified(event.target.value === 'verified');
             setPageNumber(1);
           }}
         >
-          <option value="pending">Aguardando verificacao</option>
+          <option value="pending">Aguardando verificação</option>
           <option value="verified">Verificados</option>
         </select>
       </div>
@@ -165,31 +130,41 @@ function ResponsiblesPanel() {
       {loading ? (
         <EmptyState title="Carregando" description="Buscando os perfis." />
       ) : !page ? (
-        <EmptyState title="Falha ao carregar" description="Nao foi possivel buscar os perfis." />
+        <EmptyState
+          title="Falha ao carregar"
+          description="Não foi possível buscar os perfis."
+        />
       ) : page.data.length === 0 ? (
-        <EmptyState title="Nada por aqui" description="Nenhum perfil nesta situacao." />
+        <EmptyState
+          title="Nada por aqui"
+          description="Nenhum perfil nesta situação."
+        />
       ) : (
         <>
           <div className="grid gap-4">
             {page.data.map((target) => (
-              <article key={target.id} className="rounded-[1.75rem] bg-white p-5">
+              <article key={target.id} className="panel">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-display text-2xl text-brand-ink">{target.name}</h2>
-                    <p className="text-sm text-brand-muted">
-                      {target.city}, {target.state} · Confianca {target.trust_score}
+                    <h2 className="text-2xl">{target.name}</h2>
+                    <p className="text-sm text-muted">
+                      {target.city}, {target.state} · Confiança{' '}
+                      {target.trust_score}
                     </p>
-                    <p className="mt-3 text-sm leading-6 text-brand-ink">{target.description}</p>
-                    <p className="mt-3 text-sm leading-6 text-brand-muted">
-                      Responsavel: {target.owner_name ?? 'nao informado'} · {target.contact_email}
+                    <p className="mt-3">{target.description}</p>
+                    <p className="mt-3 text-muted">
+                      Responsável: {target.owner_name ?? 'não informado'} ·{' '}
+                      {target.contact_email}
                       {target.phone ? ` · ${target.phone}` : ''}
                       {target.type === 'organization'
-                        ? ` · CNPJ ${target.cnpj ?? 'nao informado'}`
+                        ? ` · CNPJ ${target.cnpj ?? 'não informado'}`
                         : ''}
                     </p>
                   </div>
                   <button
-                    className={target.verified ? secondaryButton : primaryButton}
+                    className={
+                      target.verified ? secondaryButton : primaryButton
+                    }
                     disabled={busy}
                     onClick={() => toggle(target)}
                     type="button"
@@ -221,22 +196,23 @@ function ReportCard({
   const reasons: Record<string, string> = reportReasonLabels;
 
   return (
-    <article className="space-y-4 rounded-[1.75rem] bg-white p-5">
+    <article className="space-y-4 panel">
       <div>
-        <h2 className="font-display text-2xl text-brand-ink">
-          {target}: {report.target_name ?? `#${report.target_id} (nao encontrado)`}
+        <h2 className="text-2xl">
+          {target}:{' '}
+          {report.target_name ?? `#${report.target_id} (não encontrado)`}
         </h2>
-        <p className="text-sm text-brand-muted">
+        <p className="text-sm text-muted">
           {reasons[report.reason] ?? report.reason} · {report.reporter_name} ·{' '}
           {formatDate(report.created_at)}
         </p>
       </div>
-      <p className="text-sm leading-6 text-brand-ink">{report.description}</p>
+      <p className="max-w-prose">{report.description}</p>
       <textarea
-        aria-label="Justificativa da decisao"
-        className={textareaClassName}
+        aria-label="Justificativa da decisão"
+        className="field min-h-24"
         maxLength={2000}
-        placeholder="Justificativa (obrigatoria para concluir)"
+        placeholder="Justificativa (obrigatória para concluir)"
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
@@ -248,7 +224,7 @@ function ReportCard({
             onClick={() => onReview('REVIEWING', note)}
             type="button"
           >
-            Colocar em analise
+            Colocar em análise
           </button>
         ) : null}
         {report.status !== 'RESOLVED' ? (
@@ -276,18 +252,21 @@ function ReportCard({
   );
 }
 
-function ReportsPanel() {
+export function ReportsPanel() {
   const [status, setStatus] = useState<ReviewStatus>('OPEN');
   const [pageNumber, setPageNumber] = useState(1);
-  const { loading, page, actionError, busy, run } = usePage(
-    useCallback(() => adminService.reports(status, pageNumber), [status, pageNumber]),
+  const { loading, page, actionError, busy, run } = useAdminList(
+    useCallback(
+      () => adminService.reports(status, pageNumber),
+      [status, pageNumber],
+    ),
   );
 
   return (
     <section className="space-y-5">
       <select
-        aria-label="Situacao das denuncias"
-        className={fieldClassName}
+        aria-label="Situação das denúncias"
+        className="field"
         value={status}
         onChange={(event) => {
           setStatus(event.target.value as ReviewStatus);
@@ -302,11 +281,17 @@ function ReportsPanel() {
       </select>
       <FormError message={actionError} />
       {loading ? (
-        <EmptyState title="Carregando" description="Buscando as denuncias." />
+        <EmptyState title="Carregando" description="Buscando as denúncias." />
       ) : !page ? (
-        <EmptyState title="Falha ao carregar" description="Nao foi possivel buscar as denuncias." />
+        <EmptyState
+          title="Falha ao carregar"
+          description="Não foi possível buscar as denúncias."
+        />
       ) : page.data.length === 0 ? (
-        <EmptyState title="Nada por aqui" description="Nenhuma denuncia nesta situacao." />
+        <EmptyState
+          title="Nada por aqui"
+          description="Nenhuma denúncia nesta situação."
+        />
       ) : (
         <>
           <div className="grid gap-4">
@@ -317,7 +302,11 @@ function ReportsPanel() {
                 report={report}
                 onReview={(nextStatus, note) => {
                   void run(async () => {
-                    await adminService.reviewReport(report.id, nextStatus, note);
+                    await adminService.reviewReport(
+                      report.id,
+                      nextStatus,
+                      note,
+                    );
                     setPageNumber(1);
                   });
                 }}
@@ -332,25 +321,30 @@ function ReportsPanel() {
 }
 
 export function AdminPage() {
-  const [tab, setTab] = useState<'responsibles' | 'reports'>('responsibles');
-
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 md:py-16">
-      <h1 className="font-display text-5xl text-brand-ink">Administracao</h1>
-      <div className="flex gap-2">
-        {(['responsibles', 'reports'] as const).map((value) => (
-          <button
-            key={value}
-            aria-pressed={tab === value}
-            className={tab === value ? primaryButton : secondaryButton}
-            onClick={() => setTab(value)}
-            type="button"
+    <div className="page max-w-4xl">
+      <PageHeader
+        description="Verifique quem cuida dos pets e decida sobre as denúncias."
+        title="Análise da equipe"
+      />
+      <nav aria-label="Análise" className="mb-6 flex gap-2">
+        {[
+          ['/admin', 'Responsáveis'],
+          ['/admin/reports', 'Denúncias'],
+        ].map(([to, label]) => (
+          <NavLink
+            key={to}
+            className={({ isActive }) =>
+              isActive ? primaryButton : secondaryButton
+            }
+            end
+            to={to}
           >
-            {value === 'responsibles' ? 'Responsaveis' : 'Denuncias'}
-          </button>
+            {label}
+          </NavLink>
         ))}
-      </div>
-      {tab === 'responsibles' ? <ResponsiblesPanel /> : <ReportsPanel />}
+      </nav>
+      <Outlet />
     </div>
   );
 }

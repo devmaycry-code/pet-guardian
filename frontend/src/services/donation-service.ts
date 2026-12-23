@@ -1,6 +1,6 @@
-import { useAuthStore } from '../features/auth/auth-store';
-import { usePetStore } from '../features/pets/pet-store';
-import { http } from './http';
+import { useAuthStore } from '../context/auth-store';
+import { usePetStore } from '../context/pet-store';
+import { http } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;

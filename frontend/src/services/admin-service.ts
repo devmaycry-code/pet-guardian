@@ -1,4 +1,4 @@
-import { http } from './http';
+import { http } from '../api/http';
 
 export type ResponsibleType = 'organization' | 'temporary_home';
 export type ReviewStatus = 'OPEN' | 'REVIEWING' | 'RESOLVED' | 'DISMISSED';

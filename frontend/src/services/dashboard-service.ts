@@ -1,7 +1,7 @@
-import { usePetStore } from '../features/pets/pet-store';
-import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from './api-mappers';
+import { usePetStore } from '../context/pet-store';
+import { mapRemoteNeed, mapRemotePetToPet, mapRemoteTimelinePost } from '../api/mappers';
 import { slugify } from '../utils/format';
-import { http } from './http';
+import { http } from '../api/http';
 
 type PetOwner =
   | { organizationId: string; temporaryHomeId?: undefined }
@@ -10,6 +10,9 @@ type PetOwner =
 type DashboardPetPayload = PetOwner & {
   name: string;
   species: 'dog' | 'cat';
+  sex?: 'female' | 'male';
+  age?: string;
+  size?: 'small' | 'medium' | 'large';
   city: string;
   state: string;
   summary: string;
@@ -48,10 +51,9 @@ const resolvePet = (petId: string) =>
 
 const buildPetDraft = (payload: DashboardPetPayload) => ({
   slug: slugify(payload.name),
-  sex: 'female' as const,
-  estimatedAge: 'idade nao informada',
-  size: 'medium' as const,
-  image: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+  sex: payload.sex ?? 'female',
+  estimatedAge: payload.age?.trim() || 'Idade não informada',
+  size: payload.size ?? 'medium',
 });
 
 const buildPetRequestBody = (
@@ -73,7 +75,6 @@ const buildPetRequestBody = (
       size: draft.size,
       story: payload.story,
       rescue_story: payload.summary,
-      avatar: draft.image,
       city: payload.city,
       state: payload.state,
     };

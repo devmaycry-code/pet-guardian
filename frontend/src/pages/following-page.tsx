@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../components/empty-state';
-import { PetCard } from '../components/pet-card';
-import { SectionHeading } from '../components/section-heading';
-import { TimelineCard } from '../components/timeline-card';
-import { useAuthStore } from '../features/auth/auth-store';
-import { usePetStore } from '../features/pets/pet-store';
+import { EmptyState } from '../components/ui/empty-state';
+import { LoginPrompt } from '../components/ui/login-prompt';
+import { PageHeader } from '../components/layout/page-header';
+import { PetPhoto } from '../components/ui/pet-photo';
+import { Timeline } from '../components/ui/timeline';
+import { useAuthStore } from '../context/auth-store';
+import { usePetStore } from '../context/pet-store';
 import { petsService } from '../services/pets-service';
 import type { TimelinePost } from '../types/domain';
 
@@ -60,56 +61,65 @@ export function FollowingPage() {
     };
   }, [currentUser, followedPetSlugs]);
 
-  const feed = currentUser ? remoteFeed ?? localFeed : [];
+  const feed = currentUser ? (remoteFeed ?? localFeed) : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
-      <section className="space-y-5">
-        <SectionHeading
-          eyebrow="Seguindo"
-          title="Acompanhe pets que voce quis guardar por perto."
-          description="Seguir nao substitui ajuda. E um jeito leve de manter o pet no radar, receber contexto e decidir depois como apoiar."
-        />
-      </section>
-
+    <div className="page">
+      <PageHeader
+        description="As novidades dos pets que você acompanha."
+        title="Seguindo"
+      />
       {!currentUser ? (
-        <div className="mt-10">
-          <EmptyState
-            title="Entre para seguir pets"
-            description="Com acesso demo, voce pode montar sua propria lista de pets acompanhados e ver as atualizacoes em um feed pessoal."
-          />
-        </div>
+        <LoginPrompt
+          description="Siga quantos pets quiser e veja as atualizações deles em um só lugar."
+          title="Entre para montar seu feed"
+        />
       ) : followedPets.length === 0 ? (
-        <div className="mt-10">
-          <EmptyState
-            title="Voce ainda nao segue nenhum pet"
-            description="Abra um perfil de pet, clique em seguir e volte aqui para acompanhar a jornada como em uma rede social de cuidado."
-          />
-        </div>
+        <EmptyState
+          description="Abra a caderneta de um pet e toque em Seguir. As novidades dele aparecem aqui."
+          title="Você ainda não segue nenhum pet"
+        >
+          <Link className="btn btn-act" to="/pets">
+            Conhecer os pets
+          </Link>
+        </EmptyState>
       ) : (
-        <>
-          <section className="mt-10">
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+          <section className="order-2 lg:order-1">
+            <h2 className="mb-6 text-3xl">Novidades</h2>
+            {feed.length ? (
+              <Timeline pets={followedPets} posts={feed} />
+            ) : (
+              <p className="text-muted">Nenhuma novidade por enquanto.</p>
+            )}
+          </section>
+          <section className="order-1 lg:order-2">
+            <h2 className="mb-4 text-2xl">Seus pets</h2>
+            <ul className="flex gap-3 overflow-x-auto pb-2 lg:grid lg:overflow-visible">
               {followedPets.map((pet) => (
-                <PetCard key={pet.id} pet={pet} />
+                <li key={pet.id} className="shrink-0">
+                  <Link
+                    className="flex items-center gap-4 rounded-2xl border border-line bg-card p-3 pr-5 transition-colors hover:border-care"
+                    to={`/pets/${pet.slug}`}
+                  >
+                    <PetPhoto className="size-16 rounded-xl" pet={pet} />
+                    <span>
+                      <span className="block font-display text-xl font-semibold">
+                        {pet.name}
+                      </span>
+                      <span className="text-sm text-muted">
+                        {pet.city}, {pet.state}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
+            <Link className="link mt-4 inline-block" to="/pets">
+              Encontrar mais pets
+            </Link>
           </section>
-
-          <section className="mt-16 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="font-display text-4xl text-brand-ink">Feed dos pets seguidos</h2>
-              <Link className="text-sm font-semibold text-brand-sage-strong" to="/pets">
-                Descobrir mais pets
-              </Link>
-            </div>
-            <div className="grid gap-4">
-              {feed.map((post) => (
-                <TimelineCard key={post.id} post={post} />
-              ))}
-            </div>
-          </section>
-        </>
+        </div>
       )}
     </div>
   );

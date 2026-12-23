@@ -1,7 +1,7 @@
-import { usePetStore } from '../features/pets/pet-store';
+import { usePetStore } from '../context/pet-store';
 import type { ReportReason } from '../types/domain';
-import { mapRemoteReport } from './api-mappers';
-import { http } from './http';
+import { mapRemoteReport } from '../api/mappers';
+import { http } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;
@@ -16,7 +16,7 @@ export const reportsService = {
     description: string;
   }) {
     if (!payload.petId) {
-      throw new Error('Pet relacionado e obrigatorio para enviar a denuncia.');
+      throw new Error('Escolha o pet relacionado à denúncia.');
     }
 
     const pet = usePetStore

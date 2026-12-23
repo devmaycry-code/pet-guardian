@@ -1,106 +1,104 @@
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { EmptyState } from '../components/empty-state';
-import { PetCard } from '../components/pet-card';
-import { SectionHeading } from '../components/section-heading';
-import { TrustBadge } from '../components/trust-badge';
-import { useEffect, useState } from 'react';
-import { organizationsService, type OrganizationProfileData } from '../services/organizations-service';
+import { EmptyState, LoadingState } from '../components/ui/empty-state';
+import { Icon } from '../components/ui/icons';
+import { Notice } from '../components/ui/notice';
+import { PetCard } from '../components/ui/pet-card';
+import { TrustBadge } from '../components/ui/trust-badge';
+import { useRequest } from '../hooks/use-request';
+import { organizationsService } from '../services/organizations-service';
 
 export function OrganizationPage() {
-  const { slug } = useParams();
-  const [profile, setProfile] = useState<OrganizationProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!slug) {
-      return;
-    }
-
-    void Promise.resolve().then(() => setLoading(true));
-    let cancelled = false;
-
-    void organizationsService.show(slug).then((data) => {
-      if (!cancelled) {
-        setProfile(data);
-        setLoading(false);
-      }
-    }).catch(() => {
-      if (!cancelled) {
-        setLoading(false);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
+  const { slug = '' } = useParams();
+  const { loading, data: profile } = useRequest(
+    useCallback(() => organizationsService.show(slug), [slug]),
+  );
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16">
-        <EmptyState
-          title="Carregando perfil da ONG"
-          description="Estamos buscando os dados institucionais e os pets ligados a esta organizacao."
-        />
+      <div className="page">
+        <LoadingState label="Carregando a ONG" />
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16">
+      <div className="page">
         <EmptyState
-          title="ONG nao encontrada"
-          description="A organizacao solicitada nao esta mais disponivel ou ainda nao foi publicada."
-        />
+          description="Este perfil saiu do ar ou o endereço está errado."
+          title="Não encontramos esta ONG"
+        >
+          <Link className="btn btn-act" to="/transparency">
+            Ver todas as ONGs
+          </Link>
+        </EmptyState>
       </div>
     );
   }
 
   const { organization, pets } = profile;
+  const verified = organization.trustLevel === 'verified';
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 md:py-16">
-      <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="space-y-6 rounded-[2.5rem] bg-white p-8 shadow-[0_18px_48px_rgba(117,97,70,0.08)]">
-          <p className="text-sm font-semibold uppercase tracking-[0.28em] text-brand-sage">
-            Perfil institucional
-          </p>
-          <h1 className="font-display text-5xl text-brand-ink">{organization.name}</h1>
+    <div className="page">
+      <title>{`${organization.name} | PetGuardian`}</title>
+      <section className="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <div>
           <TrustBadge level={organization.trustLevel} />
-          <p className="text-lg leading-8 text-brand-muted">{organization.description}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-[1.5rem] bg-brand-panel p-5">
-              <p className="text-sm text-brand-muted">Localizacao</p>
-              <p className="mt-2 font-semibold text-brand-ink">
-                {organization.city}, {organization.state}
-              </p>
-            </article>
-            <article className="rounded-[1.5rem] bg-brand-panel p-5">
-              <p className="text-sm text-brand-muted">Pets sob cuidado</p>
-              <p className="mt-2 font-semibold text-brand-ink">{pets.length}</p>
-            </article>
-          </div>
-          <Link
-            className="inline-flex rounded-full bg-brand-orange px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-orange-strong"
-            to={`/apoios?targetType=organization&targetId=${organization.id}`}
-          >
-            Apoiar esta ONG
-          </Link>
+          <h1 className="mt-3 text-4xl md:text-6xl">{organization.name}</h1>
+          <p className="mt-4 max-w-prose text-lg whitespace-pre-line">
+            {organization.description}
+          </p>
         </div>
+        <div className="panel">
+          <dl className="ruled">
+            <div>
+              <dt className="text-muted">Cidade</dt>
+              <dd className="text-right font-semibold">
+                {organization.city}, {organization.state}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted">Pets sob cuidado</dt>
+              <dd className="font-semibold">{pets.length}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Nota de transparência</dt>
+              <dd className="font-semibold">
+                {organization.transparencyScore} de 100
+              </dd>
+            </div>
+          </dl>
+          {verified ? (
+            <Link
+              className="btn btn-act mt-4 w-full"
+              to={`/supports?targetType=organization&targetId=${organization.id}`}
+            >
+              <Icon name="heart" />
+              Apoiar esta ONG
+            </Link>
+          ) : (
+            <div className="mt-4">
+              <Notice>
+                O apoio será liberado quando a equipe verificar esta ONG.
+              </Notice>
+            </div>
+          )}
+        </div>
+      </section>
 
-        <div className="rounded-[2.5rem] bg-white p-6">
-          <SectionHeading
-            eyebrow="Pets da ONG"
-            title="A vitrine institucional mostra os pets que esta ONG cuida."
-            description="Cada card abre o perfil do pet, enquanto a ONG concentra a visao institucional e a relacao de cuidado."
-          />
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
+      <section className="mt-12">
+        <h2 className="mb-6 text-3xl">Pets que ela cuida</h2>
+        {pets.length ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {pets.map((pet) => (
               <PetCard key={pet.id} pet={pet} />
             ))}
           </div>
-        </div>
+        ) : (
+          <p className="text-muted">Nenhum pet publicado até agora.</p>
+        )}
       </section>
     </div>
   );

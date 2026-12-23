@@ -1,6 +1,6 @@
-import { usePetStore } from '../features/pets/pet-store';
-import { mapRemoteOrganization, mapRemotePetToPet } from './api-mappers';
-import { publicHttp } from './http';
+import { usePetStore } from '../context/pet-store';
+import { mapRemoteOrganization, mapRemotePetToPet } from '../api/mappers';
+import { publicHttp } from '../api/http';
 
 type ApiEnvelope<T> = {
   result?: T;

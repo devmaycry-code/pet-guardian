@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../features/auth/auth-store';
-import { usePetStore } from '../features/pets/pet-store';
+import { useAuthStore } from '../context/auth-store';
+import { usePetStore } from '../context/pet-store';
 import { dashboardService } from './dashboard-service';
 
 const httpMock = vi.hoisted(() => ({
   post: vi.fn(),
 }));
 
-vi.mock('./http', () => ({
+vi.mock('../api/http', () => ({
   http: {
     post: httpMock.post,
   },

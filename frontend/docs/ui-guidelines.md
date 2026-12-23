@@ -1,22 +1,41 @@
 # UI Guidelines
 
-## Direcao visual
+## Ideia central: a caderneta do pet
 
-- Acolhedora, calorosa e transparente.
-- Evitar linguagem visual fria de fintech.
-- Misturar blocos editoriais com cards claros e sinais de confianca.
+- Cada pet tem uma ficha pautada: foto, dados, quem cuida e selo de verificacao.
+- A jornada e uma trilha, o uso do dinheiro e um extrato e as cartinhas sao papel pautado.
+- Acolhedora e transparente, sem linguagem de fintech nem pressao emocional.
 
-## Paleta
+## Cores (tokens em `src/assets/styles.css`)
 
-- Creme claro para fundos principais.
-- Laranja suave para CTAs.
-- Verde esperanca para progresso e cuidado.
-- Azul claro para verificacao e transparencia.
-- Cinza neutro para apoio tipografico.
+- `act` (laranja): so em acoes principais e urgencia.
+- `care` (verde): cuidado, progresso e selecao.
+- `trust` (azul): verificacao e avisos informativos.
+- `sun` (amarelo): destaque sobre o verde escuro.
+- `paper`, `card`, `ink`, `muted`, `line`: fundo, cartoes, texto e linhas.
 
-## Interacao
+## Tipografia
 
-- Componentes grandes o suficiente para uso mobile.
-- Busca e filtros sempre visiveis na listagem.
-- CTAs claros, mas sem pressao emocional.
-- Feedback imediato para login, apadrinhamento e denuncia.
+- Gabarito nos titulos e valores, Figtree no texto e Kalam apenas nas cartinhas.
+
+## Componentes
+
+- Use as classes `page`, `panel`, `btn`, `field`, `chip` e `link` antes de criar estilos novos.
+- Cartao so quando o item e um objeto. Listas usam linhas divisorias.
+- Todo formulario tem rotulo visivel, estado de envio, erro e confirmacao.
+
+## Confianca
+
+- O selo mostra a verificacao de quem cuida, feita pela equipe. Nunca derive o selo da pontuacao.
+- Pet sem foto recebe um desenho, nunca a foto de outro animal.
+- Nao exiba dado que a API nao fornece.
+
+## Celular
+
+- Navegacao em barra inferior, com ate quatro itens.
+- Areas de toque com pelo menos 44 px.
+- Acao principal antes dos detalhes.
+
+## Texto
+
+- Portugues com acentos, frases curtas e nomes que a pessoa reconhece. Sem termos tecnicos.

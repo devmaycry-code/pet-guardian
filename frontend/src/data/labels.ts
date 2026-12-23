@@ -1,0 +1,84 @@
+import type {
+  NeedPriority,
+  NeedStatus,
+  Pet,
+  PetStatus,
+  Report,
+  ReportReason,
+  TimelinePostType,
+  TrustLevel,
+} from '../types/domain';
+
+export const trustLabels: Record<TrustLevel, string> = {
+  not_verified: 'Ainda não verificado',
+  pending: 'Verificação pendente',
+  community_verified: 'Verificado pela comunidade',
+  verified: 'Verificado',
+  veterinary_verified: 'Verificado por veterinário',
+  under_review: 'Em análise',
+  suspended: 'Suspenso',
+};
+
+export const petStatusLabels: Record<PetStatus, string> = {
+  available: 'Busca Pawdrinhos',
+  adoption: 'Para adoção',
+  treatment: 'Em tratamento',
+  urgent: 'Caso urgente',
+  temporary_home: 'Em lar temporário',
+  adopted: 'Adotado',
+  memorial: 'Memorial',
+};
+
+export const timelineTypeLabels: Record<TimelinePostType, string> = {
+  rescue: 'Resgate',
+  health: 'Saúde',
+  milestone: 'Conquista',
+  need: 'Necessidade',
+  adoption: 'Adoção',
+  letter: 'Cartinha',
+  update: 'Atualização',
+  vaccine: 'Vacina',
+  treatment_completed: 'Tratamento concluído',
+};
+
+export const reportReasonLabels: Record<ReportReason, string> = {
+  fake_pet: 'Pet suspeito',
+  suspicious_image: 'Imagem suspeita',
+  fake_campaign: 'Campanha suspeita',
+  mistreatment: 'Maus-tratos',
+  missing_accountability: 'Falta de prestação de contas',
+  misuse_of_money: 'Uso indevido de dinheiro',
+  duplicate_profile: 'Perfil duplicado',
+};
+
+export const needPriorityLabels: Record<NeedPriority, string> = {
+  low: 'Baixa',
+  medium: 'Média',
+  high: 'Alta',
+  critical: 'Crítica',
+};
+
+export const needStatusLabels: Record<NeedStatus, string> = {
+  open: 'Aberta',
+  partially_funded: 'Parcialmente atendida',
+  funded: 'Atendida',
+  accounting: 'Em prestação de contas',
+  completed: 'Finalizada',
+};
+
+export const reportStatusLabels: Record<Report['status'], string> = {
+  open: 'Recebida',
+  reviewing: 'Em análise',
+  resolved: 'Procedente',
+  dismissed: 'Improcedente',
+};
+
+export const speciesLabels: Record<Pet['species'], string> = { dog: 'Cão', cat: 'Gato' };
+
+export const sexLabels: Record<Pet['sex'], string> = { female: 'Fêmea', male: 'Macho' };
+
+export const sizeLabels: Record<Pet['size'], string> = {
+  small: 'Pequeno',
+  medium: 'Médio',
+  large: 'Grande',
+};

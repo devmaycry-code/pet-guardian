@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuthStore } from '../features/auth/auth-store';
-import { usePetStore } from '../features/pets/pet-store';
-import { initialAppData } from '../mocks/data';
+import { useAuthStore } from '../context/auth-store';
+import { usePetStore } from '../context/pet-store';
+import { initialAppData } from '../test/app-data';
 import { authService } from './auth-service';
 import { followService } from './follow-service';
 import { petsService } from './pets-service';
@@ -14,7 +14,7 @@ const httpMock = vi.hoisted(() => ({
   publicHttp: { get: vi.fn(), post: vi.fn() },
 }));
 
-vi.mock('./http', () => httpMock);
+vi.mock('../api/http', () => httpMock);
 
 const response = (result: unknown) => Promise.resolve({ data: { result } });
 

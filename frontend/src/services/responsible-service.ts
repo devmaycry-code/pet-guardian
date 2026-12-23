@@ -1,7 +1,7 @@
-import { usePetStore } from '../features/pets/pet-store';
-import { mapRemoteOrganization } from './api-mappers';
+import { usePetStore } from '../context/pet-store';
+import { mapRemoteOrganization } from '../api/mappers';
 import { authService } from './auth-service';
-import { http } from './http';
+import { http } from '../api/http';
 
 export interface OrganizationPayload {
   name: string;
