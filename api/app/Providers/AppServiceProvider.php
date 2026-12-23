@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Textos de usuarios (ex.: nome do pet) nao podem virar links nos e-mails.
+        // User text (e.g. a pet's name) must not become links in e-mails.
         Markdown::withSecuredEncoding();
 
         Gate::define('admin', fn (User $user): bool => $user->role === UserRole::ADMIN);

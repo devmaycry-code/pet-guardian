@@ -19,8 +19,8 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * O Stripe e a fonte da verdade dos apoios pagos: acoes e eventos releem a assinatura
- * la e passam por syncFromSubscription, o que torna eventos repetidos ou fora de ordem inofensivos.
+ * Stripe is the source of truth for paid supports: actions and events read the subscription again
+ * and go through syncFromSubscription, which makes repeated or out-of-order events harmless.
  */
 class SponsorshipService
 {
@@ -29,7 +29,7 @@ class SponsorshipService
     public function __construct(private readonly StripeGatewayService $stripe) {}
 
     /**
-     * Apoio local, sem cobranca. Existe apenas para demonstracao em ambiente de desenvolvimento.
+     * Local support, never charged. Exists only for demos in development environments.
      */
     public function createSimulated(User $user, array $data): Sponsorship
     {
@@ -70,7 +70,7 @@ class SponsorshipService
         return $this->withTargetLock($user, $data, function (array $target) use ($user, $data): array {
             $this->releasePrevious($target);
 
-            // Se o Stripe falhar, a transacao desfaz o registro: nao sobra apoio pendente sem checkout.
+            // If Stripe fails, the transaction rolls back: no pending support is left without a checkout.
             return DB::transaction(function () use ($target, $data, $user): array {
                 $sponsorship = Sponsorship::updateOrCreate($target, $this->freshAttributes($target, $data) + [
                     'gateway' => 'stripe',
@@ -171,7 +171,7 @@ class SponsorshipService
     }
 
     /**
-     * Corrige o que os webhooks tenham perdido: assinaturas vigentes e checkouts sem desfecho.
+     * Fixes whatever the webhooks missed: current subscriptions and unresolved checkouts.
      */
     public function reconcile(): int
     {
@@ -240,7 +240,7 @@ class SponsorshipService
         }
 
         $subscription = $this->stripe->retrieveSubscription($subscriptionId);
-        // A assinatura pode chegar antes do evento de checkout que a vincularia ao apoio.
+        // The subscription may arrive before the checkout event that would link it to the support.
         $sponsorship = Sponsorship::query()->where('stripe_subscription_id', $subscriptionId)->first()
             ?? Sponsorship::query()->where('gateway', 'stripe')->find((int) ($subscription['metadata']['sponsorship_id'] ?? 0));
 
@@ -269,7 +269,7 @@ class SponsorshipService
             $stripeStatus = $subscription['status'] ?? '';
             $ended = in_array($stripeStatus, self::ENDED, true);
 
-            // Evento de uma assinatura anterior nao pode alterar o apoio atual.
+            // An event from a previous subscription must not change the current support.
             if ($current->stripe_subscription_id !== $subscription['id']
                 && ($current->stripe_subscription_id !== null
                     || $current->status !== SponsorshipStatus::PENDING_CHECKOUT
@@ -288,7 +288,7 @@ class SponsorshipService
                 $ended => SponsorshipStatus::CANCELED,
                 in_array($stripeStatus, ['past_due', 'unpaid'], true) => SponsorshipStatus::PAYMENT_FAILED,
                 $stripeStatus === 'incomplete' => SponsorshipStatus::PENDING_CHECKOUT,
-                // Meios de pagamento com confirmacao tardia: a assinatura existe, mas nada foi pago ainda.
+                // Payment methods with delayed confirmation: the subscription exists, but nothing was paid yet.
                 ! $paid && $current->last_billed_at === null => $current->status,
                 $stripeStatus === 'paused' || ! empty($subscription['pause_collection']) => SponsorshipStatus::PAUSED,
                 default => SponsorshipStatus::ACTIVE,
@@ -310,7 +310,7 @@ class SponsorshipService
     }
 
     /**
-     * Unica origem de doacoes do Stripe. A fatura identifica o pagamento, entao repetir e inofensivo.
+     * The only source of Stripe donations. The invoice identifies the payment, so repeating is harmless.
      */
     private function recordPaidInvoice(Sponsorship $sponsorship, array $invoice): void
     {
@@ -336,7 +336,7 @@ class SponsorshipService
     }
 
     /**
-     * Garante que nada continue cobrando antes de reaproveitar o registro do apoio.
+     * Makes sure nothing keeps charging before the support record is reused.
      */
     private function releasePrevious(array $target): void
     {
@@ -371,12 +371,12 @@ class SponsorshipService
         $this->syncFromSubscription($previous, $subscription);
 
         throw ValidationException::withMessages([
-            'support' => ['Voce ja tem um apoio em andamento para este perfil. Cancele o atual antes de criar outro.'],
+            'support' => ['Você já tem um apoio em andamento para este perfil. Cancele o atual antes de criar outro.'],
         ]);
     }
 
     /**
-     * Encerra o checkout aberto. Se ele ja foi concluido, devolve a assinatura criada.
+     * Closes the open checkout. If it was already completed, returns the created subscription.
      */
     private function closeCheckout(Sponsorship $sponsorship): ?string
     {

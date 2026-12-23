@@ -51,7 +51,7 @@ class Pet extends Model
     }
 
     /**
-     * Quem responde pelos recursos do pet: a ONG tem precedencia sobre o lar temporario.
+     * Who answers for the pet's funds: the organization takes precedence over the temporary home.
      */
     public function responsible(): Organization|TemporaryHome|null
     {

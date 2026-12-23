@@ -68,7 +68,7 @@ class StripeGatewayService
     }
 
     /**
-     * Cancelar de novo uma assinatura ja cancelada nao e erro: o estado final e o desejado.
+     * Canceling an already canceled subscription is not an error: the final state is the desired one.
      */
     public function cancelSubscription(string $subscriptionId): array
     {
@@ -117,24 +117,24 @@ class StripeGatewayService
         }
 
         if ($timestamp === null || ! ctype_digit($timestamp) || $signatures === []) {
-            throw new InvalidArgumentException('Invalid Stripe signature header.');
+            throw new InvalidArgumentException('Cabeçalho de assinatura do Stripe inválido.');
         }
 
         $expected = hash_hmac('sha256', $timestamp.'.'.$payload, $secret);
 
-        // Durante a troca do segredo, o Stripe envia uma assinatura v1 por segredo ativo.
+        // While the secret is being rotated, Stripe sends one v1 signature per active secret.
         if (! collect($signatures)->contains(fn (string $signature): bool => hash_equals($expected, $signature))) {
-            throw new InvalidArgumentException('Invalid Stripe signature.');
+            throw new InvalidArgumentException('Assinatura do Stripe inválida.');
         }
 
         if (abs(now()->timestamp - (int) $timestamp) > self::WEBHOOK_TOLERANCE_SECONDS) {
-            throw new InvalidArgumentException('Stripe signature timestamp outside the tolerance.');
+            throw new InvalidArgumentException('Assinatura do Stripe fora do prazo aceito.');
         }
 
         $decoded = json_decode($payload, true);
 
         if (! is_array($decoded)) {
-            throw new InvalidArgumentException('Invalid Stripe webhook payload.');
+            throw new InvalidArgumentException('Conteúdo da notificação do Stripe inválido.');
         }
 
         return $decoded;

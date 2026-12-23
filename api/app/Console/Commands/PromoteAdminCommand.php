@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class PromoteAdminCommand extends Command
 {
-    protected $signature = 'admin:promote {email : E-mail de uma conta ja cadastrada}';
+    protected $signature = 'admin:promote {email : E-mail of an existing account}';
 
     protected $description = 'Grant the admin role to an existing user.';
 

@@ -44,7 +44,7 @@ class PetController extends Controller
             $pet = $this->attachAvatar($pet, $avatarFile);
         }
 
-        return $this->success(new PetResource($this->petService->show($pet)), 201, 'Pet created');
+        return $this->success(new PetResource($this->petService->show($pet)), 201, 'Pet cadastrado');
     }
 
     public function update(UpdatePetRequest $request, Pet $pet): JsonResponse
@@ -67,7 +67,7 @@ class PetController extends Controller
         $this->authorize('delete', $pet);
         $this->petService->delete($pet);
 
-        return $this->success(null, 200, 'Pet removed');
+        return $this->success(null, 200, 'Pet removido');
     }
 
     private function attachAvatar(Pet $pet, UploadedFile $avatarFile): Pet

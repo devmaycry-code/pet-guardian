@@ -16,7 +16,7 @@ class GeneratePetLetterJob implements ShouldQueue
     public function __construct(public readonly Pet $pet, public readonly PetLetterEvent $event) {}
 
     /**
-     * Enfileira sem propagar falha da fila: o registro que originou o evento ja foi salvo.
+     * Queues without propagating queue failures: the record behind the event is already saved.
      */
     public static function queueFor(Pet $pet, ?PetLetterEvent $event): void
     {

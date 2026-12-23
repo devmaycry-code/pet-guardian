@@ -40,10 +40,10 @@ enum PetLetterEvent: string
     public function content(string $petName): string
     {
         return match ($this) {
-            self::VACCINE => "Oi, aqui e {$petName}. Hoje tomei minha vacina e agora estou com mais protecao. Obrigado por acompanhar a minha historia.",
-            self::TREATMENT_COMPLETED => "Oi, aqui e {$petName}. Meu tratamento chegou ao fim. Obrigado por acompanhar cada etapa desse cuidado.",
-            self::ADOPTED => "Oi, aqui e {$petName}. Tenho uma novidade: fui para um lar. Obrigado por fazer parte do caminho ate aqui.",
-            self::MEMORIAL => "A jornada de {$petName} chegou ao fim. A historia continua guardada aqui, com carinho. Obrigado por ter estado por perto.",
+            self::VACCINE => "Oi, aqui é {$petName}. Hoje tomei minha vacina e agora estou com mais proteção. Obrigado por acompanhar a minha história.",
+            self::TREATMENT_COMPLETED => "Oi, aqui é {$petName}. Meu tratamento chegou ao fim. Obrigado por acompanhar cada etapa desse cuidado.",
+            self::ADOPTED => "Oi, aqui é {$petName}. Tenho uma novidade: fui para um lar. Obrigado por fazer parte do caminho até aqui.",
+            self::MEMORIAL => "A jornada de {$petName} chegou ao fim. A história continua guardada aqui, com carinho. Obrigado por ter estado por perto.",
         };
     }
 }

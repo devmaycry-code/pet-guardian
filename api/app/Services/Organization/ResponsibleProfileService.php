@@ -27,7 +27,7 @@ class ResponsibleProfileService
     }
 
     /**
-     * Trava o usuario para que duas requisicoes simultaneas nao criem dois perfis.
+     * Locks the user so that two simultaneous requests cannot create two profiles.
      */
     private function createOnce(User $user, string $relation, Closure $create): Organization|TemporaryHome
     {
@@ -35,7 +35,7 @@ class ResponsibleProfileService
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
             if ($user->{$relation}()->exists()) {
-                throw ValidationException::withMessages(['profile' => ['Esta conta ja possui um perfil de responsavel.']]);
+                throw ValidationException::withMessages(['profile' => ['Esta conta já possui um perfil de responsável.']]);
             }
 
             return $create();

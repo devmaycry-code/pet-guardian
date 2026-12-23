@@ -34,8 +34,8 @@ class StripeGatewayApiTest extends TestCase
             'secret' => 'rk_test_123',
             'webhook_secret' => 'whsec_test_123',
             'currency' => 'brl',
-            'checkout_success_url' => 'http://localhost:5173/apoios?checkout=success',
-            'checkout_cancel_url' => 'http://localhost:5173/apoios?checkout=cancelled',
+            'checkout_success_url' => 'http://localhost:5173/supports?checkout=success',
+            'checkout_cancel_url' => 'http://localhost:5173/supports?checkout=cancelled',
         ]);
 
         Http::fake(function (Request $request) {
@@ -139,9 +139,9 @@ class StripeGatewayApiTest extends TestCase
         ])];
         $session = ['id' => 'cs_1', 'subscription' => 'sub_1', 'payment_status' => 'paid'];
 
-        // A fatura chega antes do checkout, e os dois se repetem.
+        // The invoice arrives before the checkout, and both are repeated.
         $this->webhook('invoice.paid', $this->invoice())->assertOk()->assertExactJson([
-            'title' => 'Success', 'status' => 200, 'result' => ['handled' => true],
+            'title' => 'Sucesso', 'status' => 200, 'result' => ['handled' => true],
         ]);
         $this->webhook('checkout.session.completed', $session)->assertOk();
         $this->webhook('invoice.payment_succeeded', $this->invoice())->assertOk();
@@ -221,7 +221,7 @@ class StripeGatewayApiTest extends TestCase
         $this->webhook('invoice.payment_failed', $this->invoice())->assertOk();
         $this->assertSame(SponsorshipStatus::PAYMENT_FAILED, $sponsorship->refresh()->status);
 
-        // O evento atrasado de falha nao derruba um apoio que ja se recuperou no Stripe.
+        // A late failure event does not take down a support that already recovered on Stripe.
         $this->stripe['GET subscriptions/sub_1'] = [$this->subscription()];
         $this->webhook('invoice.payment_failed', $this->invoice())->assertOk();
         $this->assertSame(SponsorshipStatus::ACTIVE, $sponsorship->refresh()->status);
@@ -316,7 +316,7 @@ class StripeGatewayApiTest extends TestCase
         $this->webhook('ping', [], '')->assertStatus(400);
         $this->webhook('ping', [], null, $now - 301)->assertStatus(400);
         $this->webhook('ping', [], null, $now - 200)->assertOk();
-        // Troca de segredo: basta uma das assinaturas ser valida.
+        // Secret rotation: one valid signature is enough.
         $this->webhook('ping', [], null, $now, 'v1=errada,')->assertOk();
     }
 

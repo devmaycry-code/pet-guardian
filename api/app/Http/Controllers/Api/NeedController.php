@@ -23,6 +23,6 @@ class NeedController extends Controller
 
     public function store(StorePetNeedRequest $request, Pet $pet): JsonResponse
     {
-        return $this->success(new PetNeedResource($this->needService->create($pet, $request->validated())), 201, 'Need created');
+        return $this->success(new PetNeedResource($this->needService->create($pet, $request->validated())), 201, 'Necessidade publicada');
     }
 }

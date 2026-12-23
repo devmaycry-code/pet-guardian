@@ -20,7 +20,7 @@ class StripeWebhookController extends Controller
     ) {}
 
     /**
-     * Falhas no processamento sobem como erro 5xx de proposito: assim o Stripe reenvia o evento.
+     * Processing failures surface as 5xx on purpose, so Stripe sends the event again.
      */
     public function handle(Request $request): JsonResponse
     {
@@ -30,7 +30,7 @@ class StripeWebhookController extends Controller
                 $request->header('Stripe-Signature')
             );
         } catch (InvalidArgumentException $exception) {
-            return $this->problem('Invalid webhook', 400, $exception->getMessage());
+            return $this->problem('Notificação inválida', 400, $exception->getMessage());
         }
 
         $this->sponsorshipService->handleStripeEvent($event['type'] ?? '', $event['data']['object'] ?? []);

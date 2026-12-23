@@ -19,11 +19,11 @@ class ResponsibleProfileController extends Controller
 
     public function storeOrganization(StoreOrganizationRequest $request): JsonResponse
     {
-        return $this->success(new OrganizationResource($this->profileService->createOrganization($request->user('api'), $request->validated())), 201, 'Organization created');
+        return $this->success(new OrganizationResource($this->profileService->createOrganization($request->user('api'), $request->validated())), 201, 'ONG cadastrada');
     }
 
     public function storeTemporaryHome(StoreTemporaryHomeRequest $request): JsonResponse
     {
-        return $this->success(new TemporaryHomeResource($this->profileService->createTemporaryHome($request->user('api'), $request->validated())), 201, 'Temporary home created');
+        return $this->success(new TemporaryHomeResource($this->profileService->createTemporaryHome($request->user('api'), $request->validated())), 201, 'Lar temporário cadastrado');
     }
 }

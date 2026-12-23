@@ -26,7 +26,7 @@ class TimelineController extends Controller
         return $this->success(
             new TimelinePostResource($this->timelineService->create($pet, $request->user('api'), $request->validated())),
             201,
-            'Timeline post created'
+            'Atualização publicada'
         );
     }
 }

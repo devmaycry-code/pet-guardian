@@ -155,7 +155,7 @@ class PermissionsApiTest extends TestCase
             'species' => 'cat',
             'gender' => 'female',
             'age' => '1 ano',
-            'size' => 'pequeno',
+            'size' => 'small',
             'story' => 'Historia',
             'city' => 'Curitiba',
             'state' => 'PR',

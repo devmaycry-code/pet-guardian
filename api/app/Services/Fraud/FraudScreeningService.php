@@ -7,7 +7,7 @@ use App\Models\TemporaryHome;
 
 class FraudScreeningService
 {
-    public const BLOCKED_MESSAGE = 'O responsavel por este perfil ainda nao esta habilitado a receber apoio.';
+    public const BLOCKED_MESSAGE = 'O responsável por este perfil ainda não está habilitado a receber apoio.';
 
     public function canCollectFunds(int $trustScore): bool
     {

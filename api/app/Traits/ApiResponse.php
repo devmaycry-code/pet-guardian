@@ -6,7 +6,7 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponse
 {
-    protected function success(mixed $result = null, int $status = 200, string $title = 'Success'): JsonResponse
+    protected function success(mixed $result = null, int $status = 200, string $title = 'Sucesso'): JsonResponse
     {
         return response()->json([
             'title' => $title,

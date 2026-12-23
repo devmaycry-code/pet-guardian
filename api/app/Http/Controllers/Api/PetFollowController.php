@@ -19,7 +19,7 @@ class PetFollowController extends Controller
         $user->followedPets()->syncWithoutDetaching([$pet->id]);
         $user->loadMissing(['organization', 'temporaryHome']);
 
-        return $this->success(new UserResource($user), 200, 'Pet followed');
+        return $this->success(new UserResource($user), 200, 'Você está seguindo este pet');
     }
 
     public function destroy(Request $request, Pet $pet): JsonResponse
@@ -28,6 +28,6 @@ class PetFollowController extends Controller
         $user->followedPets()->detach($pet->id);
         $user->loadMissing(['organization', 'temporaryHome']);
 
-        return $this->success(new UserResource($user), 200, 'Pet unfollowed');
+        return $this->success(new UserResource($user), 200, 'Você deixou de seguir este pet');
     }
 }

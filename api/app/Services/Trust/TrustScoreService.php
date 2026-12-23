@@ -38,8 +38,8 @@ class TrustScoreService
     }
 
     /**
-     * Apenas denuncias julgadas procedentes contam: denuncias abertas nao podem
-     * derrubar o score, senao bastaria denunciar em massa.
+     * Only upheld reports count: open reports must not lower the score,
+     * otherwise mass reporting would be enough.
      */
     private function confirmedReports(Organization|TemporaryHome $target): int
     {

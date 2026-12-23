@@ -15,7 +15,7 @@ class SendPetGuardianEmailJob implements ShouldQueue
     public function __construct(public readonly int $userId, public readonly Mailable $mailable) {}
 
     /**
-     * Enfileira sem propagar falha: e-mail indisponivel nao pode derrubar a acao do usuario.
+     * Queues without propagating failures: unavailable e-mail must not break the user's action.
      */
     public static function queueFor(User $user, Mailable $mailable): void
     {

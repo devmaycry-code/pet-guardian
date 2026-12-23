@@ -19,7 +19,7 @@ class SponsorshipController extends Controller
 
     public function store(StoreSponsorshipRequest $request): JsonResponse
     {
-        return $this->success(new SponsorshipResource($this->sponsorshipService->createSimulated($request->user('api'), $request->validated())), 201, 'Sponsorship created');
+        return $this->success(new SponsorshipResource($this->sponsorshipService->createSimulated($request->user('api'), $request->validated())), 201, 'Apoio registrado');
     }
 
     public function checkout(StoreSponsorshipRequest $request): JsonResponse
@@ -29,7 +29,7 @@ class SponsorshipController extends Controller
         return $this->success([
             'sponsorship' => new SponsorshipResource($result['sponsorship']),
             'checkout_url' => $result['checkout_url'],
-        ], 201, 'Checkout session created');
+        ], 201, 'Pagamento iniciado');
     }
 
     public function my(Request $request): JsonResponse

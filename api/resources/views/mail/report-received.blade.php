@@ -1,12 +1,12 @@
 <x-mail::message>
-# Recebemos sua denuncia
+# Recebemos sua denúncia
 
-Sua denuncia foi registrada com o numero **{{ $report->id }}** e vai passar por analise.
+Sua denúncia foi registrada com o número **{{ $report->id }}** e vai passar por análise.
 
-Voce pode acompanhar o andamento na pagina de denuncias.
+Você pode acompanhar o andamento na página de denúncias.
 
 <x-mail::button :url="config('app.frontend_url').'/reports'">
-Ver minhas denuncias
+Ver minhas denúncias
 </x-mail::button>
 
 Equipe PetGuardian

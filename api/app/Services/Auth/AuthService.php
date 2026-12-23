@@ -33,7 +33,7 @@ class AuthService
 
         if (! $token) {
             throw ValidationException::withMessages([
-                'email' => ['Credenciais invalidas.'],
+                'email' => ['E-mail ou senha incorretos.'],
             ]);
         }
 

@@ -23,6 +23,6 @@ class ReportController extends Controller
 
     public function store(StoreReportRequest $request): JsonResponse
     {
-        return $this->success(new ReportResource($this->reportService->create($request->user('api'), $request->validated())), 201, 'Report created');
+        return $this->success(new ReportResource($this->reportService->create($request->user('api'), $request->validated())), 201, 'Denúncia registrada');
     }
 }

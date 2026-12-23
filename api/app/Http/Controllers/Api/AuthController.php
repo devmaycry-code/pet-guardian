@@ -22,7 +22,7 @@ class AuthController extends Controller
         $payload = $this->authService->register($request->validated());
         $payload['user'] = new UserResource($payload['user']);
 
-        return $this->success($payload, 201, 'Registered');
+        return $this->success($payload, 201, 'Conta criada');
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -43,13 +43,13 @@ class AuthController extends Controller
         $payload = $this->authService->refresh();
         $payload['user'] = new UserResource($payload['user']);
 
-        return $this->success($payload, 200, 'Token refreshed');
+        return $this->success($payload, 200, 'Sessão renovada');
     }
 
     public function logout(): JsonResponse
     {
         $this->authService->logout();
 
-        return $this->success(null, 200, 'Logged out');
+        return $this->success(null, 200, 'Você saiu da conta');
     }
 }

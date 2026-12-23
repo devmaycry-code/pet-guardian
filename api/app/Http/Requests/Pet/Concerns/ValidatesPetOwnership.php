@@ -16,8 +16,8 @@ trait ValidatesPetOwnership
     }
 
     /**
-     * Restringe o vinculo a registros do proprio usuario, aceitando tambem o
-     * vinculo que o pet ja possui para nao quebrar pets compartilhados.
+     * Restricts the link to the user's own records, also accepting the link
+     * the pet already has so that shared pets keep working.
      */
     protected function ownedBy(string $table, string $column, ?Pet $pet = null): Exists
     {

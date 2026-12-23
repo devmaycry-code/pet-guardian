@@ -56,18 +56,18 @@ class DatabaseSeeder extends Seeder
             'email' => 'user@petguardian.local',
             'password' => Hash::make('password'),
             'role' => UserRole::USER,
-            'city' => 'Sao Paulo',
+            'city' => 'São Paulo',
             'state' => 'SP',
             'trust_score' => 20,
         ]);
 
         $ongs = collect([
             ['name' => 'Patinhas do Vale', 'slug' => 'patinhas-do-vale', 'city' => 'Curitiba', 'state' => 'PR'],
-            ['name' => 'Casa Miaudota', 'slug' => 'casa-miaudota', 'city' => 'Sao Paulo', 'state' => 'SP'],
-            ['name' => 'Abrigo Esperanca Animal', 'slug' => 'abrigo-esperanca-animal', 'city' => 'Florianopolis', 'state' => 'SC'],
+            ['name' => 'Casa Miaudota', 'slug' => 'casa-miaudota', 'city' => 'São Paulo', 'state' => 'SP'],
+            ['name' => 'Abrigo Esperança Animal', 'slug' => 'abrigo-esperanca-animal', 'city' => 'Florianópolis', 'state' => 'SC'],
         ])->map(fn (array $item) => Organization::create($item + [
             'user_id' => $ongUser->id,
-            'description' => 'Organizacao verificada com historico publico de cuidado e prestacao de contas.',
+            'description' => 'Organização verificada com histórico público de cuidado e prestação de contas.',
             'email' => 'contato@petguardian.local',
             'verified' => true,
             'trust_score' => 85,
@@ -75,8 +75,8 @@ class DatabaseSeeder extends Seeder
         ]));
 
         $homes = collect([
-            ['description' => 'Lar temporario para recuperacao pos-cirurgica.', 'capacity' => 4, 'available_slots' => 1, 'city' => 'Joinville', 'state' => 'SC'],
-            ['description' => 'Lar temporario com foco em filhotes resgatados.', 'capacity' => 3, 'available_slots' => 2, 'city' => 'Curitiba', 'state' => 'PR'],
+            ['description' => 'Lar temporário para recuperação pós-cirurgica.', 'capacity' => 4, 'available_slots' => 1, 'city' => 'Joinville', 'state' => 'SC'],
+            ['description' => 'Lar temporário com foco em filhotes resgatados.', 'capacity' => 3, 'available_slots' => 2, 'city' => 'Curitiba', 'state' => 'PR'],
         ])->map(fn (array $item) => TemporaryHome::create($item + [
             'user_id' => $homeUser->id,
             'verified' => true,
@@ -84,21 +84,21 @@ class DatabaseSeeder extends Seeder
         ]));
 
         $pets = collect([
-            ['name' => 'Thor', 'slug' => 'thor', 'species' => 'dog', 'gender' => 'male', 'age' => '3 anos', 'size' => 'medio', 'urgency_level' => 'HIGH'],
-            ['name' => 'Luna', 'slug' => 'luna', 'species' => 'cat', 'gender' => 'female', 'age' => '1 ano', 'size' => 'pequeno', 'urgency_level' => 'MEDIUM'],
-            ['name' => 'Mel', 'slug' => 'mel', 'species' => 'dog', 'gender' => 'female', 'age' => '6 meses', 'size' => 'pequeno', 'urgency_level' => 'CRITICAL'],
-            ['name' => 'Bento', 'slug' => 'bento', 'species' => 'dog', 'gender' => 'male', 'age' => '8 anos', 'size' => 'grande', 'urgency_level' => 'MEDIUM'],
-            ['name' => 'Nina', 'slug' => 'nina', 'species' => 'cat', 'gender' => 'female', 'age' => '2 anos', 'size' => 'pequeno', 'urgency_level' => 'LOW'],
-            ['name' => 'Fred', 'slug' => 'fred', 'species' => 'dog', 'gender' => 'male', 'age' => '5 anos', 'size' => 'medio', 'urgency_level' => 'HIGH'],
-            ['name' => 'Amora', 'slug' => 'amora', 'species' => 'cat', 'gender' => 'female', 'age' => '4 meses', 'size' => 'pequeno', 'urgency_level' => 'MEDIUM'],
-            ['name' => 'Zeca', 'slug' => 'zeca', 'species' => 'dog', 'gender' => 'male', 'age' => '10 anos', 'size' => 'medio', 'urgency_level' => 'CRITICAL'],
+            ['name' => 'Thor', 'slug' => 'thor', 'species' => 'dog', 'gender' => 'male', 'age' => '3 anos', 'size' => 'medium', 'urgency_level' => 'HIGH'],
+            ['name' => 'Luna', 'slug' => 'luna', 'species' => 'cat', 'gender' => 'female', 'age' => '1 ano', 'size' => 'small', 'urgency_level' => 'MEDIUM'],
+            ['name' => 'Mel', 'slug' => 'mel', 'species' => 'dog', 'gender' => 'female', 'age' => '6 meses', 'size' => 'small', 'urgency_level' => 'CRITICAL'],
+            ['name' => 'Bento', 'slug' => 'bento', 'species' => 'dog', 'gender' => 'male', 'age' => '8 anos', 'size' => 'large', 'urgency_level' => 'MEDIUM'],
+            ['name' => 'Nina', 'slug' => 'nina', 'species' => 'cat', 'gender' => 'female', 'age' => '2 anos', 'size' => 'small', 'urgency_level' => 'LOW'],
+            ['name' => 'Fred', 'slug' => 'fred', 'species' => 'dog', 'gender' => 'male', 'age' => '5 anos', 'size' => 'medium', 'urgency_level' => 'HIGH'],
+            ['name' => 'Amora', 'slug' => 'amora', 'species' => 'cat', 'gender' => 'female', 'age' => '4 meses', 'size' => 'small', 'urgency_level' => 'MEDIUM'],
+            ['name' => 'Zeca', 'slug' => 'zeca', 'species' => 'dog', 'gender' => 'male', 'age' => '10 anos', 'size' => 'medium', 'urgency_level' => 'CRITICAL'],
         ])->map(function (array $item, int $index) use ($ongs, $homes): Pet {
             return Pet::create($item + [
                 'organization_id' => $ongs[$index % $ongs->count()]->id,
                 'temporary_home_id' => $homes[$index % $homes->count()]->id,
                 'status' => 'AVAILABLE',
-                'story' => "Historia de {$item['name']} acompanhada pela rede PetGuardian.",
-                'rescue_story' => "{$item['name']} foi resgatado e agora recebe cuidado com transparencia.",
+                'story' => "História de {$item['name']} acompanhada pela rede PetGuardian.",
+                'rescue_story' => "{$item['name']} foi resgatado e agora recebe cuidado com transparência.",
                 'avatar' => "/images/pets/{$item['slug']}.jpg",
                 'city' => $ongs[$index % $ongs->count()]->city,
                 'state' => $ongs[$index % $ongs->count()]->state,
@@ -110,7 +110,7 @@ class DatabaseSeeder extends Seeder
             PetNeed::create([
                 'pet_id' => $pets[($index - 1) % $pets->count()]->id,
                 'title' => "Necessidade {$index}",
-                'description' => 'Cuidado rastreavel vinculado ao pet e a uma prestacao futura.',
+                'description' => 'Cuidado rastreável vinculado ao pet e a uma prestação futura.',
                 'type' => $index % 2 === 0 ? 'food' : 'medical',
                 'goal_amount' => 100 + ($index * 35),
                 'current_amount' => 20 * $index,
@@ -122,8 +122,8 @@ class DatabaseSeeder extends Seeder
             TimelinePost::create([
                 'pet_id' => $pets[($index - 1) % $pets->count()]->id,
                 'user_id' => $admin->id,
-                'title' => "Atualizacao {$index}",
-                'content' => 'Registro publico para Pawdrinhos acompanharem a evolucao do pet.',
+                'title' => "Atualização {$index}",
+                'content' => 'Registro público para Pawdrinhos acompanharem a evolução do pet.',
                 'type' => 'UPDATE',
             ]);
         }
@@ -141,8 +141,8 @@ class DatabaseSeeder extends Seeder
             TransparencyRecord::create([
                 'organization_id' => $ongs[($index - 1) % $ongs->count()]->id,
                 'pet_need_id' => PetNeed::query()->inRandomOrder()->value('id'),
-                'title' => "Registro de transparencia {$index}",
-                'description' => 'Lancamento publico de uso do recurso recebido.',
+                'title' => "Registro de transparência {$index}",
+                'description' => 'Lançamento público de uso do recurso recebido.',
                 'amount' => 80 + ($index * 45),
                 'proof_file' => null,
             ]);

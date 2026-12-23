@@ -18,7 +18,7 @@ class PetLetterMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Nova cartinha de um pet que voce acompanha');
+        return new Envelope(subject: 'Nova cartinha de um pet que você acompanha');
     }
 
     public function content(): Content

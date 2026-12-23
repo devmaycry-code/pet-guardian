@@ -18,12 +18,12 @@ class DonationController extends Controller
 
     public function store(StoreDonationRequest $request): JsonResponse
     {
-        return $this->success(new DonationResource($this->donationService->create($request->user('api'), $request->validated())), 201, 'Donation created');
+        return $this->success(new DonationResource($this->donationService->create($request->user('api'), $request->validated())), 201, 'Doação registrada');
     }
 
     public function simulate(StoreDonationRequest $request): JsonResponse
     {
-        return $this->success(new DonationResource($this->donationService->simulate($request->user('api'), $request->validated())), 201, 'Donation simulated');
+        return $this->success(new DonationResource($this->donationService->simulate($request->user('api'), $request->validated())), 201, 'Doação simulada');
     }
 
     public function my(Request $request): JsonResponse

@@ -53,7 +53,7 @@ class SupportFlowsApiTest extends TestCase
                 'monthly_amount' => 75.50,
             ])
             ->assertCreated()
-            ->assertJsonPath('title', 'Sponsorship created')
+            ->assertJsonPath('title', 'Apoio registrado')
             ->assertJsonPath('result.user_id', $user->id)
             ->assertJsonPath('result.target_type', 'pet')
             ->assertJsonPath('result.target_identifier', (string) $pet->id)
@@ -177,7 +177,7 @@ class SupportFlowsApiTest extends TestCase
                 'payment_method' => 'pix',
             ])
             ->assertCreated()
-            ->assertJsonPath('title', 'Donation created')
+            ->assertJsonPath('title', 'Doação registrada')
             ->assertJsonPath('result.user_id', $user->id)
             ->assertJsonPath('result.pet_id', $pet->id)
             ->assertJsonPath('result.status', 'PENDING');

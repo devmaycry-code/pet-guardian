@@ -24,7 +24,7 @@ class DonationService
 
     public function simulate(User $user, array $data): Donation
     {
-        abort_unless(PaymentSimulation::enabled(), 403, 'Payment simulation is disabled.');
+        abort_unless(PaymentSimulation::enabled(), 403, 'A simulação de pagamentos está desligada.');
 
         return Donation::create($data + [
             'user_id' => $user->id,

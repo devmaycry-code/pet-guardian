@@ -17,7 +17,7 @@ class ReportReceivedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Recebemos sua denuncia');
+        return new Envelope(subject: 'Recebemos sua denúncia');
     }
 
     public function content(): Content

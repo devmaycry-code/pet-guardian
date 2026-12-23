@@ -59,7 +59,7 @@ class PaymentSimulationApiTest extends TestCase
                 'payment_method' => 'simulation_card',
             ])
             ->assertCreated()
-            ->assertJsonPath('title', 'Donation simulated')
+            ->assertJsonPath('title', 'Doação simulada')
             ->assertJsonPath('result.pet_id', $pet->id)
             ->assertJsonPath('result.status', DonationStatus::PAID->value)
             ->assertJsonPath('result.payment_method', 'simulation_card');

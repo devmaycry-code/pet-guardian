@@ -15,19 +15,19 @@ class PaymentGatewayException extends RuntimeException
 
     public static function notConfigured(): self
     {
-        return new self('O pagamento de apoios nao esta disponivel no momento.', 503);
+        return new self('O pagamento de apoios não está disponível no momento.', 503);
     }
 
     public static function failed(?Throwable $previous = null): self
     {
-        return new self('O provedor de pagamento nao respondeu como esperado. Nada foi alterado; tente novamente.', 502, $previous);
+        return new self('O provedor de pagamento não respondeu como esperado. Nada foi alterado; tente novamente.', 502, $previous);
     }
 
     public function render(): JsonResponse
     {
         return response()->json([
             'type' => 'about:blank',
-            'title' => 'Payment gateway error',
+            'title' => 'Erro no pagamento',
             'status' => $this->status,
             'detail' => $this->getMessage(),
             'errors' => ['payment' => [$this->getMessage()]],

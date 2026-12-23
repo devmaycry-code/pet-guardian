@@ -17,7 +17,7 @@ class AuthApiTest extends TestCase
             'password' => 'password',
         ]);
 
-        $register->assertCreated()->assertJsonPath('title', 'Registered');
+        $register->assertCreated()->assertJsonPath('title', 'Conta criada');
 
         $login = $this->postJson('/api/auth/login', [
             'email' => 'paw@test.local',
@@ -32,7 +32,7 @@ class AuthApiTest extends TestCase
 
         $this->withToken($token)->postJson('/api/auth/refresh')
             ->assertOk()
-            ->assertJsonPath('title', 'Token refreshed');
+            ->assertJsonPath('title', 'Sessão renovada');
     }
 
     public function test_invalid_login_returns_validation_error(): void
