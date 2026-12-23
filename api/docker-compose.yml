@@ -44,6 +44,18 @@ services:
       - redis
       - postgres
 
+  scheduler:
+    image: petguardian-app
+    container_name: pet-guardian-scheduler
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - app
+      - redis
+      - postgres
+
   postgres:
     image: petguardian-database
     build:
