@@ -98,6 +98,21 @@ Endpoint de smoke test:
 http://localhost:8080/api/pets
 ```
 
+## E-mails
+
+Por padrao (`MAIL_MAILER=log`) os e-mails ficam apenas no log. Para enviar pelo Resend, configure em `api/.env`:
+
+```env
+MAIL_MAILER=resend
+RESEND_API_KEY=sua_chave
+MAIL_FROM_ADDRESS=onboarding@resend.dev
+MAIL_TEST_TO=seu-email-de-teste
+```
+
+- Fora de producao, todos os e-mails vao para `MAIL_TEST_TO`. Se estiver vazio, vao para `delivered@resend.dev`, o endereco de testes do Resend.
+- Com `APP_ENV=production`, cada e-mail vai para o proprio usuario. Isso exige um dominio verificado no Resend em `MAIL_FROM_ADDRESS`.
+- Depois de mudar o `.env`, rode `docker compose restart app horizon scheduler`.
+
 ## Containers
 
 - `pet-guardian-server`: nginx.

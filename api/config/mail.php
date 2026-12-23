@@ -115,4 +115,21 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Global "To" Address
+    |--------------------------------------------------------------------------
+    |
+    | Outside production every message goes to a single test inbox, never to
+    | the real user. Without MAIL_TEST_TO, Resend's own test address is used.
+    |
+    */
+
+    'to' => [
+        'address' => env('APP_ENV', 'production') === 'production'
+            ? null
+            : (env('MAIL_TEST_TO') ?: 'delivered@resend.dev'),
+        'name' => null,
+    ],
+
 ];

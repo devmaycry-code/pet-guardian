@@ -12,6 +12,11 @@ class SendPetGuardianEmailJob implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [10, 60];
+
     public function __construct(public readonly int $userId, public readonly Mailable $mailable) {}
 
     /**
