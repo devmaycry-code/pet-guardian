@@ -15,6 +15,6 @@ class NeedService
 
     public function create(Pet $pet, array $data): PetNeed
     {
-        return $pet->needs()->create($data);
+        return $pet->needs()->create($data)->refresh();
     }
 }

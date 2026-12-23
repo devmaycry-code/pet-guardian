@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Need;
 
-use App\Enums\NeedStatus;
 use App\Enums\UrgencyLevel;
 use App\Models\PetNeed;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,9 +21,7 @@ class StorePetNeedRequest extends FormRequest
             'description' => ['required', 'string'],
             'type' => ['required', 'string', 'max:60'],
             'goal_amount' => ['required', 'numeric', 'min:1'],
-            'current_amount' => ['sometimes', 'numeric', 'min:0'],
             'urgency_level' => ['sometimes', new Enum(UrgencyLevel::class)],
-            'status' => ['sometimes', new Enum(NeedStatus::class)],
             'proof_required' => ['sometimes', 'boolean'],
         ];
     }

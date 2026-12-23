@@ -4,12 +4,16 @@ namespace App\Http\Requests\Pet;
 
 use App\Enums\PetStatus;
 use App\Enums\UrgencyLevel;
+use App\Http\Requests\Pet\Concerns\ValidatesPetOwnership;
 use App\Models\Pet;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StorePetRequest extends FormRequest
 {
+    use ValidatesPetOwnership;
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', Pet::class) ?? false;
@@ -18,8 +22,12 @@ class StorePetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'organization_id' => ['nullable', 'exists:organizations,id'],
-            'temporary_home_id' => ['nullable', 'exists:temporary_homes,id'],
+            'organization_id' => [
+                'nullable',
+                Rule::requiredIf(fn (): bool => ! $this->isAdmin() && ! $this->filled('temporary_home_id')),
+                $this->ownedBy('organizations', 'organization_id'),
+            ],
+            'temporary_home_id' => ['nullable', $this->ownedBy('temporary_homes', 'temporary_home_id')],
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:140', 'unique:pets,slug'],
             'species' => ['required', 'string', 'max:60'],
