@@ -18,7 +18,7 @@ class ProcessRecurringSupportChargesCommand extends Command
 
     public function handle(): int
     {
-        $processed = $this->sponsorshipService->processDueCharges();
+        $processed = $this->sponsorshipService->reconcile();
 
         $this->info(sprintf('Reconciled %d recurring support record(s).', $processed));
 

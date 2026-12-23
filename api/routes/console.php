@@ -8,4 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+Schedule::command('support:process-recurring-charges')->hourly()->withoutOverlapping();
 Schedule::command('trust:recalculate')->daily();

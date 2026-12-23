@@ -5,6 +5,7 @@ namespace App\Services\Donation;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Models\User;
+use App\Services\Payments\PaymentSimulation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
@@ -23,7 +24,7 @@ class DonationService
 
     public function simulate(User $user, array $data): Donation
     {
-        abort_unless($this->simulationEnabled(), 403, 'Payment simulation is disabled.');
+        abort_unless(PaymentSimulation::enabled(), 403, 'Payment simulation is disabled.');
 
         return Donation::create($data + [
             'user_id' => $user->id,
@@ -40,11 +41,5 @@ class DonationService
     public function my(User $user): Collection
     {
         return Donation::query()->where('user_id', $user->id)->latest()->get();
-    }
-
-    public function simulationEnabled(): bool
-    {
-        return (bool) config('services.payments.simulation_enabled')
-            && app()->environment(['local', 'development', 'testing']);
     }
 }

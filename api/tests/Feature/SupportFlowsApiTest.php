@@ -13,6 +13,13 @@ class SupportFlowsApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('services.payments.simulation_enabled', true);
+    }
+
     public function test_authenticated_user_can_create_and_list_sponsorships(): void
     {
         $user = User::factory()->create(['role' => UserRole::USER]);

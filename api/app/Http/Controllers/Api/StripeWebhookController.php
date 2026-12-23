@@ -9,8 +9,6 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
-use JsonException;
-use RuntimeException;
 
 class StripeWebhookController extends Controller
 {
@@ -21,6 +19,9 @@ class StripeWebhookController extends Controller
         private readonly SponsorshipService $sponsorshipService,
     ) {}
 
+    /**
+     * Falhas no processamento sobem como erro 5xx de proposito: assim o Stripe reenvia o evento.
+     */
     public function handle(Request $request): JsonResponse
     {
         try {
@@ -28,25 +29,12 @@ class StripeWebhookController extends Controller
                 $request->getContent(),
                 $request->header('Stripe-Signature')
             );
-        } catch (InvalidArgumentException|JsonException|RuntimeException $exception) {
+        } catch (InvalidArgumentException $exception) {
             return $this->problem('Invalid webhook', 400, $exception->getMessage());
         }
 
-        $type = $event['type'] ?? 'unknown';
-        $payload = $event['data']['object'] ?? [];
+        $this->sponsorshipService->handleStripeEvent($event['type'] ?? '', $event['data']['object'] ?? []);
 
-        $result = match ($type) {
-            'checkout.session.completed' => $this->sponsorshipService->handleCheckoutCompleted($payload),
-            'invoice.payment_succeeded' => $this->sponsorshipService->handleInvoicePaid($payload),
-            'invoice.payment_failed' => $this->sponsorshipService->handleInvoiceFailed($payload),
-            'customer.subscription.deleted' => $this->sponsorshipService->handleSubscriptionDeleted($payload),
-            default => null,
-        };
-
-        return $this->success([
-            'handled' => true,
-            'type' => $type,
-            'result' => $result,
-        ]);
+        return $this->success(['handled' => true]);
     }
 }

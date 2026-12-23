@@ -19,6 +19,7 @@ class Donation extends Model
         'status',
         'external_id',
         'gateway_event_id',
+        'stripe_invoice_id',
     ];
 
     protected function casts(): array

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Payments\PaymentSimulation;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 
 class RuntimeController extends Controller
 {
@@ -14,21 +16,15 @@ class RuntimeController extends Controller
     {
         return $this->success([
             'environment' => app()->environment(),
-            'payment_simulation_enabled' => $this->paymentSimulationEnabled(),
+            'payment_simulation_enabled' => PaymentSimulation::enabled(),
             'stripe_test_mode' => $this->stripeTestMode(),
         ]);
-    }
-
-    private function paymentSimulationEnabled(): bool
-    {
-        return (bool) config('services.payments.simulation_enabled')
-            && app()->environment(['local', 'development', 'testing']);
     }
 
     private function stripeTestMode(): bool
     {
         $secret = (string) config('services.stripe.secret', '');
 
-        return str_starts_with($secret, 'sk_test_');
+        return Str::startsWith($secret, ['sk_test_', 'rk_test_']);
     }
 }

@@ -125,6 +125,25 @@ Relacionados:
 - `GET /api/pets/{slug}/transparency`
 - `POST /api/webhooks/stripe`
 
+Perfil de responsavel e administracao:
+
+- `POST /api/organizations`
+- `POST /api/temporary-homes`
+- `GET /api/admin/organizations`
+- `PATCH /api/admin/organizations/{id}/verification`
+- `GET /api/admin/temporary-homes`
+- `PATCH /api/admin/temporary-homes/{id}/verification`
+- `GET /api/admin/reports`
+- `PATCH /api/admin/reports/{id}`
+
+O primeiro administrador e criado com `php artisan admin:promote {email}`.
+
+## Stripe
+
+O webhook precisa destes eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated` e `customer.subscription.deleted`.
+
+Para testar em uma sandbox, preencha `STRIPE_SECRET` e rode `stripe listen --forward-to localhost:8080/api/webhooks/stripe`; o comando mostra o valor de `STRIPE_WEBHOOK_SECRET`. O servico `scheduler` precisa estar ativo para a conciliacao.
+
 ## Dados Seedados
 
 O seeder cria:

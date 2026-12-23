@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 ### Security
+- Webhook do Stripe recusa eventos com mais de 5 minutos e aceita a troca do segredo de assinatura.
+- Doacao nao aceita mais identificador externo informado por quem a cria.
 - Cadastro publico aceita apenas os papeis USER, ONG e TEMPORARY_HOME.
 - Pet so pode ser vinculado a ONG ou lar temporario do proprio usuario.
 - Necessidade nao aceita mais valor arrecadado nem status informados por quem a cria.
@@ -47,6 +49,11 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Cancelar, pausar e retomar um apoio agora age na assinatura do Stripe; se o Stripe falhar, nada muda no app.
+- Apoio so fica ativo com pagamento confirmado. Sem Stripe configurado, so existe apoio simulado em ambiente local.
+- Cada fatura paga gera uma unica doacao, com o valor realmente cobrado.
+- Novo checkout nao abandona mais uma assinatura que continuaria cobrando.
+- Conciliacao com o Stripe voltou a rodar (a cada hora) e cobre checkouts pendentes.
 - ONGs, apoios e cobrancas voltaram a aparecer no site, que lia as listas da API no formato errado.
 - Perfil publico do pet nao expoe mais campos internos do lar temporario.
 - Painel do lar temporario nao abre mais a ONG que tem o mesmo ID.

@@ -14,5 +14,6 @@
 - [x] Permissoes de cadastro e de vinculo de pets.
 - [x] Score de confianca e bloqueio de arrecadacao.
 - [x] Cartinhas automaticas e e-mails.
-- [ ] Pendencias do Stripe (ver `BACKLOG.md`).
+- [x] Cancelamento, pausa, cobranca unica e conciliacao com o Stripe.
+- [ ] Teste em sandbox e requisitos do Stripe para producao (ver `BACKLOG.md`).
 - [x] Verificacao de ONG/lar e julgamento de denuncias por tela.

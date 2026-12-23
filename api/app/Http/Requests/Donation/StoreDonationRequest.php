@@ -21,7 +21,6 @@ class StoreDonationRequest extends FormRequest
             'pet_need_id' => ['nullable', 'exists:pet_needs,id'],
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', 'string', 'max:60'],
-            'external_id' => ['nullable', 'string', 'max:160'],
         ];
     }
 

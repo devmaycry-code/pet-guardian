@@ -9,14 +9,12 @@ Este documento lista os proximos passos reais do projeto. O que ja foi entregue 
 
 ## Antes de usar dinheiro real (Stripe)
 
-- Cancelar e pausar apoio precisam agir tambem no Stripe; hoje so mudam o banco local e o doador continua sendo cobrado.
-- Apoio nao pode ficar ativo sem pagamento: falha no checkout e `POST /sponsorships` ativam o apoio sem cobranca.
-- O primeiro pagamento gera duas doacoes (checkout e fatura).
-- Webhook precisa recusar eventos com assinatura antiga.
-- A conciliacao diaria nao roda: esta em `app/Console/Kernel.php`, que o Laravel 12 ignora. Mover para `routes/console.php`.
+- Testar o fluxo completo em uma sandbox do Stripe com `stripe listen`. Ate agora ele so foi validado com respostas simuladas.
+- Tratar reembolso, contestacao e alerta de fraude (`charge.refunded`, `charge.dispute.created`, `radar.early_fraud_warning.created`).
+- Definir o repasse as ONGs e lares: hoje todo o dinheiro cairia na conta da plataforma.
+- Avaliar com contador a tributacao das doacoes e se o Stripe Tax se aplica.
 
 ## Prioridade 1
-
 
 - Criar painel de meus apoios com eventos financeiros mais ricos e status de conciliacao.
 - Expor historico financeiro consolidado por apoio, necessidade e campanha.

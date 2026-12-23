@@ -19,7 +19,7 @@ class SponsorshipController extends Controller
 
     public function store(StoreSponsorshipRequest $request): JsonResponse
     {
-        return $this->success(new SponsorshipResource($this->sponsorshipService->create($request->user('api'), $request->validated())), 201, 'Sponsorship created');
+        return $this->success(new SponsorshipResource($this->sponsorshipService->createSimulated($request->user('api'), $request->validated())), 201, 'Sponsorship created');
     }
 
     public function checkout(StoreSponsorshipRequest $request): JsonResponse

@@ -15,6 +15,12 @@ import { formatCurrency, formatDate } from '../utils/format';
 
 type TargetType = 'pet' | 'organization';
 
+const paymentMethodLabels: Record<string, string> = {
+  card: 'Cartao',
+  pix: 'Pix',
+  simulation_card: 'Simulacao',
+};
+
 const isTargetType = (value: string | null): value is TargetType =>
   value === 'pet' || value === 'organization';
 
@@ -33,6 +39,9 @@ export function SupportsPage() {
   const [monthlyAmount, setMonthlyAmount] = useState('50');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busySupportId, setBusySupportId] = useState<string | null>(null);
+  const checkoutResult = searchParams.get('checkout');
 
   const supportTargets = useMemo(
     () => ({
@@ -57,6 +66,7 @@ export function SupportsPage() {
       })
       .catch(() => {
         if (!cancelled) {
+          setActionError('Nao foi possivel carregar seus apoios agora.');
           setLoading(false);
         }
       });
@@ -111,7 +121,10 @@ export function SupportsPage() {
       };
 
       const createdSupport = await sponsorshipService.createSupport(payload);
-      setSupports((state) => [createdSupport.support, ...state]);
+      setSupports((state) => [
+        createdSupport.support,
+        ...state.filter((support) => support.id !== createdSupport.support.id),
+      ]);
 
       if (createdSupport.checkoutUrl) {
         window.location.assign(createdSupport.checkoutUrl);
@@ -126,19 +139,23 @@ export function SupportsPage() {
     }
   };
 
-  const handlePause = async (supportId: string) => {
-    await sponsorshipService.pauseSupport(supportId);
-    setSupports(await sponsorshipService.mySupports());
+  const changeSupport = async (supportId: string, action: () => Promise<SupportView[]>) => {
+    setBusySupportId(supportId);
+    setActionError(null);
+
+    try {
+      setSupports(await action());
+    } catch (error) {
+      setActionError(apiErrorMessage(error, 'Nao foi possivel alterar o apoio agora.'));
+    } finally {
+      setBusySupportId(null);
+    }
   };
 
-  const handleResume = async (supportId: string) => {
-    await sponsorshipService.resumeSupport(supportId);
-    setSupports(await sponsorshipService.mySupports());
-  };
-
-  const handleCancel = async (supportId: string) => {
-    await sponsorshipService.cancelSupport(supportId);
-    setSupports(await sponsorshipService.mySupports());
+  const handleCancel = (support: SupportView) => {
+    if (window.confirm(`Cancelar o apoio para ${resolveTargetLabel(support)}? As cobrancas param e nao da para reativar este apoio.`)) {
+      void changeSupport(support.id, () => sponsorshipService.cancelSupport(support.id));
+    }
   };
 
   if (!currentUser) {
@@ -171,6 +188,15 @@ export function SupportsPage() {
           title="Escolha um pet ou uma ONG e acompanhe o apoio recorrente."
           description="A ajuda nao fica esquecida. Voce define o valor mensal, pausa quando quiser e revisa o uso do dinheiro dentro do app."
         />
+        {checkoutResult === 'success' ? (
+          <p className="rounded-[1.5rem] bg-brand-sage-soft p-4 text-sm text-brand-sage-strong" role="status">
+            Checkout concluido. O apoio aparece como ativo assim que o pagamento for confirmado.
+          </p>
+        ) : checkoutResult === 'cancelled' ? (
+          <p className="rounded-[1.5rem] bg-brand-orange-soft p-4 text-sm text-brand-orange-strong" role="status">
+            Checkout interrompido. Nada foi cobrado.
+          </p>
+        ) : null}
       </section>
 
       <section className="mt-12 grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
@@ -224,14 +250,19 @@ export function SupportsPage() {
             </p>
           ) : null}
           <p className="text-sm leading-6 text-brand-muted">
-            Ao ativar, o app registra o apoio como recorrente, mostra a proxima cobranca e adiciona o
-            historico simbolico para transparencia.
+            O valor e cobrado todo mes ate voce pausar ou cancelar. O apoio fica ativo depois que o
+            pagamento for confirmado.
           </p>
         </form>
 
         <div className="space-y-6">
           <div className="rounded-[2rem] bg-white p-6">
             <h2 className="font-display text-3xl text-brand-ink">Meus apoios</h2>
+            {actionError ? (
+              <p className="mt-3 text-sm font-semibold text-brand-orange-strong" role="alert">
+                {actionError}
+              </p>
+            ) : null}
             <div className="mt-5 space-y-4">
               {supports.length === 0 ? (
                 <EmptyState
@@ -256,14 +287,19 @@ export function SupportsPage() {
                     </div>
                     <div className="mt-4 grid gap-3 text-sm text-brand-muted sm:grid-cols-2">
                       <p>Valor mensal: {formatCurrency(support.monthlyAmount)}</p>
-                      <p>Proxima cobranca: {formatDate(support.nextBillingAt)}</p>
+                      {support.status === 'active' ? (
+                        <p>Proxima cobranca: {formatDate(support.nextBillingAt)}</p>
+                      ) : null}
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {support.status === 'active' ? (
                         <button
-                          className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink"
+                          className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink disabled:opacity-60"
+                          disabled={busySupportId !== null}
                           onClick={() => {
-                            void handlePause(support.id);
+                            void changeSupport(support.id, () =>
+                              sponsorshipService.pauseSupport(support.id),
+                            );
                           }}
                           type="button"
                         >
@@ -271,9 +307,12 @@ export function SupportsPage() {
                         </button>
                       ) : support.status === 'paused' ? (
                         <button
-                          className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink"
+                          className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink disabled:opacity-60"
+                          disabled={busySupportId !== null}
                           onClick={() => {
-                            void handleResume(support.id);
+                            void changeSupport(support.id, () =>
+                              sponsorshipService.resumeSupport(support.id),
+                            );
                           }}
                           type="button"
                         >
@@ -282,10 +321,9 @@ export function SupportsPage() {
                       ) : null}
                       {support.status !== 'canceled' ? (
                         <button
-                          className="rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700"
-                          onClick={() => {
-                            void handleCancel(support.id);
-                          }}
+                          className="rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-60"
+                          disabled={busySupportId !== null}
+                          onClick={() => handleCancel(support)}
                           type="button"
                         >
                           Cancelar
@@ -304,7 +342,7 @@ export function SupportsPage() {
               {transactions.length === 0 ? (
                 <EmptyState
                   title="Sem cobranças registradas"
-                  description="Quando o apoio estiver ativo, as cobranças mensais simbolicas aparecem aqui."
+                  description="Quando o apoio estiver ativo, as cobranças mensais aparecem aqui."
                 />
               ) : (
                 transactions.map((transaction) => (
@@ -312,14 +350,17 @@ export function SupportsPage() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm text-brand-muted">{resolveTargetLabel(transaction)}</p>
-                        <h3 className="font-semibold text-brand-ink">Cobrança recorrente</h3>
+                        <h3 className="font-semibold text-brand-ink">
+                          {transaction.sponsorshipId ? 'Cobrança recorrente' : 'Doacao avulsa'}
+                          {transaction.status === 'pending' ? ' (pendente)' : ''}
+                        </h3>
                       </div>
                       <span className="font-semibold text-brand-sage-strong">
                         {formatCurrency(transaction.amount)}
                       </span>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-brand-muted">
-                      <span>{transaction.paymentMethod}</span>
+                      <span>{paymentMethodLabels[transaction.paymentMethod] ?? transaction.paymentMethod}</span>
                       <span>{formatDate(transaction.createdAt)}</span>
                     </div>
                   </article>
