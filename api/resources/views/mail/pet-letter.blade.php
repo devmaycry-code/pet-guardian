@@ -1,13 +1,15 @@
-<x-mail::message>
+<x-mail::message :mail="$message" :illustration="$pet->species === 'cat' ? 'cat' : 'dog'" :preview="'Chegou uma cartinha de '.$pet->name.'.'">
+<x-mail::panel>
 # {{ $letter->title }}
 
 {{ $letter->content }}
+</x-mail::panel>
 
 <x-mail::button :url="config('app.frontend_url').'/pets/'.$pet->slug">
-Ver o perfil do pet
+Abrir a caderneta
 </x-mail::button>
 
-Você recebeu esta mensagem porque segue este pet. Para parar de receber, deixe de segui-lo no perfil.
-
-Equipe PetGuardian
+<x-slot:subcopy>
+Você recebeu esta cartinha porque segue este pet. Para parar de receber, deixe de segui-lo no perfil.
+</x-slot:subcopy>
 </x-mail::message>

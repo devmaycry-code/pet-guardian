@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- E-mails com a identidade do PetGuardian: marca, ilustracoes e primeiros passos conforme o tipo de conta.
 - Envio de e-mails pelo Resend; fora de producao, todos vao para o endereco de teste em `MAIL_TEST_TO`.
 - Tela de cadastro de conta e formulario para criar o perfil de ONG ou lar temporario.
 - Area administrativa para verificar responsaveis e julgar denuncias com justificativa.

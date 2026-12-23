@@ -1,0 +1,246 @@
+/* Same colors as the site: frontend/src/assets/styles.css */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: Figtree, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #f3f7f1;
+    color: #17332a;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+a {
+    color: #22734f;
+    font-weight: 600;
+}
+
+img {
+    border: none;
+    max-width: 100%;
+}
+
+/* Typography */
+
+h1 {
+    color: #17332a;
+    font-size: 26px;
+    font-weight: bold;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-align: left;
+}
+
+p,
+li {
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+p {
+    margin: 0 0 16px;
+}
+
+/* Ruled lines, like the pet's record book. */
+
+ol {
+    border-top: 1px solid #d5e0d6;
+    margin: 22px 0 0;
+    padding: 0;
+}
+
+li {
+    border-bottom: 1px solid #d5e0d6;
+    list-style-position: inside;
+    margin: 0;
+    padding: 12px 0;
+}
+
+/* Layout */
+
+.wrapper,
+.body {
+    background-color: #f3f7f1;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.header-spacing {
+    padding: 28px 0 0;
+}
+
+.header {
+    background-color: #123c30;
+    border-radius: 16px 16px 0 0;
+    margin: 0 auto;
+    width: 570px;
+}
+
+.header-cell {
+    padding: 16px 32px;
+    text-align: left;
+}
+
+.brand {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.brand-mark {
+    display: inline-block;
+    height: 40px;
+    margin-right: 8px;
+    vertical-align: middle;
+    width: 40px;
+}
+
+.brand-name {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.hero-cell {
+    font-size: 0;
+    line-height: 0;
+}
+
+.hero {
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.inner-body {
+    background-color: #ffffff;
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto;
+    padding: 0;
+    width: 570px;
+}
+
+.content-cell {
+    max-width: 100vw;
+    padding: 32px;
+}
+
+.subcopy {
+    border-top: 1px solid #d5e0d6;
+}
+
+.subcopy td {
+    padding-top: 18px;
+}
+
+.subcopy p {
+    color: #52665d;
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer {
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 570px;
+}
+
+.footer p {
+    color: #52665d;
+    font-size: 13px;
+    margin: 0;
+    text-align: center;
+}
+
+/* Record rows */
+
+.table table {
+    border-collapse: collapse;
+    border-top: 1px solid #d5e0d6;
+    margin: 22px 0;
+    width: 100%;
+}
+
+.table th,
+.table td {
+    border-bottom: 1px solid #d5e0d6;
+    color: #17332a;
+    font-size: 16px;
+    padding: 12px 0;
+}
+
+.table th {
+    color: #52665d;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+/* Buttons */
+
+.action {
+    margin: 28px 0;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+}
+
+.button {
+    border-radius: 12px;
+    color: #ffffff;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.button-primary {
+    background-color: #c1480f;
+    border: 1px solid #c1480f;
+    border-width: 12px 24px;
+}
+
+/* Panel: the pet's letter on ruled paper. */
+
+.panel {
+    margin: 0;
+}
+
+.panel-content {
+    background-color: #ffffff;
+    border: 1px solid #d5e0d6;
+    border-radius: 6px;
+    padding: 20px 24px 12px;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item h1,
+.panel-item p {
+    font-family: Kalam, 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive !important;
+}
+
+.panel-item p {
+    background-image: repeating-linear-gradient(transparent 0, transparent 31px, #ddecf6 31px, #ddecf6 32px);
+    font-size: 18px;
+    line-height: 32px;
+    margin-bottom: 8px;
+}

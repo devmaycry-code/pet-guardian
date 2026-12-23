@@ -22,7 +22,7 @@ class AuthService
             'state' => $data['state'] ?? null,
         ]);
 
-        SendPetGuardianEmailJob::queueFor($user, new WelcomeMail);
+        SendPetGuardianEmailJob::queueFor($user, new WelcomeMail($user));
 
         return $this->tokenPayload(Auth::guard('api')->login($user));
     }

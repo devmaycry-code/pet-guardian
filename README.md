@@ -112,6 +112,7 @@ MAIL_TEST_TO=seu-email-de-teste
 - Fora de producao, todos os e-mails vao para `MAIL_TEST_TO`. Se estiver vazio, vao para `delivered@resend.dev`, o endereco de testes do Resend.
 - Com `APP_ENV=production`, cada e-mail vai para o proprio usuario. Isso exige um dominio verificado no Resend em `MAIL_FROM_ADDRESS`.
 - Depois de mudar o `.env`, rode `docker compose restart app horizon scheduler`.
+- Depois de mudar um modelo de e-mail (`api/resources/views`), rode `docker compose exec app php artisan view:clear` e reinicie o `horizon`.
 
 ## Containers
 

@@ -40,7 +40,7 @@ class MailRecipientTest extends TestCase
         }
 
         Mail::purge('array');
-        (new SendPetGuardianEmailJob($user->id, new WelcomeMail))->handle();
+        (new SendPetGuardianEmailJob($user->id, new WelcomeMail($user)))->handle();
 
         $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
 
