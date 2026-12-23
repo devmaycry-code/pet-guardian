@@ -6,6 +6,9 @@ paths:
   /api/auth/login:
     post:
       summary: Login with JWT
+  /api/auth/register:
+    post:
+      summary: Register as USER, ONG or TEMPORARY_HOME
   /api/auth/me:
     get:
       summary: Return the current authenticated user
@@ -26,7 +29,7 @@ paths:
     get:
       summary: List public pets
     post:
-      summary: Create a pet
+      summary: Create a pet for an organization or temporary home owned by the user
       security:
         - bearerAuth: []
   /api/pets/{slug}:
@@ -44,7 +47,7 @@ paths:
     get:
       summary: List timeline posts for a pet
     post:
-      summary: Create a timeline post for a pet
+      summary: Create a timeline post (UPDATE, milestone, vaccine or treatment_completed)
       security:
         - bearerAuth: []
   /api/pets/{slug}/needs:
@@ -77,7 +80,7 @@ paths:
       summary: List transparency records
   /api/donations:
     post:
-      summary: Create a donation
+      summary: Create a donation; 422 when the pet responsible has a low trust score
       security:
         - bearerAuth: []
   /api/donations/simulate:
@@ -97,7 +100,7 @@ paths:
         - bearerAuth: []
   /api/sponsorships/checkout:
     post:
-      summary: Create a recurring support checkout session
+      summary: Create a recurring support checkout session; 422 when the target has a low trust score
       security:
         - bearerAuth: []
   /api/sponsorships/my:

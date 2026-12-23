@@ -16,3 +16,5 @@
 - [x] Construir login demo.
 - [x] Construir dashboard ONG com persistencia em sessao e reset.
 - [x] Adicionar suite de testes automatizados.
+- [x] Separar painel de ONG e de lar temporario.
+- [x] Escolher o tipo da atualizacao na timeline.

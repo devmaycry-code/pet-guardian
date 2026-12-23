@@ -50,6 +50,7 @@ docker compose up -d --build
 docker run --rm -v "${PWD}:/var/www/html" -w /var/www/html petguardian-app composer install --prefer-dist --no-interaction --no-progress
 docker compose up -d app horizon
 docker compose exec app php artisan migrate:fresh --seed --force
+docker compose exec app php artisan storage:link
 ```
 
 A API fica disponivel em:

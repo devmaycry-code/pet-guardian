@@ -4,7 +4,19 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Security
+- Cadastro publico aceita apenas os papeis USER, ONG e TEMPORARY_HOME.
+- Pet so pode ser vinculado a ONG ou lar temporario do proprio usuario.
+- Necessidade nao aceita mais valor arrecadado nem status informados por quem a cria.
+- Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
+
 ### Added
+- Score de confianca calculado para ONG e lar temporario, com comando `trust:recalculate` diario e servico `scheduler` no Docker Compose.
+- Bloqueio de doacoes e apoios para responsaveis com score abaixo de 30.
+- Cartinhas automaticas para vacina, fim de tratamento, adocao e memorial.
+- E-mails de boas-vindas, nova cartinha e denuncia recebida.
+- Tipo da atualizacao no painel de publicacao da timeline.
+- CI na raiz do repositorio para API e frontend.
 - Simulacao local de doacoes com endpoint de runtime e banner explicito na interface.
 - Rede social de pets com perfil institucional de ONG e perfil individual do pet.
 - Carteira de vacinacao, linha do tempo e arvore genealogica no perfil do pet.
@@ -30,6 +42,10 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Painel do lar temporario nao abre mais a ONG que tem o mesmo ID.
+- Build, lint e testes do frontend voltaram a passar.
+- Imagem Docker da API inclui GD, exigido pela otimizacao de avatar.
+- Tela de apoios mostra o motivo quando a API recusa o pedido.
 - Fallback local de pets, apoios, denuncias e dashboard voltou a funcionar quando a API nao responde.
 - Apoio recorrente agora aceita ONG sem depender de `pet_id` obrigatorio.
 - Doacao avulsa passou a registrar os novos campos de destino sem quebrar o schema.
