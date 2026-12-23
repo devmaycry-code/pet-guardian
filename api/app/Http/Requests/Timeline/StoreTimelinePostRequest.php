@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Timeline;
 
+use App\Enums\TimelinePostType;
 use App\Models\TimelinePost;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreTimelinePostRequest extends FormRequest
 {
@@ -17,7 +19,7 @@ class StoreTimelinePostRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:140'],
             'content' => ['required', 'string'],
-            'type' => ['sometimes', 'string', 'max:60'],
+            'type' => ['sometimes', new Enum(TimelinePostType::class)],
             'image' => ['nullable', 'string', 'max:255'],
         ];
     }

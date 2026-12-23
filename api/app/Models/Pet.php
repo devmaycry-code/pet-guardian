@@ -50,6 +50,14 @@ class Pet extends Model
         return $this->belongsTo(TemporaryHome::class);
     }
 
+    /**
+     * Quem responde pelos recursos do pet: a ONG tem precedencia sobre o lar temporario.
+     */
+    public function responsible(): Organization|TemporaryHome|null
+    {
+        return $this->organization ?? $this->temporaryHome;
+    }
+
     public function needs()
     {
         return $this->hasMany(PetNeed::class);

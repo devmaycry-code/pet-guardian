@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class ProcessRecurringSupportChargesCommand extends Command
 {
     protected $signature = 'support:process-recurring-charges';
+
     protected $description = 'Reconcile recurring support states with Stripe and refresh local records.';
 
     public function __construct(private readonly SponsorshipService $sponsorshipService)

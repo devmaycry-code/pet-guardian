@@ -2,15 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTrustScore;
 use Illuminate\Database\Eloquent\Model;
 
 class TemporaryHome extends Model
 {
+    use HasTrustScore;
+
     protected $fillable = ['user_id', 'description', 'capacity', 'available_slots', 'city', 'state', 'verified', 'trust_score'];
 
     protected function casts(): array
     {
         return ['verified' => 'boolean'];
+    }
+
+    public function trustTargetType(): string
+    {
+        return 'temporary_home';
     }
 
     public function user()

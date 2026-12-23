@@ -2,6 +2,8 @@
 
 namespace App\Services\Pet;
 
+use App\Enums\PetLetterEvent;
+use App\Jobs\GeneratePetLetterJob;
 use App\Models\Pet;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -33,6 +35,10 @@ class PetService
     public function update(Pet $pet, array $data): Pet
     {
         $pet->update($data);
+
+        if ($pet->wasChanged('status')) {
+            GeneratePetLetterJob::queueFor($pet, PetLetterEvent::fromPetStatus($pet->status));
+        }
 
         return $this->show($pet);
     }

@@ -3,6 +3,8 @@
 namespace App\Services\Auth;
 
 use App\Enums\UserRole;
+use App\Jobs\SendPetGuardianEmailJob;
+use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -19,6 +21,8 @@ class AuthService
             'city' => $data['city'] ?? null,
             'state' => $data['state'] ?? null,
         ]);
+
+        SendPetGuardianEmailJob::queueFor($user, new WelcomeMail);
 
         return $this->tokenPayload(Auth::guard('api')->login($user));
     }

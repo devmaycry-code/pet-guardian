@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Jobs\OptimizePetAvatarJob;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pet\StorePetRequest;
 use App\Http\Requests\Pet\UpdatePetRequest;
 use App\Http\Resources\PetResource;
+use App\Jobs\OptimizePetAvatarJob;
 use App\Models\Pet;
 use App\Services\Pet\PetService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 

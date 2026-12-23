@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Donation;
 
+use App\Models\Pet;
+use App\Services\Fraud\FraudScreeningService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreDonationRequest extends FormRequest
 {
@@ -19,6 +22,21 @@ class StoreDonationRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_method' => ['required', 'string', 'max:60'],
             'external_id' => ['nullable', 'string', 'max:160'],
+        ];
+    }
+
+    public function after(FraudScreeningService $fraudScreening): array
+    {
+        return [
+            function (Validator $validator) use ($fraudScreening): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                if (! $fraudScreening->canReceiveSupport(Pet::find($this->input('pet_id'))?->responsible())) {
+                    $validator->errors()->add('pet_id', FraudScreeningService::BLOCKED_MESSAGE);
+                }
+            },
         ];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Services\Timeline;
 
+use App\Enums\PetLetterEvent;
+use App\Jobs\GeneratePetLetterJob;
 use App\Models\Pet;
 use App\Models\TimelinePost;
 use App\Models\User;
@@ -16,6 +18,10 @@ class TimelineService
 
     public function create(Pet $pet, User $user, array $data): TimelinePost
     {
-        return $pet->timelinePosts()->create($data + ['user_id' => $user->id]);
+        $post = $pet->timelinePosts()->create($data + ['user_id' => $user->id])->refresh();
+
+        GeneratePetLetterJob::queueFor($pet, PetLetterEvent::fromTimelineType($post->type));
+
+        return $post;
     }
 }

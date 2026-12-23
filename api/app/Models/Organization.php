@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTrustScore;
 use Illuminate\Database\Eloquent\Model;
 
 class Organization extends Model
 {
+    use HasTrustScore;
+
     protected $fillable = [
         'user_id',
         'name',
@@ -25,6 +28,11 @@ class Organization extends Model
     protected function casts(): array
     {
         return ['verified' => 'boolean'];
+    }
+
+    public function trustTargetType(): string
+    {
+        return 'organization';
     }
 
     public function user()

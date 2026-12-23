@@ -3,11 +3,21 @@
 namespace App\Models;
 
 use App\Enums\ReportStatus;
+use App\Jobs\RecalculateTrustScoreJob;
 use Illuminate\Database\Eloquent\Model;
 
 class Report extends Model
 {
     protected $fillable = ['reporter_user_id', 'target_type', 'target_id', 'reason', 'description', 'status', 'resolved_at'];
+
+    protected static function booted(): void
+    {
+        static::updated(function (self $report): void {
+            if ($report->wasChanged('status')) {
+                RecalculateTrustScoreJob::dispatch($report->target_type, $report->target_id)->afterCommit();
+            }
+        });
+    }
 
     protected function casts(): array
     {
