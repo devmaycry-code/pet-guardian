@@ -77,6 +77,8 @@ return [
         'city' => 'cidade',
         'cnpj' => 'CNPJ',
         'content' => 'texto',
+        'ids' => 'notificações',
+        'muted' => 'notificações desligadas',
         'description' => 'descrição',
         'email' => 'e-mail',
         'followed' => 'pets seguidos',

@@ -5,6 +5,7 @@ import { PageHeader } from '../components/layout/page-header';
 import { FormError, FormField } from '../components/ui/form-field';
 import { LoginPrompt } from '../components/ui/login-prompt';
 import { Notice } from '../components/ui/notice';
+import { NotificationPreferences } from '../components/ui/notification-preferences';
 import { useAuthStore } from '../context/auth-store';
 import { authService } from '../services/auth-service';
 import type { User } from '../types/domain';
@@ -138,6 +139,17 @@ function AccountForms({ user }: { user: User }) {
           Criar outra pelo e-mail
         </Link>
       </p>
+      <NotificationPreferences user={user} />
+      {/* On phones the header has no room for it. */}
+      <button
+        className="btn btn-quiet mt-6 w-full sm:hidden"
+        onClick={() => {
+          void authService.logout();
+        }}
+        type="button"
+      >
+        Sair da conta
+      </button>
     </>
   );
 }
@@ -148,7 +160,7 @@ export function AccountPage() {
   return (
     <div className="page">
       <PageHeader
-        description="O e-mail e a senha que você usa para entrar."
+        description="Seu acesso e o que você quer receber."
         title="Minha conta"
       />
       {user ? (

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\EmailConfirmationController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\NeedController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PetController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Api\ResponsibleProfileController;
 use App\Http\Controllers\Api\RuntimeController;
 use App\Http\Controllers\Api\SponsorshipController;
 use App\Http\Controllers\Api\StripeWebhookController;
+use App\Http\Controllers\Api\TimelineCommentController;
 use App\Http\Controllers\Api\TimelineController;
 use App\Http\Controllers\Api\TimelineLikeController;
 use App\Http\Controllers\Api\TransparencyController;
@@ -52,6 +54,7 @@ Route::prefix('auth')->group(function (): void {
 Route::get('pets', [PetController::class, 'index']);
 Route::get('pets/{pet:slug}', [PetController::class, 'show']);
 Route::get('pets/{pet:slug}/timeline', [TimelineController::class, 'index']);
+Route::get('timeline/{post}/comments', [TimelineCommentController::class, 'index']);
 Route::get('organizations', [OrganizationController::class, 'index']);
 Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show']);
 Route::get('runtime', [RuntimeController::class, 'index']);
@@ -84,6 +87,7 @@ Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function ()
     Route::get('temporary-homes', [AdminController::class, 'temporaryHomes']);
     Route::patch('temporary-homes/{temporaryHome}/verification', [AdminController::class, 'verifyTemporaryHome']);
     Route::patch('pets/{pet}/visibility', [AdminController::class, 'petVisibility']);
+    Route::patch('users/{user}/comments', [AdminController::class, 'commentsAccess']);
     Route::get('reports', [AdminController::class, 'reports']);
     Route::patch('reports/{report}', [AdminController::class, 'updateReport']);
 });
@@ -97,6 +101,7 @@ Route::middleware('auth:api')->group(function (): void {
         Route::post('pets/{pet:slug}/help', [HelpController::class, 'store']);
         Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
         Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
+        Route::post('timeline/{post}/comments', [TimelineCommentController::class, 'store'])->middleware('throttle:comments');
         Route::post('reports', [ReportController::class, 'store']);
     });
 
@@ -108,5 +113,10 @@ Route::middleware('auth:api')->group(function (): void {
     Route::delete('timeline/{post}', [TimelineController::class, 'destroy']);
     Route::post('timeline/{post}/like', [TimelineLikeController::class, 'store']);
     Route::delete('timeline/{post}/like', [TimelineLikeController::class, 'destroy']);
+    Route::delete('comments/{comment}', [TimelineCommentController::class, 'destroy']);
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('notifications/read', [NotificationController::class, 'read']);
+    Route::patch('notifications/preferences', [NotificationController::class, 'preferences']);
     Route::get('reports/my', [ReportController::class, 'my']);
 });

@@ -1,4 +1,6 @@
 import type {
+  CommentReportReason,
+  NotificationType,
   HelpType,
   NeedPriority,
   NeedStatus,
@@ -67,6 +69,23 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   misuse_of_money: 'Uso indevido de dinheiro',
   duplicate_profile: 'Perfil duplicado',
   money_request: 'Pediu dinheiro ou vaquinha suspeita',
+  offensive_comment: 'Ofensa ou ameaça',
+  spam: 'Propaganda ou spam',
+};
+
+export const commentReportReasons: CommentReportReason[] = [
+  'offensive_comment',
+  'spam',
+  'money_request',
+];
+
+export const notificationTypeLabels: Record<NotificationType, string> = {
+  comment: 'Comentários nos seus pets',
+  discussion: 'Outros comentários onde você comentou',
+  like: 'Curtidas nos seus pets',
+  follow: 'Novos seguidores dos seus pets',
+  pet_update: 'Novidades dos pets que você segue',
+  help_offer: 'Ofertas de ajuda',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

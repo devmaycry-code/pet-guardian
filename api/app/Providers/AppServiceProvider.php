@@ -68,6 +68,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(20)->by('hour:'.$request->user('api')?->id),
         ]);
 
+        RateLimiter::for('comments', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute:'.$request->user('api')?->id),
+            Limit::perHour(60)->by('hour:'.$request->user('api')?->id),
+        ]);
+
         // Each offer sends an e-mail to somebody else.
         RateLimiter::for('help-offers', fn (Request $request) => Limit::perDay(20)->by($request->user('api')?->id ?: $request->ip()));
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\NotificationType;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -56,7 +57,9 @@ class User extends Authenticatable implements JWTSubject
     protected function casts(): array
     {
         return [
+            'comments_blocked_at' => 'datetime',
             'email_verified_at' => 'datetime',
+            'muted_notifications' => 'array',
             'password' => 'hashed',
             'role' => UserRole::class,
             'session_version' => 'integer',
@@ -81,6 +84,17 @@ class User extends Authenticatable implements JWTSubject
     public function emailChangeHash(): string
     {
         return sha1($this->email.'|'.$this->session_version);
+    }
+
+    /** People appear to others only by their first name; organizations by the name of their profile. */
+    public function publicName(): string
+    {
+        return $this->organization?->name ?? Str::before($this->name, ' ');
+    }
+
+    public function mutes(NotificationType $type): bool
+    {
+        return in_array($type->value, $this->muted_notifications ?? [], true);
     }
 
     protected function email(): Attribute

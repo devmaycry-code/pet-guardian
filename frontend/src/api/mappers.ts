@@ -1,5 +1,6 @@
 import { usePetStore } from '../context/pet-store';
 import type {
+  NotificationType,
   Donation,
   Need,
   NeedPriority,
@@ -87,6 +88,7 @@ type ApiUser = {
   temporary_home_id?: number | string | null;
   responsible_verified?: boolean | null;
   email_verified?: boolean;
+  muted_notifications?: NotificationType[];
   followed_pet_ids?: Array<number | string>;
   sponsored_pet_ids?: Array<number | string>;
 };
@@ -115,6 +117,7 @@ type ApiTimelinePost = {
   pet?: { name: string; slug: string };
   likes_count?: number;
   liked?: boolean;
+  comments_count?: number;
   fundraiser?: { url: string; site: string; published_by?: string | null } | null;
 };
 
@@ -322,6 +325,7 @@ export const mapApiUserToLocalUser = (user: ApiUser, fallback: User | null): Use
       : fallback?.temporaryHomeId,
     responsibleVerified: user.responsible_verified ?? undefined,
     emailVerified: user.email_verified,
+    mutedNotifications: user.muted_notifications ?? fallback?.mutedNotifications,
     followedPetIds: user.followed_pet_ids
       ? user.followed_pet_ids.map((id) => normalizePetId(id))
       : baseFollowedPetIds,
@@ -354,6 +358,7 @@ export const mapRemoteTimelinePost = (post: ApiTimelinePost): TimelinePost => ({
   pet: post.pet,
   likesCount: post.likes_count ?? 0,
   liked: post.liked ?? false,
+  commentsCount: post.comments_count ?? 0,
   fundraiser: post.fundraiser
     ? {
         url: post.fundraiser.url,
@@ -392,6 +397,7 @@ export const mapRemoteNeed = (need: ApiNeed): Need => ({
 
 export const mapRemoteReport = (report: {
   id: number | string;
+  target_type?: string;
   target_id?: number | string | null;
   reason: string;
   description: string;
@@ -399,7 +405,10 @@ export const mapRemoteReport = (report: {
   created_at?: string;
 }): Report => ({
   id: String(report.id),
-  petId: report.target_id ? String(report.target_id) : undefined,
+  petId:
+    report.target_id && (report.target_type ?? 'pet') === 'pet'
+      ? String(report.target_id)
+      : undefined,
   reporterName: 'Usuario autenticado',
   reason: report.reason as ReportReason,
   description: report.description,

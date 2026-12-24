@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\Pet;
 use App\Models\Report;
 use App\Models\TemporaryHome;
+use App\Models\User;
 use App\Services\Admin\ReviewService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +50,14 @@ class AdminController extends Controller
         $this->reviewService->setPetHidden($pet, $request->boolean('hidden'));
 
         return $this->success(['hidden' => $pet->hidden_at !== null], 200, $pet->hidden_at ? 'Perfil tirado do ar' : 'Perfil de volta ao ar');
+    }
+
+    public function commentsAccess(Request $request, User $user): JsonResponse
+    {
+        $request->validate(['blocked' => ['required', 'boolean']]);
+        $this->reviewService->setCommentsBlocked($user, $request->boolean('blocked'));
+
+        return $this->success(['blocked' => $user->comments_blocked_at !== null], 200, $user->comments_blocked_at ? 'A conta não pode mais comentar' : 'A conta pode comentar de novo');
     }
 
     public function reports(Request $request): JsonResponse

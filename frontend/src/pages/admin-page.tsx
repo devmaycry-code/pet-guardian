@@ -4,6 +4,7 @@ import type { Page } from '../api/collection';
 import { EmptyState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
 import { PageHeader } from '../components/layout/page-header';
+import { commentsService } from '../services/comments-service';
 import { useAdminList } from '../hooks/use-admin-list';
 import {
   adminService,
@@ -34,6 +35,7 @@ const targetLabels: Record<string, string> = {
   pet: 'Pet',
   organization: 'ONG',
   temporary_home: 'Lar temporário',
+  comment: 'Comentário de',
 };
 
 function Pager({
@@ -182,15 +184,78 @@ export function ResponsiblesPanel() {
   );
 }
 
+function ReportedComment({
+  comment,
+  busy,
+  onDelete,
+  onBlock,
+}: {
+  comment: NonNullable<AdminReport['comment']>;
+  busy: boolean;
+  onDelete: () => void;
+  onBlock: (userId: number, blocked: boolean) => void;
+}) {
+  const { author_id: authorId, author_blocked: blocked } = comment;
+
+  return (
+    <>
+      <blockquote className="max-w-prose border-l-4 border-line pl-4 wrap-anywhere whitespace-pre-line">
+        {comment.text}
+      </blockquote>
+      <div className="flex flex-wrap items-center gap-4">
+        {comment.exists ? (
+          <>
+            <Link
+              className="link"
+              to={`/pets/${comment.pet_slug}?update=${comment.update_id}&comments=1`}
+            >
+              Ver a conversa
+            </Link>
+            <button
+              className="btn btn-danger"
+              disabled={busy}
+              onClick={onDelete}
+              type="button"
+            >
+              Excluir comentário
+            </button>
+          </>
+        ) : (
+          <span className="font-semibold text-muted">Comentário excluído</span>
+        )}
+        {authorId ? (
+          <button
+            className={secondaryButton}
+            disabled={busy}
+            onClick={() => onBlock(authorId, !blocked)}
+            type="button"
+          >
+            {blocked ? 'Permitir de novo' : 'Impedir de comentar'}
+          </button>
+        ) : null}
+        {blocked ? (
+          <span className="font-semibold text-danger">
+            Conta impedida de comentar
+          </span>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
 function ReportCard({
   report,
   busy,
   onReview,
   onHide,
+  onBlock,
+  onDeleteComment,
 }: {
   report: AdminReport;
   busy: boolean;
   onHide: (hidden: boolean) => void;
+  onBlock: (userId: number, blocked: boolean) => void;
+  onDeleteComment: () => void;
   onReview: (status: Exclude<ReviewStatus, 'OPEN'>, note: string) => void;
 }) {
   const [note, setNote] = useState(report.resolution_note ?? '');
@@ -201,7 +266,7 @@ function ReportCard({
     <article className="space-y-4 panel">
       <div>
         <h2 className="text-2xl">
-          {target}:{' '}
+          {report.comment ? target : `${target}:`}{' '}
           {report.target_name ?? `#${report.target_id} (não encontrado)`}
         </h2>
         <p className="text-sm text-muted">
@@ -209,7 +274,17 @@ function ReportCard({
           {formatDate(report.created_at)}
         </p>
       </div>
-      <p className="max-w-prose">{report.description}</p>
+      {report.description ? (
+        <p className="max-w-prose">{report.description}</p>
+      ) : null}
+      {report.comment ? (
+        <ReportedComment
+          busy={busy}
+          comment={report.comment}
+          onBlock={onBlock}
+          onDelete={onDeleteComment}
+        />
+      ) : null}
       {report.target_slug ? (
         <div className="flex flex-wrap items-center gap-4">
           <Link className="link" to={`/pets/${report.target_slug}`}>
@@ -322,6 +397,16 @@ export function ReportsPanel() {
                 key={report.id}
                 busy={busy}
                 report={report}
+                onBlock={(userId, blocked) => {
+                  void run(() =>
+                    adminService.setCommentsBlocked(userId, blocked),
+                  );
+                }}
+                onDeleteComment={() => {
+                  void run(() =>
+                    commentsService.remove(String(report.target_id)),
+                  );
+                }}
                 onHide={(hidden) => {
                   void run(() =>
                     adminService.setPetHidden(report.target_id, hidden),

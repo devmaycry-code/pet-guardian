@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Report extends Model
 {
-    protected $fillable = ['reporter_user_id', 'target_type', 'target_id', 'reason', 'description', 'status', 'resolved_at', 'resolution_note', 'resolved_by'];
+    protected $fillable = ['reporter_user_id', 'target_type', 'target_id', 'reason', 'description', 'status', 'resolved_at', 'resolution_note', 'resolved_by', 'target_text', 'target_user_id'];
 
     protected static function booted(): void
     {
@@ -22,6 +22,18 @@ class Report extends Model
     public function reporter()
     {
         return $this->belongsTo(User::class, 'reporter_user_id');
+    }
+
+    /** Author of the reported comment. */
+    public function targetUser()
+    {
+        return $this->belongsTo(User::class, 'target_user_id');
+    }
+
+    /** Empty after the reported comment is deleted; only meaningful for comment reports. */
+    public function targetComment()
+    {
+        return $this->belongsTo(TimelineComment::class, 'target_id');
     }
 
     protected function casts(): array

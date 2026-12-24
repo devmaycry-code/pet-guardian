@@ -14,10 +14,10 @@ import type { ReportReason } from '../types/domain';
 import { formatDate } from '../utils/format';
 import { reportReasonLabels, reportStatusLabels } from '../data/labels';
 
-const reasons = Object.entries(reportReasonLabels).map(([value, label]) => ({
-  value,
-  label,
-}));
+// These two are about comments, which are reported where they appear.
+const reasons = Object.entries(reportReasonLabels)
+  .filter(([value]) => !['offensive_comment', 'spam'].includes(value))
+  .map(([value, label]) => ({ value, label }));
 
 export function ReportsPage() {
   const currentUser = useAuthStore((state) => state.currentUser);

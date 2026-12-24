@@ -103,20 +103,17 @@ class Pet extends Model
         $query->whereNull('pets.hidden_at');
     }
 
-    /**
-     * A pet taken down only exists for its caretakers and the team.
-     */
+    /** A pet taken down only exists for its caretakers and the team. */
+    public function isVisibleTo(?User $viewer): bool
+    {
+        return ! $this->hidden_at || ($viewer && ($viewer->role === UserRole::ADMIN || $this->isManagedBy($viewer)));
+    }
+
     public function resolveRouteBinding($value, $field = null): ?Model
     {
         $pet = parent::resolveRouteBinding($value, $field);
 
-        if ($pet?->hidden_at) {
-            $viewer = auth('api')->user();
-
-            return $viewer && ($viewer->role === UserRole::ADMIN || $pet->isManagedBy($viewer)) ? $pet : null;
-        }
-
-        return $pet;
+        return $pet?->isVisibleTo(auth('api')->user()) ? $pet : null;
     }
 
     public function helpRequests()

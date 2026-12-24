@@ -9,6 +9,7 @@ use App\Models\Report;
 use App\Models\TemporaryHome;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class ReviewService
@@ -41,6 +42,11 @@ class ReviewService
     public function setPetHidden(Pet $pet, bool $hidden): void
     {
         $pet->forceFill(['hidden_at' => $hidden ? now() : null])->save();
+    }
+
+    public function setCommentsBlocked(User $user, bool $blocked): void
+    {
+        $user->forceFill(['comments_blocked_at' => $blocked ? now() : null])->save();
     }
 
     public function reports(?ReportStatus $status): LengthAwarePaginator
@@ -87,10 +93,14 @@ class ReviewService
                 ->mapWithKeys(fn (TemporaryHome $home) => [$home->id => $home->user?->name]),
         ];
 
+        (new EloquentCollection($reports->where('target_type', 'comment')))->load(['targetUser', 'targetComment.post.pet']);
+
         $reports->each(function (Report $report) use ($names, $pets): void {
             // Not a column: a relation-like value that only the admin list shows.
             $report->setRelation('targetPet', $report->target_type === 'pet' ? $pets->get($report->target_id) : null);
-            $report->target_name = $names[$report->target_type][$report->target_id] ?? null;
+            $report->target_name = $report->target_type === 'comment'
+                ? $report->targetUser?->name
+                : $names[$report->target_type][$report->target_id] ?? null;
             $report->syncOriginalAttribute('target_name');
         });
     }

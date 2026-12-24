@@ -65,7 +65,11 @@ Timeline: `GET /api/pets/{slug}/timeline`, `POST /api/pets/{slug}/timeline`, `DE
 
 - `donation_url` (opcional): vaquinha em um dos sites de `config/fundraisers.php`, com `https` e o endereco completo da campanha. A resposta traz `fundraiser` (`url`, `site`, `published_by`) ou `null`.
 - So quem cuida do pet ou a equipe exclui uma novidade.
-- Cada novidade traz `likes_count`; com login, traz tambem `liked`.
+- Cada novidade traz `likes_count` e `comments_count`; com login, traz tambem `liked`.
+- `GET /api/timeline/{id}/comments`: publico, 10 por pagina, dos mais novos para os mais antigos. Traz `author` (`name`, `caretaker`), `mine` e `can_delete`.
+- `POST /api/timeline/{id}/comments` (`content`, ate 500 letras, sem links): exige e-mail confirmado, 5 por minuto e 60 por hora. Conta impedida responde 403.
+- `DELETE /api/comments/{id}`: autor, quem cuida do pet ou a equipe.
+- As novidades seguem a visibilidade do pet: fora do ar, respondem 404 para os demais.
 - `GET /api/feed` exige login e traz, em paginas, as novidades dos pets seguidos com `pet` (`id`, `name`, `slug`).
 
 Needs: `GET /api/pets/{slug}/needs`, `POST /api/pets/{slug}/needs`.
@@ -78,7 +82,18 @@ Donations: `POST /api/donations`, `POST /api/donations/simulate`, `GET /api/dona
 
 Sponsorships: `POST /api/sponsorships`, `POST /api/sponsorships/checkout`, `GET /api/sponsorships/my`, `PATCH /api/sponsorships/{id}/pause`, `PATCH /api/sponsorships/{id}/resume`, `PATCH /api/sponsorships/{id}/cancel`.
 
+Notifications: `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/read`, `PATCH /api/notifications/preferences`.
+
+- Tipos: `comment`, `discussion` (outra pessoa comentou onde o usuario comentou), `like`, `follow`, `pet_update` e `help_offer`.
+- Eventos do mesmo assunto ficam juntos ate a leitura: `actor_name` e quem agiu por ultimo e `actors_count`, o total de pessoas.
+- `read` recebe `ids` (ate 100) e devolve `unread`.
+- `preferences` recebe `muted`, a lista completa dos tipos desligados. Vale para os avisos novos e so para o sino.
+- Avisos lidos ha mais de 90 dias sao apagados.
+
 Reports: `POST /api/reports`, `GET /api/reports/my`.
+
+- `target_type: comment` aceita os motivos `offensive_comment`, `spam` e `money_request`, com `description` opcional e uma denuncia por pessoa. A denuncia guarda o texto e o autor.
+- `PATCH /api/admin/users/{id}/comments` (`blocked`): impede ou libera os comentarios de uma conta.
 
 Runtime: `GET /api/runtime`.
 

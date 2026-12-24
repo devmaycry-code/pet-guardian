@@ -158,7 +158,9 @@ docker compose exec app vendor/bin/pint --test
 - `Pawdrinho`: quem acompanha e ajuda os pets, sem ligacao com dinheiro.
 - `Vaquinha`: link externo publicado por quem cuida do pet; o PetGuardian nao recebe nem confere o valor.
 - `E-mail confirmado`: necessario para publicar, pedir ou oferecer ajuda e denunciar.
-- `Minha conta` (`/account`): troca de e-mail e de senha. Quem esqueceu a senha usa `/forgot-password`.
+- `Comentario`: conversa em uma novidade, em lista simples e sem links. Quem cuida do pet e a equipe podem excluir.
+- `Notificacao`: aviso no sino do site, agrupado ate ser lido. Atualiza a cada minuto com o site aberto.
+- `Minha conta` (`/account`): troca de e-mail e de senha e escolha das notificacoes. Quem esqueceu a senha usa `/forgot-password`.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.
 - `Transparencia` (desligada): registros publicos de uso de recursos, necessidades e sinais de verificacao.
 - `Denuncia`: canal para sinalizar suspeita de fraude, abuso ou informacao inconsistente.

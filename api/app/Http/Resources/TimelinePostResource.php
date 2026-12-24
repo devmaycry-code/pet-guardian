@@ -19,6 +19,7 @@ class TimelinePostResource extends JsonResource
             'type' => $this->type,
             'image' => $this->image,
             'likes_count' => $this->whenCounted('likes'),
+            'comments_count' => $this->whenCounted('comments'),
             'liked' => $this->whenHas('liked'),
             'pet' => $this->whenLoaded('pet', fn (): array => $this->pet->only(['id', 'name', 'slug'])),
             // Below 'pet', because reading the caretaker loads that relation.

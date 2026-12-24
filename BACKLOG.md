@@ -19,7 +19,8 @@ O PetGuardian nao trabalha com dinheiro; as vaquinhas ficam em sites externos. O
 
 ## Rede social
 
-- Comentarios nas novidades, com denuncia e moderacao.
+- Chat privado entre quem oferece ajuda e quem cuida do pet, ligado ao sino.
+- Aviso na tela do celular com o site fechado (web push).
 
 ## Prioridade 1
 

@@ -15,6 +15,9 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Comentarios nas novidades, na caderneta e no feed. Links sao recusados; autor, quem cuida do pet e a equipe podem excluir.
+- Denuncia de comentario com copia do texto, e bloqueio de comentarios por conta na analise da equipe.
+- Sino de notificacoes e pagina `/notifications`: comentarios, curtidas, seguidores, novidades dos pets seguidos e ofertas de ajuda. Cada pessoa escolhe o que receber em Minha conta.
 - Recuperacao de senha por e-mail (`/forgot-password` e `/reset-password`).
 - Pagina `/account` (Minha conta) para trocar o e-mail e a senha. O e-mail so muda depois de confirmado no novo endereco.
 - Novidades podem levar a uma vaquinha externa em sites conhecidos, com aviso de que o PetGuardian nao recebe nem confere o dinheiro.
@@ -80,6 +83,7 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Novidades de um pet fora do ar ainda aceitavam curtidas pela API.
 - Botao dos e-mails aparecia em dois tons no modo escuro do Gmail no celular.
 - Renovar a sessao respondia erro 500, e a pessoa era deslogada quando o token vencia. Buscas simultaneas, outra aba ou falta de conexao tambem nao derrubam mais a sessao.
 - O mesmo e-mail escrito com maiusculas criava outra conta e nao entrava na original.

@@ -114,7 +114,8 @@ export const apiErrorMessage = (error: unknown, fallback: string): string => {
     return fallback;
   }
 
-  if (error.response?.status === 429) {
+  // These come with a sentence written for the person.
+  if (error.response?.status === 403 || error.response?.status === 429) {
     return error.response.data?.detail ?? fallback;
   }
 

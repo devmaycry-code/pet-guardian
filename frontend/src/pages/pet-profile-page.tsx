@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState, LoadingState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
 import { HelpCard } from '../components/ui/help-card';
@@ -30,6 +30,8 @@ import {
 
 export function PetProfilePage() {
   const { slug = '' } = useParams();
+  const [search] = useSearchParams();
+  const updateId = search.get('update');
   const paymentsEnabled = usePaymentsEnabled();
   const currentUser = useAuthStore((state) => state.currentUser);
   const [following, setFollowing] = useState(false);
@@ -269,6 +271,11 @@ export function PetProfilePage() {
             <FormError message={deleteError} />
             {timeline.length ? (
               <Timeline
+                focus={
+                  updateId
+                    ? { postId: updateId, comments: search.has('comments') }
+                    : undefined
+                }
                 petSlug={pet.slug}
                 posts={timeline}
                 onDelete={

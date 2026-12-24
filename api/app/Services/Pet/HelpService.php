@@ -7,11 +7,14 @@ use App\Mail\HelpOfferMail;
 use App\Models\HelpRequest;
 use App\Models\Pet;
 use App\Models\User;
+use App\Services\Notification\NotificationService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
 class HelpService
 {
+    public function __construct(private readonly NotificationService $notifications) {}
+
     public function open(Pet $pet, array $data): HelpRequest
     {
         try {
@@ -50,5 +53,6 @@ class HelpService
         if ($caretaker = $pet->caretaker()) {
             SendPetGuardianEmailJob::queueFor($caretaker, new HelpOfferMail($offer));
         }
+        $this->notifications->helpOffered($pet, $offer);
     }
 }

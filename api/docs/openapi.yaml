@@ -102,6 +102,43 @@ paths:
       summary: List the timeline posts of the pets followed by the current user, newest first, paginated
       security:
         - bearerAuth: []
+  /api/timeline/{post}/comments:
+    get:
+      summary: List the comments of a timeline post, newest first, paginated
+    post:
+      summary: Comment on a timeline post; requires a confirmed e-mail and refuses links
+      security:
+        - bearerAuth: []
+  /api/comments/{comment}:
+    delete:
+      summary: Delete a comment; only its author, the pet caretaker or the team
+      security:
+        - bearerAuth: []
+  /api/notifications:
+    get:
+      summary: List the notifications of the current user, latest first, paginated
+      security:
+        - bearerAuth: []
+  /api/notifications/unread-count:
+    get:
+      summary: Count the unread notifications of the current user
+      security:
+        - bearerAuth: []
+  /api/notifications/read:
+    post:
+      summary: Mark the given notifications as read
+      security:
+        - bearerAuth: []
+  /api/notifications/preferences:
+    patch:
+      summary: Replace the list of notification types the current user turned off
+      security:
+        - bearerAuth: []
+  /api/admin/users/{user}/comments:
+    patch:
+      summary: Stop or restore the comments of an account (admin)
+      security:
+        - bearerAuth: []
   /api/timeline/{post}:
     delete:
       summary: Delete a timeline post; only the pet caretaker or the team

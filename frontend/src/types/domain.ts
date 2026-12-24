@@ -60,7 +60,18 @@ export type ReportReason =
   | 'missing_accountability'
   | 'misuse_of_money'
   | 'duplicate_profile'
-  | 'money_request';
+  | 'money_request'
+  | CommentReportReason;
+
+export type CommentReportReason = 'offensive_comment' | 'spam' | 'money_request';
+
+export type NotificationType =
+  | 'comment'
+  | 'discussion'
+  | 'like'
+  | 'follow'
+  | 'pet_update'
+  | 'help_offer';
 
 /** Kinds of help that never involve money. */
 export type HelpType =
@@ -99,6 +110,7 @@ export interface User {
   temporaryHomeId?: string;
   responsibleVerified?: boolean;
   emailVerified?: boolean;
+  mutedNotifications?: NotificationType[];
 }
 
 export interface Organization {
@@ -139,7 +151,32 @@ export interface TimelinePost {
   pet?: { name: string; slug: string };
   likesCount?: number;
   liked?: boolean;
+  commentsCount?: number;
   fundraiser?: Fundraiser;
+}
+
+export interface TimelineComment {
+  id: string;
+  content: string;
+  author: { name: string; caretaker: boolean };
+  mine: boolean;
+  canDelete: boolean;
+  createdAt: string;
+}
+
+/** Entry of the bell. Unread events about the same subject come together. */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  /** Who acted last; empty when the pet itself is the subject. */
+  actorName?: string;
+  actorsCount: number;
+  pet: { name: string; slug: string };
+  update?: { id: string; title: string };
+  /** Text of a help offer. */
+  message?: string;
+  read: boolean;
+  updatedAt: string;
 }
 
 /** Campaign on another site, such as Vakinha. */

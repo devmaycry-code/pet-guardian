@@ -5,6 +5,7 @@ import { authService } from '../../services/auth-service';
 import type { User } from '../../types/domain';
 import { canAccessNgoDashboard, roleLabels } from '../../utils/access';
 import { Icon, type IconName } from '../ui/icons';
+import { NotificationBell } from './notification-bell';
 import { VerifyEmailBanner } from '../ui/verify-email-notice';
 
 interface NavItem {
@@ -106,7 +107,8 @@ export function AppShell() {
             ))}
           </nav>
           {currentUser ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
+              <NotificationBell key={currentUser.id} />
               <Link
                 aria-label={`Minha conta: ${currentUser.name}`}
                 className="flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-xl hover:bg-white/12 sm:px-3"
@@ -124,7 +126,7 @@ export function AppShell() {
                 <Icon className="size-6" name="user" />
               </Link>
               <button
-                className="min-h-11 rounded-xl border border-white/40 px-4 font-semibold hover:bg-white/12"
+                className="min-h-11 rounded-xl border border-white/40 px-4 font-semibold hover:bg-white/12 max-sm:hidden"
                 onClick={() => {
                   void authService.logout();
                 }}

@@ -27,6 +27,15 @@ export interface AdminReport {
   target_name: string | null;
   target_slug: string | null;
   target_hidden: boolean;
+  /** Only in reports about a comment; the text is kept after it is deleted. */
+  comment?: {
+    text: string;
+    exists: boolean;
+    pet_slug: string | null;
+    update_id: number | null;
+    author_id: number | null;
+    author_blocked: boolean;
+  };
   reporter_name: string | null;
   reason: string;
   description: string;
@@ -61,6 +70,10 @@ export const adminService = {
 
   async setPetHidden(petId: number, hidden: boolean) {
     await http.patch(`/admin/pets/${petId}/visibility`, { hidden });
+  },
+
+  async setCommentsBlocked(userId: number, blocked: boolean) {
+    await http.patch(`/admin/users/${userId}/comments`, { blocked });
   },
 
   async reviewReport(id: number, status: Exclude<ReviewStatus, 'OPEN'>, note: string) {
