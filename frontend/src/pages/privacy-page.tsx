@@ -50,8 +50,9 @@ export function PrivacyPage() {
         Para o site funcionar como você pediu, enviar os e-mails da conta e os
         avisos que você escolheu, analisar denúncias e impedir abusos. Não
         vendemos dados, não mostramos anúncios e não usamos cookies de
-        rastreamento. O navegador guarda só a sua entrada na conta e algumas
-        preferências.
+        rastreamento. O navegador guarda a sua entrada na conta, algumas
+        preferências e uma cópia dos pets e das novidades, para o site abrir
+        mais rápido.
       </p>
 
       <h2>O que outras pessoas veem</h2>
