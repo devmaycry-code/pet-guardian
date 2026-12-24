@@ -13,7 +13,7 @@ import {
   type ResponsibleType,
   type ReviewStatus,
 } from '../services/admin-service';
-import { formatDate } from '../utils/format';
+import { formatDate, formatDateTime } from '../utils/format';
 import { reportReasonLabels } from '../data/labels';
 
 const primaryButton = 'btn btn-care';
@@ -36,6 +36,7 @@ const targetLabels: Record<string, string> = {
   organization: 'ONG',
   temporary_home: 'Lar temporário',
   comment: 'Comentário de',
+  conversation: 'Conversa com',
 };
 
 function Pager({
@@ -188,15 +189,11 @@ function ReportedComment({
   comment,
   busy,
   onDelete,
-  onBlock,
 }: {
   comment: NonNullable<AdminReport['comment']>;
   busy: boolean;
   onDelete: () => void;
-  onBlock: (userId: number, blocked: boolean) => void;
 }) {
-  const { author_id: authorId, author_blocked: blocked } = comment;
-
   return (
     <>
       <blockquote className="max-w-prose border-l-4 border-line pl-4 wrap-anywhere whitespace-pre-line">
@@ -223,23 +220,67 @@ function ReportedComment({
         ) : (
           <span className="font-semibold text-muted">Comentário excluído</span>
         )}
-        {authorId ? (
-          <button
-            className={secondaryButton}
-            disabled={busy}
-            onClick={() => onBlock(authorId, !blocked)}
-            type="button"
-          >
-            {blocked ? 'Permitir de novo' : 'Impedir de comentar'}
-          </button>
-        ) : null}
-        {blocked ? (
-          <span className="font-semibold text-danger">
-            Conta impedida de comentar
-          </span>
-        ) : null}
       </div>
     </>
+  );
+}
+
+function ReportedConversation({
+  messages,
+}: {
+  messages: NonNullable<AdminReport['conversation']>;
+}) {
+  return (
+    <ol
+      aria-label="Cópia da conversa"
+      className="max-h-96 max-w-prose space-y-3 overflow-y-auto rounded-xl border border-line p-4"
+      tabIndex={0}
+    >
+      {messages.map((message, index) => (
+        <li key={index}>
+          <p className="text-sm">
+            <strong className={message.reported ? 'text-danger' : ''}>
+              {message.author}
+              {message.reported ? ' (denunciado)' : ''}
+            </strong>{' '}
+            <span className="text-muted">
+              {formatDateTime(message.created_at)}
+            </span>
+          </p>
+          <p className="wrap-anywhere whitespace-pre-line">{message.content}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function AuthorRestriction({
+  author,
+  busy,
+  onRestrict,
+}: {
+  author: NonNullable<AdminReport['author']>;
+  busy: boolean;
+  onRestrict: (userId: number, restricted: boolean) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <button
+        className={secondaryButton}
+        disabled={busy}
+        onClick={() => onRestrict(author.id, !author.restricted)}
+        type="button"
+      >
+        {author.restricted
+          ? 'Permitir de novo'
+          : 'Impedir de comentar e conversar'}
+      </button>
+      {author.restricted ? (
+        <span className="font-semibold text-danger">
+          Conta impedida de comentar e conversar
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -248,13 +289,13 @@ function ReportCard({
   busy,
   onReview,
   onHide,
-  onBlock,
+  onRestrict,
   onDeleteComment,
 }: {
   report: AdminReport;
   busy: boolean;
   onHide: (hidden: boolean) => void;
-  onBlock: (userId: number, blocked: boolean) => void;
+  onRestrict: (userId: number, restricted: boolean) => void;
   onDeleteComment: () => void;
   onReview: (status: Exclude<ReviewStatus, 'OPEN'>, note: string) => void;
 }) {
@@ -266,7 +307,7 @@ function ReportCard({
     <article className="space-y-4 panel">
       <div>
         <h2 className="text-2xl">
-          {report.comment ? target : `${target}:`}{' '}
+          {report.author ? target : `${target}:`}{' '}
           {report.target_name ?? `#${report.target_id} (não encontrado)`}
         </h2>
         <p className="text-sm text-muted">
@@ -281,8 +322,17 @@ function ReportCard({
         <ReportedComment
           busy={busy}
           comment={report.comment}
-          onBlock={onBlock}
           onDelete={onDeleteComment}
+        />
+      ) : null}
+      {report.conversation ? (
+        <ReportedConversation messages={report.conversation} />
+      ) : null}
+      {report.author ? (
+        <AuthorRestriction
+          author={report.author}
+          busy={busy}
+          onRestrict={onRestrict}
         />
       ) : null}
       {report.target_slug ? (
@@ -397,9 +447,9 @@ export function ReportsPanel() {
                 key={report.id}
                 busy={busy}
                 report={report}
-                onBlock={(userId, blocked) => {
+                onRestrict={(userId, restricted) => {
                   void run(() =>
-                    adminService.setCommentsBlocked(userId, blocked),
+                    adminService.setRestricted(userId, restricted),
                   );
                 }}
                 onDeleteComment={() => {

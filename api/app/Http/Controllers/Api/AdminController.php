@@ -52,12 +52,12 @@ class AdminController extends Controller
         return $this->success(['hidden' => $pet->hidden_at !== null], 200, $pet->hidden_at ? 'Perfil tirado do ar' : 'Perfil de volta ao ar');
     }
 
-    public function commentsAccess(Request $request, User $user): JsonResponse
+    public function restriction(Request $request, User $user): JsonResponse
     {
-        $request->validate(['blocked' => ['required', 'boolean']]);
-        $this->reviewService->setCommentsBlocked($user, $request->boolean('blocked'));
+        $request->validate(['restricted' => ['required', 'boolean']]);
+        $this->reviewService->setRestricted($user, $request->boolean('restricted'));
 
-        return $this->success(['blocked' => $user->comments_blocked_at !== null], 200, $user->comments_blocked_at ? 'A conta não pode mais comentar' : 'A conta pode comentar de novo');
+        return $this->success(['restricted' => $user->restricted_at !== null], 200, $user->restricted_at ? 'A conta não pode mais comentar nem conversar' : 'A conta pode comentar e conversar de novo');
     }
 
     public function reports(Request $request): JsonResponse

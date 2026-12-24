@@ -33,9 +33,16 @@ export interface AdminReport {
     exists: boolean;
     pet_slug: string | null;
     update_id: number | null;
-    author_id: number | null;
-    author_blocked: boolean;
   };
+  /** Copy made when a conversation was reported. */
+  conversation?: {
+    author: string;
+    reported: boolean;
+    content: string;
+    created_at: string;
+  }[];
+  /** Who wrote what was reported; can be stopped from commenting and talking. */
+  author?: { id: number; restricted: boolean };
   reporter_name: string | null;
   reason: string;
   description: string;
@@ -72,8 +79,8 @@ export const adminService = {
     await http.patch(`/admin/pets/${petId}/visibility`, { hidden });
   },
 
-  async setCommentsBlocked(userId: number, blocked: boolean) {
-    await http.patch(`/admin/users/${userId}/comments`, { blocked });
+  async setRestricted(userId: number, restricted: boolean) {
+    await http.patch(`/admin/users/${userId}/restriction`, { restricted });
   },
 
   async reviewReport(id: number, status: Exclude<ReviewStatus, 'OPEN'>, note: string) {

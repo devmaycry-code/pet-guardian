@@ -1,16 +1,16 @@
-<x-mail::message :mail="$message" preview="Responda a este e-mail para combinar a ajuda.">
-# {{ $helper->name }} quer ajudar {{ $pet->name }}
+<x-mail::message :mail="$message" preview="Abra a conversa no PetGuardian para combinar a ajuda.">
+# {{ $helper }} quer ajudar {{ $pet->name }}
 
 <x-mail::panel>
-{{ $offer->message }}
+{{ $text }}
 </x-mail::panel>
 
-**Responda a este e-mail** para falar direto com {{ $helper->name }}.
+Responda pela conversa no PetGuardian. Ninguém vê o seu e-mail.
 
 Combine tudo em lugar público e não envie dinheiro por mensagem. Se alguém pedir, denuncie pelo site.
 
-<x-mail::button :url="config('app.frontend_url').'/pets/'.$pet->slug">
-Abrir a caderneta
+<x-mail::button :url="config('app.frontend_url').'/messages/'.$offer->id">
+Abrir a conversa
 </x-mail::button>
 
 <x-slot:subcopy>

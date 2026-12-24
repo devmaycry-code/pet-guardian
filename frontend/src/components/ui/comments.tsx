@@ -2,19 +2,15 @@ import { useCallback, useId, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { apiErrorMessage } from '../../api/http';
 import { useAuthStore } from '../../context/auth-store';
-import { commentReportReasons, reportReasonLabels } from '../../data/labels';
 import { usePagedList } from '../../hooks/use-paged-list';
 import { commentsService } from '../../services/comments-service';
-import type {
-  CommentReportReason,
-  TimelineComment,
-  TimelinePost,
-} from '../../types/domain';
+import type { TimelineComment, TimelinePost } from '../../types/domain';
 import { count, formatDate } from '../../utils/format';
 import { FormError, FormField } from './form-field';
 import { Icon } from './icons';
 import { LoadMore } from './load-more';
 import { Notice } from './notice';
+import { ReportForm } from './report-form';
 import { VerifyEmailNotice } from './verify-email-notice';
 
 /** Button with the total and, once open, the conversation about an update. */
@@ -184,7 +180,7 @@ function CommentItem({
       <FormError message={error} />
       {report === 'open' ? (
         <ReportForm
-          commentId={comment.id}
+          target={{ type: 'comment', id: comment.id }}
           onClose={() => setReport('closed')}
           onSent={() => setReport('sent')}
         />
@@ -194,88 +190,6 @@ function CommentItem({
         </Notice>
       ) : null}
     </li>
-  );
-}
-
-function ReportForm({
-  commentId,
-  onClose,
-  onSent,
-}: {
-  commentId: string;
-  onClose: () => void;
-  onSent: () => void;
-}) {
-  const emailVerified = useAuthStore(
-    (state) => state.currentUser?.emailVerified !== false,
-  );
-  const [reason, setReason] = useState<CommentReportReason>(
-    commentReportReasons[0],
-  );
-  const [description, setDescription] = useState('');
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (!emailVerified) {
-    return <VerifyEmailNotice />;
-  }
-
-  const send = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSending(true);
-    setError(null);
-
-    try {
-      await commentsService.report(commentId, reason, description);
-      onSent();
-    } catch (requestError) {
-      setError(
-        apiErrorMessage(requestError, 'Não foi possível denunciar agora.'),
-      );
-      setSending(false);
-    }
-  };
-
-  return (
-    <form
-      className="mt-2 space-y-4 rounded-xl border border-line p-4"
-      onSubmit={(event) => {
-        void send(event);
-      }}
-    >
-      <FormField label="Motivo da denúncia">
-        <select
-          className="field"
-          value={reason}
-          onChange={(event) =>
-            setReason(event.target.value as CommentReportReason)
-          }
-        >
-          {commentReportReasons.map((value) => (
-            <option key={value} value={value}>
-              {reportReasonLabels[value]}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      <FormField label="Quer explicar melhor? (opcional)">
-        <textarea
-          className="field min-h-20"
-          maxLength={2000}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </FormField>
-      <FormError message={error} />
-      <div className="flex flex-wrap gap-3">
-        <button className="btn btn-act" disabled={sending} type="submit">
-          {sending ? 'Enviando...' : 'Enviar denúncia'}
-        </button>
-        <button className="btn btn-quiet" onClick={onClose} type="button">
-          Cancelar
-        </button>
-      </div>
-    </form>
   );
 }
 

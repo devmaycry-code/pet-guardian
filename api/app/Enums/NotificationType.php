@@ -12,4 +12,6 @@ enum NotificationType: string
     case FOLLOW = 'follow';
     case PET_UPDATE = 'pet_update';
     case HELP_OFFER = 'help_offer';
+    /** New messages in the conversation opened by an offer of help. */
+    case MESSAGE = 'message';
 }

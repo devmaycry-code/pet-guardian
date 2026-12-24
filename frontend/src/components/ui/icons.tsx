@@ -17,6 +17,9 @@ const paths = {
   bell: (
     <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5a2.2 2.2 0 0 0 4 0" />
   ),
+  chat: (
+    <path d="M3 4h12v8.5H8.5L5.5 15v-2.5H3ZM18 8.5h3V17h-2.5v2.5l-3-2.5H10v-1.5" />
+  ),
   comment: <path d="M4 5h16v11.5h-8.5L7 20.5v-4H4Z" />,
   bookmark: <path d="M6.5 4h11v16L12 16l-5.5 4Z" />,
   heart: (

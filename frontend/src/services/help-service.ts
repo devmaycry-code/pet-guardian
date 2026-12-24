@@ -28,6 +28,11 @@ export const helpService = {
   },
 
   async offer(pet: Pet, message: string) {
-    await http.post(`/pets/${pet.slug}/help/offers`, { message });
+    const { data } = await http.post<{ result: { conversation_id: number } }>(
+      `/pets/${pet.slug}/help/offers`,
+      { message },
+    );
+
+    return String(data.result.conversation_id);
   },
 };

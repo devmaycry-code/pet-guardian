@@ -61,9 +61,10 @@ export type ReportReason =
   | 'misuse_of_money'
   | 'duplicate_profile'
   | 'money_request'
-  | CommentReportReason;
+  | TextReportReason;
 
-export type CommentReportReason = 'offensive_comment' | 'spam' | 'money_request';
+/** Reasons to report something a person wrote. */
+export type TextReportReason = 'offensive_comment' | 'spam' | 'money_request';
 
 export type NotificationType =
   | 'comment'
@@ -71,7 +72,13 @@ export type NotificationType =
   | 'like'
   | 'follow'
   | 'pet_update'
-  | 'help_offer';
+  | 'help_offer'
+  | 'message';
+
+export interface TextReportTarget {
+  type: 'comment' | 'conversation';
+  id: string;
+}
 
 /** Kinds of help that never involve money. */
 export type HelpType =
@@ -86,6 +93,31 @@ export type HelpType =
 export interface HelpInfo {
   type: HelpType;
   description: string;
+  createdAt: string;
+  /** Conversation of the signed-in person about this request. */
+  myConversationId?: string;
+}
+
+export interface ConversationSummary {
+  id: string;
+  /** Public name of the other person. */
+  with: string;
+  offeredByMe: boolean;
+  pet: { name: string; slug: string; hidden: boolean };
+  lastMessage?: { excerpt: string; mine: boolean; createdAt: string };
+  unread: boolean;
+}
+
+export interface Conversation extends ConversationSummary {
+  /** False when messages can no longer be sent. */
+  open: boolean;
+  blockedByMe: boolean;
+}
+
+export interface PrivateMessage {
+  id: string;
+  content: string;
+  mine: boolean;
   createdAt: string;
 }
 
@@ -173,6 +205,7 @@ export interface AppNotification {
   actorsCount: number;
   pet: { name: string; slug: string };
   update?: { id: string; title: string };
+  conversationId?: string;
   /** Text of a help offer. */
   message?: string;
   read: boolean;

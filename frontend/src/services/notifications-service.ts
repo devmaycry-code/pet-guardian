@@ -12,6 +12,7 @@ interface ApiNotification {
   actors_count: number;
   pet: { name: string; slug: string };
   update: { id: number; title: string } | null;
+  conversation_id: number | null;
   message: string | null;
   read: boolean;
   updated_at: string;
@@ -35,6 +36,9 @@ export const notificationsService = {
         pet: item.pet,
         update: item.update
           ? { id: String(item.update.id), title: item.update.title }
+          : undefined,
+        conversationId: item.conversation_id
+          ? String(item.conversation_id)
           : undefined,
         message: item.message ?? undefined,
         read: item.read,

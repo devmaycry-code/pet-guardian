@@ -11,6 +11,8 @@ import { ForgotPasswordPage } from '../pages/forgot-password-page';
 import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
 import { NotFoundPage } from '../pages/not-found-page';
+import { ConversationPage } from '../pages/conversation-page';
+import { MessagesPage } from '../pages/messages-page';
 import { NotificationsPage } from '../pages/notifications-page';
 import { OrganizationPage } from '../pages/organization-page';
 import { OrganizationsPage } from '../pages/organizations-page';
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
       { path: 'verify-email', element: <VerifyEmailPage /> },
       { path: 'organizations', element: <OrganizationsPage /> },
       { path: 'organizations/:slug', element: <OrganizationPage /> },
+      { path: 'messages', element: <MessagesPage /> },
+      { path: 'messages/:id', element: <ConversationPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'following', element: <FollowingPage /> },
       {

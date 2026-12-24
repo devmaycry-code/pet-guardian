@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Enums\NotificationType;
+use App\Models\HelpMessage;
 use App\Models\HelpOffer;
 use App\Models\Notification;
 use App\Models\Pet;
@@ -24,7 +25,7 @@ class NotificationService
             ->with([
                 'pet:id,name,slug',
                 'post:id,title',
-                'helpOffer:id,message',
+                'helpOffer.firstMessage',
                 'actors' => fn ($actors) => $actors->with('organization:id,user_id,name')
                     ->orderByDesc('notification_actors.updated_at')->orderByDesc('users.id')->limit(1),
             ])
@@ -69,10 +70,26 @@ class NotificationService
     public function helpOffered(Pet $pet, HelpOffer $offer): void
     {
         rescue(function () use ($pet, $offer): void {
-            if ($caretaker = $pet->caretaker()) {
+            if ($caretaker = $offer->caretaker) {
                 $this->notify($caretaker, NotificationType::HELP_OFFER, $pet, $offer->user, offer: $offer);
             }
         });
+    }
+
+    public function messaged(HelpMessage $message): void
+    {
+        rescue(function () use ($message): void {
+            $offer = $message->offer;
+
+            if ($recipient = $offer->otherSide($message->user)) {
+                $this->notify($recipient, NotificationType::MESSAGE, $offer->helpRequest->pet, $message->user, offer: $offer);
+            }
+        });
+    }
+
+    public function markConversationRead(User $user, HelpOffer $offer): void
+    {
+        $this->markRead($user, Notification::query()->unread()->where('user_id', $user->id)->where('help_offer_id', $offer->id)->pluck('id')->all());
     }
 
     /** Tells the caretaker and whoever else commented; nobody gets both. */

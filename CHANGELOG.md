@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 ### Security
+- A oferta de ajuda nao mostra mais o e-mail de quem ofereceu.
 - Trocar ou redefinir a senha encerra as sessoes abertas em outros aparelhos.
 - E-mails na fila ficam criptografados, porque alguns levam links que dao acesso a conta.
 - Webhook do Stripe recusa eventos com mais de 5 minutos e aceita a troca do segredo de assinatura.
@@ -15,8 +16,10 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Conversa privada entre quem oferece ajuda e quem cuida do pet (`/messages`), com bloqueio e denuncia. A equipe so ve a copia da conversa denunciada.
+- Aviso de mensagem nova no sino, que cada pessoa pode desligar.
 - Comentarios nas novidades, na caderneta e no feed. Links sao recusados; autor, quem cuida do pet e a equipe podem excluir.
-- Denuncia de comentario com copia do texto, e bloqueio de comentarios por conta na analise da equipe.
+- Denuncia de comentario com copia do texto, e bloqueio por conta na analise da equipe, que vale para comentarios, ofertas de ajuda e conversas.
 - Sino de notificacoes e pagina `/notifications`: comentarios, curtidas, seguidores, novidades dos pets seguidos e ofertas de ajuda. Cada pessoa escolhe o que receber em Minha conta.
 - Recuperacao de senha por e-mail (`/forgot-password` e `/reset-password`).
 - Pagina `/account` (Minha conta) para trocar o e-mail e a senha. O e-mail so muda depois de confirmado no novo endereco.
@@ -25,7 +28,7 @@ All notable changes to this project are documented in this file.
 - Confirmacao de e-mail: sem ela, a conta entra, ve, segue e curte, mas nao publica nem contata. Contas ja existentes foram marcadas como confirmadas.
 - Pagina `/organizations` com a lista de ONGs.
 - Tutores comuns criam, editam e excluem o perfil do proprio pet, sem receber dinheiro.
-- Pedidos de ajuda sem dinheiro (racao, transporte, pet perdido e outros), com filtro na lista e oferta por e-mail.
+- Pedidos de ajuda sem dinheiro (racao, transporte, pet perdido e outros), com filtro na lista e oferta por conversa privada.
 - Edicao de pets tambem para ONG e lar temporario.
 - A equipe pode tirar um perfil de pet do ar e devolve-lo; novo motivo de denuncia "Pediu dinheiro".
 - Pets podem ter o mesmo nome: o endereco do perfil passa a ser gerado pelo servidor e nao muda.

@@ -11,6 +11,7 @@ import { useAuthStore } from '../context/auth-store';
 import { useNotificationStore } from '../context/notification-store';
 import { commentsService } from '../services/comments-service';
 import { notificationsService } from '../services/notifications-service';
+import { reportsService } from '../services/reports-service';
 import { initialAppData } from '../test/app-data';
 import type {
   AppNotification,
@@ -71,13 +72,11 @@ const pageOf = <T,>(data: T[], last = 1): Page<T> => ({
 });
 
 const signIn = (user: Partial<User> = {}) =>
-  useAuthStore
-    .getState()
-    .setCurrentUser({
-      ...initialAppData.users[0],
-      emailVerified: true,
-      ...user,
-    });
+  useAuthStore.getState().setCurrentUser({
+    ...initialAppData.users[0],
+    emailVerified: true,
+    ...user,
+  });
 
 const post: TimelinePost = {
   id: '7',
@@ -128,18 +127,16 @@ describe('comments and notifications', () => {
   });
 
   it('opens the conversation in reading order and lets visitors read', async () => {
-    const list = vi
-      .spyOn(commentsService, 'list')
-      .mockResolvedValue(
-        pageOf([
-          comment({
-            id: '2',
-            content: 'Segundo',
-            author: { name: 'Marina', caretaker: true },
-          }),
-          comment({ id: '1', content: 'Primeiro' }),
-        ]),
-      );
+    const list = vi.spyOn(commentsService, 'list').mockResolvedValue(
+      pageOf([
+        comment({
+          id: '2',
+          content: 'Segundo',
+          author: { name: 'Marina', caretaker: true },
+        }),
+        comment({ id: '1', content: 'Primeiro' }),
+      ]),
+    );
     await render(<Comments post={post} />);
     expect(list).not.toHaveBeenCalled();
 
@@ -155,18 +152,16 @@ describe('comments and notifications', () => {
     vi.spyOn(commentsService, 'list').mockResolvedValue(
       pageOf([comment({ id: '1', content: 'Propaganda', canDelete: true })]),
     );
-    const create = vi
-      .spyOn(commentsService, 'create')
-      .mockResolvedValue(
-        comment({
-          id: '3',
-          content: 'Que linda',
-          mine: true,
-          canDelete: true,
-          author: { name: 'Bia', caretaker: false },
-        }),
-      );
-    const report = vi.spyOn(commentsService, 'report').mockResolvedValue();
+    const create = vi.spyOn(commentsService, 'create').mockResolvedValue(
+      comment({
+        id: '3',
+        content: 'Que linda',
+        mine: true,
+        canDelete: true,
+        author: { name: 'Bia', caretaker: false },
+      }),
+    );
+    const report = vi.spyOn(reportsService, 'reportText').mockResolvedValue();
     const remove = vi.spyOn(commentsService, 'remove').mockResolvedValue();
     vi.stubGlobal('confirm', () => true);
     await render(
@@ -181,7 +176,11 @@ describe('comments and notifications', () => {
 
     await click('Denunciar o comentário de Ana');
     await submit();
-    expect(report).toHaveBeenCalledWith('1', 'offensive_comment', '');
+    expect(report).toHaveBeenCalledWith(
+      { type: 'comment', id: '1' },
+      'offensive_comment',
+      '',
+    );
     expect(text()).toContain('Denúncia enviada');
 
     await click('Excluir o comentário de Ana');
@@ -272,6 +271,7 @@ describe('comments and notifications', () => {
           id: '5',
           type: 'help_offer',
           update: undefined,
+          conversationId: '9',
           message: 'Tenho ração.',
         }),
         notification({ id: '6', type: 'discussion' }),
@@ -292,7 +292,7 @@ describe('comments and notifications', () => {
       ['Ana comentou em “Vacina”, de Luna', '/pets/luna?update=7&comments=1'],
       ['Ana e mais 1 pessoa começaram a seguir Luna', '/pets/luna'],
       ['Luna tem uma novidade: Vacina', '/pets/luna?update=7'],
-      ['Ana quer ajudar Luna', '/pets/luna'],
+      ['Ana quer ajudar Luna', '/messages/9'],
       [
         'Ana também comentou em “Vacina”, de Luna',
         '/pets/luna?update=7&comments=1',

@@ -166,8 +166,8 @@ class TimelineCommentApiTest extends TestCase
             ->assertJsonPath('result.data.0.target_name', 'Beto Souza')
             ->assertJsonPath('result.data.0.comment', [
                 'text' => 'Me manda um pix', 'exists' => true, 'pet_slug' => 'luna', 'update_id' => $this->post->id,
-                'author_id' => $author->id, 'author_blocked' => false,
-            ]);
+            ])
+            ->assertJsonPath('result.data.0.author', ['id' => $author->id, 'restricted' => false]);
 
         $this->deleteJson("/api/comments/{$comment->id}")->assertOk();
         $this->getJson('/api/admin/reports')->assertJsonPath('result.data.0.comment.text', 'Me manda um pix')
@@ -177,19 +177,19 @@ class TimelineCommentApiTest extends TestCase
             ->assertJsonPath('result.comment.text', 'Me manda um pix');
     }
 
-    public function test_team_stops_and_restores_the_comments_of_an_account(): void
+    public function test_team_restricts_and_restores_an_account(): void
     {
         $author = User::factory()->create();
-        $url = "/api/admin/users/{$author->id}/comments";
-        $this->actingAs($author, 'api')->patchJson($url, ['blocked' => false])->assertForbidden();
+        $url = "/api/admin/users/{$author->id}/restriction";
+        $this->actingAs($author, 'api')->patchJson($url, ['restricted' => false])->assertForbidden();
 
         $admin = User::factory()->create(['role' => UserRole::ADMIN]);
-        $this->actingAs($admin, 'api')->patchJson($url, ['blocked' => true])->assertOk()->assertJsonPath('result.blocked', true);
+        $this->actingAs($admin, 'api')->patchJson($url, ['restricted' => true])->assertOk()->assertJsonPath('result.restricted', true);
         $this->actingAs($author->refresh(), 'api')->postJson($this->url, ['content' => 'Oi'])->assertForbidden()
-            ->assertJsonPath('detail', 'A equipe suspendeu seus comentários por causa de uma denúncia.');
+            ->assertJsonPath('detail', 'A equipe suspendeu seus comentários e conversas por causa de uma denúncia.');
         $this->postJson("/api/timeline/{$this->post->id}/like")->assertOk();
 
-        $this->actingAs($admin, 'api')->patchJson($url, ['blocked' => false])->assertOk();
+        $this->actingAs($admin, 'api')->patchJson($url, ['restricted' => false])->assertOk();
         $this->actingAs($author->refresh(), 'api')->postJson($this->url, ['content' => 'Oi'])->assertCreated();
     }
 }

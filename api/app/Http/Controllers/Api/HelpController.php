@@ -33,8 +33,8 @@ class HelpController extends Controller
 
     public function offer(StoreHelpOfferRequest $request, Pet $pet): JsonResponse
     {
-        $this->helpService->offer($pet, $request->user('api'), $request->validated('message'));
+        $offer = $this->helpService->offer($pet, $request->user('api'), $request->validated('message'));
 
-        return $this->success(null, 201, 'Sua mensagem foi enviada para quem cuida do pet');
+        return $this->success(['conversation_id' => $offer->id], 201, 'Sua mensagem foi enviada para quem cuida do pet');
     }
 }

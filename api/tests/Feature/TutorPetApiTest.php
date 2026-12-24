@@ -111,7 +111,7 @@ class TutorPetApiTest extends TestCase
         $pet->helpRequests()->create(['type' => 'VET', 'description' => 'x']);
     }
 
-    public function test_offer_reaches_the_caretaker_who_answers_the_helper(): void
+    public function test_offer_reaches_the_caretaker_without_the_address_of_the_helper(): void
     {
         $this->pet()->helpRequests()->create(['type' => 'FOOD', 'description' => 'x']);
         $offer = fn (User $user) => $this->actingAs($user, 'api')->postJson('/api/pets/mel/help/offers', ['message' => 'Posso levar <b>ração</b> amanhã']);
@@ -122,7 +122,9 @@ class TutorPetApiTest extends TestCase
 
         Mail::assertSentCount(1);
         Mail::assertSent(HelpOfferMail::class, fn (HelpOfferMail $mail): bool => $mail->hasTo('marina@example.com')
-            && $mail->hasReplyTo('caio@example.com')
+            && ! $mail->hasReplyTo('caio@example.com')
+            && ! str_contains($mail->render(), 'caio@example.com')
+            && str_contains($mail->render(), '/messages/')
             && str_contains($mail->render(), 'Posso levar')
             && ! str_contains($mail->render(), '<b>ração</b>'));
 

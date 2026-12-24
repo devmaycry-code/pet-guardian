@@ -18,6 +18,7 @@ const icons: Record<NotificationType, IconName> = {
   follow: 'bookmark',
   pet_update: 'paw',
   help_offer: 'user',
+  message: 'chat',
 };
 
 /** Verbs for one person and for a group. */
@@ -30,6 +31,7 @@ const actions: Record<
   like: ['curtiu', 'curtiram'],
   follow: ['começou a seguir', 'começaram a seguir'],
   help_offer: ['quer ajudar', 'querem ajudar'],
+  message: ['enviou mensagem sobre', 'enviaram mensagem sobre'],
 };
 
 const describe = ({
@@ -53,7 +55,11 @@ const describe = ({
   return `${people} ${actions[type][others > 0 ? 1 : 0]} ${subject}`;
 };
 
-const pathOf = ({ type, pet, update }: AppNotification) => {
+const pathOf = ({ type, pet, update, conversationId }: AppNotification) => {
+  if (conversationId) {
+    return `/messages/${conversationId}`;
+  }
+
   if (!update) {
     return `/pets/${pet.slug}`;
   }
@@ -76,14 +82,9 @@ function NotificationItem({ item }: { item: AppNotification }) {
             {describe(item)}
           </Link>
           {item.message ? (
-            <>
-              <p className="mt-2 wrap-anywhere whitespace-pre-line">
-                {item.message}
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                Para combinar a ajuda, responda ao e-mail que enviamos.
-              </p>
-            </>
+            <p className="mt-2 wrap-anywhere whitespace-pre-line">
+              {item.message}
+            </p>
           ) : null}
           <p className="mt-1 text-sm text-muted">
             {item.read ? null : <strong>Nova · </strong>}

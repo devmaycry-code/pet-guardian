@@ -13,6 +13,7 @@ class HelpRequestResource extends JsonResource
             'id' => $this->id,
             'type' => $this->type->value,
             'description' => $this->description,
+            'my_offer_id' => $this->whenLoaded('offers', fn () => $this->offers->first()?->id),
             'created_at' => $this->created_at,
         ];
     }

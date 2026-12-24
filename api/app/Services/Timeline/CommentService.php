@@ -27,8 +27,6 @@ class CommentService
 
     public function create(TimelinePost $post, User $user, string $content): TimelineComment
     {
-        abort_if($user->comments_blocked_at !== null, 403, 'A equipe suspendeu seus comentários por causa de uma denúncia.');
-
         $comment = $post->comments()->create(['user_id' => $user->id, 'content' => $content]);
         NotifyCommentJob::queueFor($comment);
 

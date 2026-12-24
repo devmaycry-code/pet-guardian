@@ -23,7 +23,8 @@ export function HelpCard({
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentId, setSentId] = useState<string | null>(null);
+  const conversationId = sentId ?? help.myConversationId;
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
@@ -32,8 +33,7 @@ export function HelpCard({
     setError(null);
 
     try {
-      await helpService.offer(pet, message);
-      setSent(true);
+      setSentId(await helpService.offer(pet, message));
     } catch (requestError) {
       setError(apiErrorMessage(requestError, 'Não foi possível enviar agora.'));
     } finally {
@@ -67,13 +67,19 @@ export function HelpCard({
           >
             Entrar para ajudar
           </Link>
+        ) : conversationId ? (
+          <div className="space-y-4">
+            {sentId ? (
+              <Notice tone="success">
+                Mensagem enviada. A resposta chega aqui, na conversa.
+              </Notice>
+            ) : null}
+            <Link className="btn btn-act" to={`/messages/${conversationId}`}>
+              Abrir a conversa
+            </Link>
+          </div>
         ) : user.emailVerified === false ? (
           <VerifyEmailNotice />
-        ) : sent ? (
-          <Notice tone="success">
-            Mensagem enviada. Quem cuida de {pet.name} pode responder no seu
-            e-mail.
-          </Notice>
         ) : open ? (
           <form
             className="max-w-prose space-y-4"
@@ -82,7 +88,7 @@ export function HelpCard({
             }}
           >
             <FormField
-              hint="Seu nome e e-mail vão para quem cuida do pet, para que possa responder."
+              hint="Abre uma conversa privada. Quem cuida do pet vê seu primeiro nome, não o seu e-mail."
               label="Como você pode ajudar?"
             >
               <textarea

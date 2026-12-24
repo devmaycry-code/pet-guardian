@@ -159,6 +159,7 @@ docker compose exec app vendor/bin/pint --test
 - `Vaquinha`: link externo publicado por quem cuida do pet; o PetGuardian nao recebe nem confere o valor.
 - `E-mail confirmado`: necessario para publicar, pedir ou oferecer ajuda e denunciar.
 - `Comentario`: conversa em uma novidade, em lista simples e sem links. Quem cuida do pet e a equipe podem excluir.
+- `Conversa`: mensagens privadas entre quem ofereceu ajuda e quem cuida do pet. So os dois leem; a equipe recebe uma copia se houver denuncia.
 - `Notificacao`: aviso no sino do site, agrupado ate ser lido. Atualiza a cada minuto com o site aberto.
 - `Minha conta` (`/account`): troca de e-mail e de senha e escolha das notificacoes. Quem esqueceu a senha usa `/forgot-password`.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.

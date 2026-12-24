@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DonationController;
 use App\Http\Controllers\Api\EmailConfirmationController;
 use App\Http\Controllers\Api\HelpController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Api\TimelineController;
 use App\Http\Controllers\Api\TimelineLikeController;
 use App\Http\Controllers\Api\TransparencyController;
 use App\Http\Middleware\EnsureEmailConfirmed;
+use App\Http\Middleware\EnsureNotRestricted;
 use App\Http\Middleware\EnsurePaymentsEnabled;
 use Illuminate\Support\Facades\Route;
 
@@ -87,7 +89,7 @@ Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function ()
     Route::get('temporary-homes', [AdminController::class, 'temporaryHomes']);
     Route::patch('temporary-homes/{temporaryHome}/verification', [AdminController::class, 'verifyTemporaryHome']);
     Route::patch('pets/{pet}/visibility', [AdminController::class, 'petVisibility']);
-    Route::patch('users/{user}/comments', [AdminController::class, 'commentsAccess']);
+    Route::patch('users/{user}/restriction', [AdminController::class, 'restriction']);
     Route::get('reports', [AdminController::class, 'reports']);
     Route::patch('reports/{report}', [AdminController::class, 'updateReport']);
 });
@@ -99,9 +101,14 @@ Route::middleware('auth:api')->group(function (): void {
         Route::post('pets', [PetController::class, 'store'])->middleware('throttle:new-pets');
         Route::put('pets/{pet:slug}', [PetController::class, 'update']);
         Route::post('pets/{pet:slug}/help', [HelpController::class, 'store']);
-        Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
         Route::post('pets/{pet:slug}/timeline', [TimelineController::class, 'store']);
-        Route::post('timeline/{post}/comments', [TimelineCommentController::class, 'store'])->middleware('throttle:comments');
+
+        Route::middleware(EnsureNotRestricted::class)->group(function (): void {
+            Route::post('pets/{pet:slug}/help/offers', [HelpController::class, 'offer'])->middleware('throttle:help-offers');
+            Route::post('conversations/{offer}/messages', [ConversationController::class, 'send'])->middleware('throttle:messages');
+            Route::post('timeline/{post}/comments', [TimelineCommentController::class, 'store'])->middleware('throttle:comments');
+        });
+
         Route::post('reports', [ReportController::class, 'store']);
     });
 
@@ -114,6 +121,12 @@ Route::middleware('auth:api')->group(function (): void {
     Route::post('timeline/{post}/like', [TimelineLikeController::class, 'store']);
     Route::delete('timeline/{post}/like', [TimelineLikeController::class, 'destroy']);
     Route::delete('comments/{comment}', [TimelineCommentController::class, 'destroy']);
+    Route::get('conversations', [ConversationController::class, 'index']);
+    Route::get('conversations/{offer}', [ConversationController::class, 'show']);
+    Route::get('conversations/{offer}/messages', [ConversationController::class, 'messages']);
+    Route::post('conversations/{offer}/read', [ConversationController::class, 'read']);
+    Route::put('conversations/{offer}/block', [ConversationController::class, 'block']);
+    Route::delete('conversations/{offer}/block', [ConversationController::class, 'unblock']);
     Route::get('notifications', [NotificationController::class, 'index']);
     Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('notifications/read', [NotificationController::class, 'read']);

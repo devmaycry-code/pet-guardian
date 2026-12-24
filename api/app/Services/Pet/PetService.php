@@ -61,6 +61,8 @@ class PetService
     public function show(Pet $pet): Pet
     {
         return $pet->load(['organization', 'temporaryHome', 'tutor', 'openHelpRequest', 'needs', 'timelinePosts', 'letters'])
+            // Only the viewer's own offer, to lead back to the conversation.
+            ->load(['openHelpRequest.offers' => fn ($offers) => $offers->where('user_id', auth('api')->id() ?? 0)])
             ->loadCount(['followers', 'sponsorships']);
     }
 

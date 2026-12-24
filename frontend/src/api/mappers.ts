@@ -41,7 +41,7 @@ type ApiPet = {
   followers_count?: number | null;
   sponsorships_count?: number | null;
   tutor?: { id: number | string; name: string } | null;
-  help_request?: { type: HelpInfo['type']; description: string; created_at: string } | null;
+  help_request?: { type: HelpInfo['type']; description: string; created_at: string; my_offer_id?: number | null } | null;
   hidden?: boolean;
   organization?: ApiOrganization | null;
   temporary_home?: { verified?: boolean | null } | null;
@@ -254,6 +254,9 @@ export const mapRemotePetToPet = (pet: ApiPet): Pet => ({
         type: pet.help_request.type,
         description: pet.help_request.description,
         createdAt: pet.help_request.created_at,
+        myConversationId: pet.help_request.my_offer_id
+          ? String(pet.help_request.my_offer_id)
+          : undefined,
       }
     : undefined,
   hidden: pet.hidden ?? false,

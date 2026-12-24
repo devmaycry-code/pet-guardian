@@ -57,10 +57,10 @@ class User extends Authenticatable implements JWTSubject
     protected function casts(): array
     {
         return [
-            'comments_blocked_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'muted_notifications' => 'array',
             'password' => 'hashed',
+            'restricted_at' => 'datetime',
             'role' => UserRole::class,
             'session_version' => 'integer',
             'verified_at' => 'datetime',
@@ -95,6 +95,18 @@ class User extends Authenticatable implements JWTSubject
     public function mutes(NotificationType $type): bool
     {
         return in_array($type->value, $this->muted_notifications ?? [], true);
+    }
+
+    public function blockedUsers()
+    {
+        return $this->belongsToMany(self::class, 'user_blocks', 'blocker_id', 'blocked_id')->withTimestamps();
+    }
+
+    /** A block by either side ends the contact between the two. */
+    public function isBlockedWith(self $other): bool
+    {
+        return $this->blockedUsers()->whereKey($other->id)->exists()
+            || $other->blockedUsers()->whereKey($this->id)->exists();
     }
 
     protected function email(): Attribute

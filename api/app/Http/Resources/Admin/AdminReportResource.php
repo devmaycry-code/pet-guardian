@@ -18,8 +18,12 @@ class AdminReportResource extends ReportResource
                 'exists' => $this->targetComment !== null,
                 'pet_slug' => $this->targetComment?->post->pet->slug,
                 'update_id' => $this->targetComment?->timeline_post_id,
-                'author_id' => $this->target_user_id,
-                'author_blocked' => $this->targetUser?->comments_blocked_at !== null,
+            ]),
+            'conversation' => $this->when($this->target_type === 'conversation', fn (): array => json_decode($this->target_text, true)),
+            // Whom the team can stop from commenting and talking.
+            'author' => $this->when($this->target_user_id !== null, fn (): array => [
+                'id' => $this->target_user_id,
+                'restricted' => $this->targetUser->restricted_at !== null,
             ]),
             'reporter_name' => $this->reporter?->name,
             'resolution_note' => $this->resolution_note,

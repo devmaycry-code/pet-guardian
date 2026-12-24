@@ -1,5 +1,5 @@
 import type {
-  CommentReportReason,
+  TextReportReason,
   NotificationType,
   HelpType,
   NeedPriority,
@@ -73,7 +73,7 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   spam: 'Propaganda ou spam',
 };
 
-export const commentReportReasons: CommentReportReason[] = [
+export const textReportReasons: TextReportReason[] = [
   'offensive_comment',
   'spam',
   'money_request',
@@ -86,6 +86,7 @@ export const notificationTypeLabels: Record<NotificationType, string> = {
   follow: 'Novos seguidores dos seus pets',
   pet_update: 'Novidades dos pets que você segue',
   help_offer: 'Ofertas de ajuda',
+  message: 'Mensagens nas conversas',
 };
 
 export const needPriorityLabels: Record<NeedPriority, string> = {

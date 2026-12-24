@@ -82,9 +82,18 @@ Donations: `POST /api/donations`, `POST /api/donations/simulate`, `GET /api/dona
 
 Sponsorships: `POST /api/sponsorships`, `POST /api/sponsorships/checkout`, `GET /api/sponsorships/my`, `PATCH /api/sponsorships/{id}/pause`, `PATCH /api/sponsorships/{id}/resume`, `PATCH /api/sponsorships/{id}/cancel`.
 
+Conversations: `GET /api/conversations`, `GET /api/conversations/{id}`, `GET|POST /api/conversations/{id}/messages`, `POST /api/conversations/{id}/read`, `PUT|DELETE /api/conversations/{id}/block`.
+
+- Cada oferta de ajuda e uma conversa; `POST /help/offers` devolve `conversation_id`, e `help_request.my_offer_id` leva quem ofereceu de volta a ela.
+- So quem ofereceu e quem cuidava do pet naquele momento tem acesso; os demais, inclusive a equipe, recebem 404.
+- Mensagens: 30 por pagina, das mais novas para as mais antigas. Com `after={id}`, vem as que chegaram depois, em ordem.
+- Enviar (`content`, ate 1000 letras) exige e-mail confirmado: 20 por minuto e 200 por hora. Com `open: false`, responde 422.
+- `read` recebe `last_id`, a ultima mensagem exibida, e devolve `unread` do sino.
+- O bloqueio vale entre as duas pessoas, em todas as conversas e em novas ofertas; so quem bloqueou desfaz.
+
 Notifications: `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/read`, `PATCH /api/notifications/preferences`.
 
-- Tipos: `comment`, `discussion` (outra pessoa comentou onde o usuario comentou), `like`, `follow`, `pet_update` e `help_offer`.
+- Tipos: `comment`, `discussion` (outra pessoa comentou onde o usuario comentou), `like`, `follow`, `pet_update`, `help_offer` e `message`. Os dois ultimos trazem `conversation_id`.
 - Eventos do mesmo assunto ficam juntos ate a leitura: `actor_name` e quem agiu por ultimo e `actors_count`, o total de pessoas.
 - `read` recebe `ids` (ate 100) e devolve `unread`.
 - `preferences` recebe `muted`, a lista completa dos tipos desligados. Vale para os avisos novos e so para o sino.
@@ -93,7 +102,8 @@ Notifications: `GET /api/notifications`, `GET /api/notifications/unread-count`, 
 Reports: `POST /api/reports`, `GET /api/reports/my`.
 
 - `target_type: comment` aceita os motivos `offensive_comment`, `spam` e `money_request`, com `description` opcional e uma denuncia por pessoa. A denuncia guarda o texto e o autor.
-- `PATCH /api/admin/users/{id}/comments` (`blocked`): impede ou libera os comentarios de uma conta.
+- `target_type: conversation` segue os mesmos motivos, so para quem participa. Copia as ultimas 50 mensagens e aceita uma denuncia aberta por pessoa.
+- `PATCH /api/admin/users/{id}/restriction` (`restricted`): impede ou libera comentarios, ofertas de ajuda e mensagens de uma conta.
 
 Runtime: `GET /api/runtime`.
 

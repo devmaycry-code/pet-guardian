@@ -24,7 +24,7 @@ class Report extends Model
         return $this->belongsTo(User::class, 'reporter_user_id');
     }
 
-    /** Author of the reported comment. */
+    /** Author of the reported comment, or the other person of a reported conversation. */
     public function targetUser()
     {
         return $this->belongsTo(User::class, 'target_user_id');

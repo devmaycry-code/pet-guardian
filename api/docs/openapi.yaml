@@ -114,6 +114,39 @@ paths:
       summary: Delete a comment; only its author, the pet caretaker or the team
       security:
         - bearerAuth: []
+  /api/conversations:
+    get:
+      summary: List the conversations of the current user, latest first, paginated
+      security:
+        - bearerAuth: []
+  /api/conversations/{offer}:
+    get:
+      summary: Show a conversation; only its two people have access
+      security:
+        - bearerAuth: []
+  /api/conversations/{offer}/messages:
+    get:
+      summary: List messages, newest first, or the ones after a given id in order
+      security:
+        - bearerAuth: []
+    post:
+      summary: Send a message; requires a confirmed e-mail
+      security:
+        - bearerAuth: []
+  /api/conversations/{offer}/read:
+    post:
+      summary: Mark the conversation as read up to a message
+      security:
+        - bearerAuth: []
+  /api/conversations/{offer}/block:
+    put:
+      summary: Block the other person
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Undo the block made by the current user
+      security:
+        - bearerAuth: []
   /api/notifications:
     get:
       summary: List the notifications of the current user, latest first, paginated
@@ -134,9 +167,9 @@ paths:
       summary: Replace the list of notification types the current user turned off
       security:
         - bearerAuth: []
-  /api/admin/users/{user}/comments:
+  /api/admin/users/{user}/restriction:
     patch:
-      summary: Stop or restore the comments of an account (admin)
+      summary: Stop or restore the comments, help offers and messages of an account (admin)
       security:
         - bearerAuth: []
   /api/timeline/{post}:
@@ -174,7 +207,7 @@ paths:
         - bearerAuth: []
   /api/pets/{slug}/help/offers:
     post:
-      summary: Offer help; e-mails the caretaker, who can answer the helper. Once per request, 20 per day
+      summary: Offer help, opening a private conversation with the caretaker. Once per request, 20 per day
       security:
         - bearerAuth: []
   /api/pets/{slug}/follow:

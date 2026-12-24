@@ -44,15 +44,15 @@ class ReviewService
         $pet->forceFill(['hidden_at' => $hidden ? now() : null])->save();
     }
 
-    public function setCommentsBlocked(User $user, bool $blocked): void
+    public function setRestricted(User $user, bool $restricted): void
     {
-        $user->forceFill(['comments_blocked_at' => $blocked ? now() : null])->save();
+        $user->forceFill(['restricted_at' => $restricted ? now() : null])->save();
     }
 
     public function reports(?ReportStatus $status): LengthAwarePaginator
     {
         $reports = Report::query()
-            ->with('reporter')
+            ->with(['reporter', 'targetUser'])
             ->when($status, fn ($query) => $query->where('status', $status->value))
             ->oldest('id')
             ->paginate(self::PER_PAGE);
@@ -73,7 +73,7 @@ class ReviewService
             'resolved_at' => $closed ? now() : null,
         ]);
 
-        $this->attachTargetNames(collect([$report->load('reporter')]));
+        $this->attachTargetNames(collect([$report->load(['reporter', 'targetUser'])]));
 
         return $report;
     }
@@ -93,12 +93,12 @@ class ReviewService
                 ->mapWithKeys(fn (TemporaryHome $home) => [$home->id => $home->user?->name]),
         ];
 
-        (new EloquentCollection($reports->where('target_type', 'comment')))->load(['targetUser', 'targetComment.post.pet']);
+        (new EloquentCollection($reports->where('target_type', 'comment')))->load('targetComment.post.pet');
 
         $reports->each(function (Report $report) use ($names, $pets): void {
             // Not a column: a relation-like value that only the admin list shows.
             $report->setRelation('targetPet', $report->target_type === 'pet' ? $pets->get($report->target_id) : null);
-            $report->target_name = $report->target_type === 'comment'
+            $report->target_name = in_array($report->target_type, ['comment', 'conversation'], true)
                 ? $report->targetUser?->name
                 : $names[$report->target_type][$report->target_id] ?? null;
             $report->syncOriginalAttribute('target_name');

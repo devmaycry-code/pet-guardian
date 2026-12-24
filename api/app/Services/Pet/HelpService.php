@@ -4,11 +4,13 @@ namespace App\Services\Pet;
 
 use App\Jobs\SendPetGuardianEmailJob;
 use App\Mail\HelpOfferMail;
+use App\Models\HelpOffer;
 use App\Models\HelpRequest;
 use App\Models\Pet;
 use App\Models\User;
 use App\Services\Notification\NotificationService;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class HelpService
@@ -30,9 +32,9 @@ class HelpService
     }
 
     /**
-     * Sends the offer to the pet's caretaker, who answers the helper by e-mail.
+     * Opens a private conversation with the pet's caretaker, who also gets an e-mail about it.
      */
-    public function offer(Pet $pet, User $helper, string $message): void
+    public function offer(Pet $pet, User $helper, string $message): HelpOffer
     {
         $request = $pet->hidden_at ? null : $pet->openHelpRequest;
 
@@ -44,15 +46,26 @@ class HelpService
             throw ValidationException::withMessages(['message' => 'Você já cuida deste pet.']);
         }
 
+        $caretaker = $pet->caretaker();
+
+        if (! $caretaker || $caretaker->isBlockedWith($helper)) {
+            throw ValidationException::withMessages(['message' => 'Não é possível oferecer ajuda neste pedido.']);
+        }
+
         try {
-            $offer = $request->offers()->create(['user_id' => $helper->id, 'message' => $message]);
+            $offer = DB::transaction(function () use ($request, $helper, $caretaker, $message): HelpOffer {
+                $offer = $request->offers()->create(['user_id' => $helper->id, 'caretaker_id' => $caretaker->id]);
+                $offer->messages()->create(['user_id' => $helper->id, 'content' => $message]);
+
+                return $offer;
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['message' => 'Você já ofereceu ajuda neste pedido.']);
         }
 
-        if ($caretaker = $pet->caretaker()) {
-            SendPetGuardianEmailJob::queueFor($caretaker, new HelpOfferMail($offer));
-        }
+        SendPetGuardianEmailJob::queueFor($caretaker, new HelpOfferMail($offer));
         $this->notifications->helpOffered($pet, $offer);
+
+        return $offer;
     }
 }

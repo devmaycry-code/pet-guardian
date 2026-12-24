@@ -60,8 +60,8 @@ function Logo() {
       <span className="flex size-10 items-center justify-center rounded-xl bg-sun text-care-deep">
         <Icon className="size-7" name="paw" />
       </span>
-      {/* Leaves room for the account link on the narrowest phones. */}
-      <span className="max-[359px]:hidden">PetGuardian</span>
+      {/* Leaves room for the three icons on the narrowest phones. */}
+      <span className="max-[374px]:hidden">PetGuardian</span>
     </span>
   );
 }
@@ -108,6 +108,14 @@ export function AppShell() {
           </nav>
           {currentUser ? (
             <div className="flex items-center gap-1 sm:gap-3">
+              <Link
+                aria-label="Conversas"
+                className="flex size-11 items-center justify-center rounded-xl hover:bg-white/12"
+                title="Conversas"
+                to="/messages"
+              >
+                <Icon className="size-6" name="chat" />
+              </Link>
               <NotificationBell key={currentUser.id} />
               <Link
                 aria-label={`Minha conta: ${currentUser.name}`}

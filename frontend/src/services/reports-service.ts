@@ -1,5 +1,9 @@
 import { usePetStore } from '../context/pet-store';
-import type { ReportReason } from '../types/domain';
+import type {
+  ReportReason,
+  TextReportReason,
+  TextReportTarget,
+} from '../types/domain';
 import { mapRemoteReport } from '../api/mappers';
 import { http } from '../api/http';
 
@@ -42,6 +46,20 @@ export const reportsService = {
     const report = mapRemoteReport(remoteReport);
     usePetStore.getState().mergeRemoteReports([report]);
     return report;
+  },
+
+  /** The API keeps its own copy of what was written. */
+  async reportText(
+    target: TextReportTarget,
+    reason: TextReportReason,
+    description: string,
+  ) {
+    await http.post('/reports', {
+      target_type: target.type,
+      target_id: Number(target.id),
+      reason,
+      description: description.trim() || null,
+    });
   },
 
   async my() {

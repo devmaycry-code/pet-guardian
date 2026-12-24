@@ -1,6 +1,6 @@
 import type { Page } from '../api/collection';
 import { http } from '../api/http';
-import type { CommentReportReason, TimelineComment } from '../types/domain';
+import type { TimelineComment } from '../types/domain';
 
 interface ApiComment {
   id: number;
@@ -42,14 +42,5 @@ export const commentsService = {
 
   async remove(commentId: string) {
     await http.delete(`/comments/${commentId}`);
-  },
-
-  async report(commentId: string, reason: CommentReportReason, description: string) {
-    await http.post('/reports', {
-      target_type: 'comment',
-      target_id: Number(commentId),
-      reason,
-      description: description.trim() || null,
-    });
   },
 };
