@@ -16,6 +16,8 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Aviso no aparelho com o site fechado (web push) para mensagens, ofertas de ajuda e comentarios nos proprios pets. Diz quem escreveu, nunca o texto, e cada pessoa liga em Minha conta ou na conversa. Precisa de chaves proprias (`VAPID_*`).
+- O site pode ser adicionado a tela de inicio do celular.
 - Conversa privada entre quem oferece ajuda e quem cuida do pet (`/messages`), com bloqueio e denuncia. A equipe so ve a copia da conversa denunciada.
 - Aviso de mensagem nova no sino, que cada pessoa pode desligar.
 - Comentarios nas novidades, na caderneta e no feed. Links sao recusados; autor, quem cuida do pet e a equipe podem excluir.

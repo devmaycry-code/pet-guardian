@@ -47,6 +47,13 @@ return [
         'checkout_cancel_url' => env('STRIPE_CHECKOUT_CANCEL_URL', 'http://localhost:5173/supports?checkout=cancelled'),
     ],
 
+    // Keys that identify this site to the push services of the browsers. Empty turns push off.
+    'vapid' => [
+        'subject' => env('VAPID_SUBJECT') ?: env('FRONTEND_URL', 'http://localhost:5173'),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
     // The app does not handle money; the payment code stays available but switched off.
     'payments' => [
         'enabled' => env('PAYMENTS_ENABLED', false),

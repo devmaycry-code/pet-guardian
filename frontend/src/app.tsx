@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { Icon } from './components/ui/icons';
 import { authService } from './services/auth-service';
+import { pushService } from './services/push-service';
 import { publicCatalogService } from './services/public-catalog-service';
 import { runtimeService } from './services/runtime-service';
 import { router } from './routes/router';
@@ -9,6 +10,8 @@ import { router } from './routes/router';
 export function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => pushService.watchSession(), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,6 +22,7 @@ export function App() {
         await runtimeService.load();
         await publicCatalogService.sync();
         await authService.restoreSession();
+        void pushService.sync();
         if (!cancelled) {
           setReady(true);
         }

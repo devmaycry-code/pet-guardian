@@ -10,6 +10,7 @@ type ApiRuntime = {
   payments_enabled?: boolean;
   payment_simulation_enabled?: boolean;
   stripe_test_mode?: boolean;
+  push_public_key?: string | null;
 };
 
 export const runtimeService = {
@@ -24,6 +25,7 @@ export const runtimeService = {
           paymentsEnabled: Boolean(payload.payments_enabled),
           paymentSimulationEnabled: Boolean(payload.payment_simulation_enabled),
           stripeTestMode: Boolean(payload.stripe_test_mode),
+          pushPublicKey: payload.push_public_key ?? null,
         });
       }
     } catch {

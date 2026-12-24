@@ -7,6 +7,7 @@ import { FormError, FormField } from '../components/ui/form-field';
 import { LoadMore } from '../components/ui/load-more';
 import { LoginPrompt } from '../components/ui/login-prompt';
 import { Notice } from '../components/ui/notice';
+import { PushInvite } from '../components/ui/push-invite';
 import { ReportForm } from '../components/ui/report-form';
 import { VerifyEmailNotice } from '../components/ui/verify-email-notice';
 import { useAuthStore } from '../context/auth-store';
@@ -292,6 +293,11 @@ function ConversationView({ id }: { id: string }) {
         público.
       </p>
       <Messages conversation={conversation} />
+      {conversation.open ? (
+        <div className="mt-6">
+          <PushInvite />
+        </div>
+      ) : null}
       <ConversationActions
         conversation={conversation}
         onChange={setConversation}

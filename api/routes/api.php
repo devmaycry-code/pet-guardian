@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PetController;
 use App\Http\Controllers\Api\PetFollowController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ResponsibleProfileController;
 use App\Http\Controllers\Api\RuntimeController;
@@ -131,5 +132,7 @@ Route::middleware('auth:api')->group(function (): void {
     Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
     Route::post('notifications/read', [NotificationController::class, 'read']);
     Route::patch('notifications/preferences', [NotificationController::class, 'preferences']);
+    Route::put('push-subscription', [PushSubscriptionController::class, 'update'])->middleware('throttle:30,1');
+    Route::delete('push-subscription', [PushSubscriptionController::class, 'destroy']);
     Route::get('reports/my', [ReportController::class, 'my']);
 });

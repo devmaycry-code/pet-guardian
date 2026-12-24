@@ -2,6 +2,7 @@ import type { User } from '../types/domain';
 import { useAuthStore } from '../context/auth-store';
 import { http, publicHttp } from '../api/http';
 import { mapApiUserToLocalUser } from '../api/mappers';
+import { pushService } from './push-service';
 
 type ApiEnvelope<T> = {
   result?: T;
@@ -65,6 +66,8 @@ export const authService = {
     if (payload?.user) {
       const hydratedUser = mapApiUserToLocalUser(payload.user, null);
       useAuthStore.getState().setCurrentUser(hydratedUser);
+      // The device follows the new session, e.g. after changing the password.
+      void pushService.sync();
       return hydratedUser;
     }
 
@@ -165,6 +168,7 @@ export const authService = {
   },
 
   async logout() {
+    await pushService.signOut();
     const { accessToken } = useAuthStore.getState();
 
     try {

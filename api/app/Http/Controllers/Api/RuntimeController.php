@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\Notification\PushService;
 use App\Services\Payments\PaymentSimulation;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,7 @@ class RuntimeController extends Controller
             'environment' => app()->environment(),
             'payments_enabled' => (bool) config('services.payments.enabled'),
             'payment_simulation_enabled' => PaymentSimulation::enabled(),
+            'push_public_key' => PushService::publicKey(),
             'stripe_test_mode' => $this->stripeTestMode(),
         ]);
     }

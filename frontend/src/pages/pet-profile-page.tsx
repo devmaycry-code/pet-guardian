@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState, LoadingState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
@@ -17,6 +17,7 @@ import { useRequest } from '../hooks/use-request';
 import { dashboardService } from '../services/dashboard-service';
 import { followService } from '../services/follow-service';
 import { apiErrorMessage } from '../api/http';
+import { notificationsService } from '../services/notifications-service';
 import { petsService } from '../services/pets-service';
 import type { TimelinePost } from '../types/domain';
 import { canFollowPets, managesPet } from '../utils/access';
@@ -32,6 +33,7 @@ export function PetProfilePage() {
   const { slug = '' } = useParams();
   const [search] = useSearchParams();
   const updateId = search.get('update');
+  const notificationId = search.get('notification');
   const paymentsEnabled = usePaymentsEnabled();
   const currentUser = useAuthStore((state) => state.currentUser);
   const [following, setFollowing] = useState(false);
@@ -44,6 +46,14 @@ export function PetProfilePage() {
     reload,
   } = useRequest(useCallback(() => petsService.profile(slug), [slug]));
   const followedPetIds = currentUser?.followedPetIds ?? [];
+  const signedIn = currentUser !== null;
+
+  // Opened from a notification of the device, which the bell still counts as new.
+  useEffect(() => {
+    if (signedIn && notificationId) {
+      notificationsService.markRead([notificationId]).catch(() => undefined);
+    }
+  }, [signedIn, notificationId]);
 
   if (loading) {
     return (

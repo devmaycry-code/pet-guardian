@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Enums\NotificationType;
+use App\Jobs\SendPushJob;
 use App\Models\HelpMessage;
 use App\Models\HelpOffer;
 use App\Models\Notification;
@@ -170,6 +171,11 @@ class NotificationService
         ]);
         $notification->actors()->syncWithoutDetaching([$actor->id => ['updated_at' => now()]]);
         $notification->touch();
+
+        // Once for each subject until it is read, like the bell.
+        if ($notification->wasRecentlyCreated && PushService::covers($type)) {
+            SendPushJob::queueFor($notification);
+        }
     }
 
     /** Takes the person out of what was not read yet; a notification left with nobody is removed. */

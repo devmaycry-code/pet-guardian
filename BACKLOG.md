@@ -19,7 +19,6 @@ O PetGuardian nao trabalha com dinheiro; as vaquinhas ficam em sites externos. O
 
 ## Rede social
 
-- Aviso na tela do celular com o site fechado (web push).
 
 ## Prioridade 1
 

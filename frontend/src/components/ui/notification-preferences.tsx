@@ -4,6 +4,7 @@ import { notificationTypeLabels } from '../../data/labels';
 import { notificationsService } from '../../services/notifications-service';
 import type { NotificationType, User } from '../../types/domain';
 import { FormError } from './form-field';
+import { PushToggle } from './push-toggle';
 
 const types = Object.entries(notificationTypeLabels) as [
   NotificationType,
@@ -62,6 +63,7 @@ export function NotificationPreferences({ user }: { user: User }) {
         ))}
       </fieldset>
       <FormError message={error} />
+      <PushToggle />
     </section>
   );
 }

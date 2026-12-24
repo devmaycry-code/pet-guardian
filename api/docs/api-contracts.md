@@ -99,6 +99,13 @@ Notifications: `GET /api/notifications`, `GET /api/notifications/unread-count`, 
 - `preferences` recebe `muted`, a lista completa dos tipos desligados. Vale para os avisos novos e so para o sino.
 - Avisos lidos ha mais de 90 dias sao apagados.
 
+Push: `PUT /api/push-subscription`, `DELETE /api/push-subscription`.
+
+- `PUT` recebe `endpoint` e `keys` (`p256dh`, `auth`), como o navegador devolve. So aceita os servicos do Google, Mozilla, Apple e Microsoft. O aparelho passa a ser da conta que chamou; ficam os 10 mais recentes.
+- `DELETE` recebe `endpoint`.
+- `GET /api/runtime` traz `push_public_key`, ou `null` sem as chaves `VAPID_*`; nesse caso o `PUT` responde 404.
+- Envia `message`, `help_offer` e `comment` 15 segundos depois, se ainda nao lidos e com o tipo ligado.
+
 Reports: `POST /api/reports`, `GET /api/reports/my`.
 
 - `target_type: comment` aceita os motivos `offensive_comment`, `spam` e `money_request`, com `description` opcional e uma denuncia por pessoa. A denuncia guarda o texto e o autor.

@@ -14,6 +14,7 @@ PetGuardian e uma rede social de pets administrada por tutores, lares temporario
 - Dar a cada pessoa o controle do proprio acesso: recuperar a senha por e-mail e trocar e-mail e senha em Minha conta.
 - Trazer as pessoas de volta: comentarios nas novidades e sino com o que aconteceu com os pets delas.
 - Combinar a ajuda dentro do site, em conversa privada, sem expor contato nem envolver dinheiro.
+- Avisar no aparelho so o que pede resposta, e so depois que a pessoa escolher.
 
 ## Objetivo do MVP frontend
 

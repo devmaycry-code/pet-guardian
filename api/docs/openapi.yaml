@@ -167,6 +167,15 @@ paths:
       summary: Replace the list of notification types the current user turned off
       security:
         - bearerAuth: []
+  /api/push-subscription:
+    put:
+      summary: Register the current browser to receive push notifications
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Stop push notifications on a browser of the current user
+      security:
+        - bearerAuth: []
   /api/admin/users/{user}/restriction:
     patch:
       summary: Stop or restore the comments, help offers and messages of an account (admin)

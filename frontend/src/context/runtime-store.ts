@@ -6,11 +6,14 @@ interface RuntimeState {
   paymentsEnabled: boolean;
   paymentSimulationEnabled: boolean;
   stripeTestMode: boolean;
+  /** Null while the API has no keys to send notifications to devices. */
+  pushPublicKey: string | null;
   setRuntime: (payload: {
     environment: string;
     paymentsEnabled: boolean;
     paymentSimulationEnabled: boolean;
     stripeTestMode: boolean;
+    pushPublicKey: string | null;
   }) => void;
 }
 
@@ -21,12 +24,14 @@ export const useRuntimeStore = create<RuntimeState>()(
       paymentsEnabled: false,
       paymentSimulationEnabled: false,
       stripeTestMode: false,
+      pushPublicKey: null,
       setRuntime: (payload) =>
         set({
           environment: payload.environment,
           paymentsEnabled: payload.paymentsEnabled,
           paymentSimulationEnabled: payload.paymentSimulationEnabled,
           stripeTestMode: payload.stripeTestMode,
+          pushPublicKey: payload.pushPublicKey,
         }),
     }),
     {
@@ -36,6 +41,7 @@ export const useRuntimeStore = create<RuntimeState>()(
         paymentsEnabled: state.paymentsEnabled,
         paymentSimulationEnabled: state.paymentSimulationEnabled,
         stripeTestMode: state.stripeTestMode,
+        pushPublicKey: state.pushPublicKey,
       }),
     },
   ),

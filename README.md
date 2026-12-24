@@ -124,6 +124,24 @@ MAIL_TEST_TO=seu-email-de-teste
 - Depois de mudar o `.env`, rode `docker compose restart app horizon scheduler`.
 - Depois de mudar um modelo de e-mail (`api/resources/views`), rode `docker compose exec app php artisan view:clear` e reinicie o `horizon`.
 
+## Avisos no aparelho
+
+Mostram mensagens, ofertas de ajuda e comentarios com o site fechado. Sem as chaves abaixo, o recurso fica desligado e some da tela.
+
+1. Gere um par de chaves, uma vez por ambiente:
+
+   ```bash
+   docker compose exec app php -r 'require "vendor/autoload.php"; foreach (Minishlink\WebPush\VAPID::createVapidKeys() as $k => $v) echo $k === "publicKey" ? "VAPID_PUBLIC_KEY" : "VAPID_PRIVATE_KEY", "=", $v, PHP_EOL;'
+   ```
+
+2. Copie as duas linhas para `api/.env`. A privada nunca vai para o Git. Trocar as chaves obriga cada pessoa a abrir o site de novo para voltar a receber.
+3. Rode `docker compose restart app horizon scheduler`. O envio e feito pelo `horizon`.
+4. No site, ligue em **Minha conta > Avisar neste aparelho**.
+
+- Em `localhost` funciona no computador. No celular, o site precisa estar publicado em HTTPS.
+- No iPhone e no iPad (iOS 16.4 ou mais novo), so funciona com o site adicionado a tela de inicio.
+- O aviso sai 15 segundos depois, se ainda nao foi lido.
+
 ## Containers
 
 - `pet-guardian-server`: nginx.
@@ -161,6 +179,7 @@ docker compose exec app vendor/bin/pint --test
 - `Comentario`: conversa em uma novidade, em lista simples e sem links. Quem cuida do pet e a equipe podem excluir.
 - `Conversa`: mensagens privadas entre quem ofereceu ajuda e quem cuida do pet. So os dois leem; a equipe recebe uma copia se houver denuncia.
 - `Notificacao`: aviso no sino do site, agrupado ate ser lido. Atualiza a cada minuto com o site aberto.
+- `Aviso no aparelho`: o que pede resposta aparece na tela mesmo com o site fechado, uma vez por assunto ate ser lido.
 - `Minha conta` (`/account`): troca de e-mail e de senha e escolha das notificacoes. Quem esqueceu a senha usa `/forgot-password`.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.
 - `Transparencia` (desligada): registros publicos de uso de recursos, necessidades e sinais de verificacao.
