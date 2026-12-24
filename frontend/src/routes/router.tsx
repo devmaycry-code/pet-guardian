@@ -21,11 +21,13 @@ import { OrganizationsPage } from '../pages/organizations-page';
 import { FollowingPage } from '../pages/following-page';
 import { PetProfilePage } from '../pages/pet-profile-page';
 import { PetsPage } from '../pages/pets-page';
+import { PrivacyPage } from '../pages/privacy-page';
 import { SupportsPage } from '../pages/supports-page';
 import { RegisterPage } from '../pages/register-page';
 import { ResetPasswordPage } from '../pages/reset-password-page';
 import { ResponsiblePage } from '../pages/responsible-page';
 import { ReportsPage } from '../pages/reports-page';
+import { TermsPage } from '../pages/terms-page';
 import { TransparencyPage } from '../pages/transparency-page';
 import { VerifyEmailPage } from '../pages/verify-email-page';
 import { PaymentsRoute } from './payments-route';
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'account', element: <AccountPage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'terms', element: <TermsPage /> },
       { path: 'responsible-profile', element: <ResponsiblePage /> },
       { path: 'pets', element: <PetsPage /> },
       { path: 'pets/:slug', element: <PetProfilePage /> },

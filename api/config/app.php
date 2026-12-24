@@ -56,6 +56,12 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 
+    // Shown in the terms and in the privacy policy.
+    'legal' => [
+        'responsible' => env('LEGAL_RESPONSIBLE') ?: null,
+        'email' => env('LEGAL_EMAIL') ?: null,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Replaces the database and the photos with a copy. Use deploy/restore.sh, which stops the site first.
+set -eu
+
+stamp=${1:?Tell which copy to restore, such as 20270115-031500}
+case $stamp in *[!0-9-]*) echo "Invalid copy name."; exit 1 ;; esac
+dir=/backups/$stamp
+
+if [ ! -d "$dir" ] && [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+    rclone copy "offsite:$BACKUP_S3_BUCKET/$stamp" "$dir"
+fi
+
+# Checks both files before touching anything.
+pg_restore --list "$dir/database.dump" > /dev/null
+tar -tzf "$dir/photos.tar.gz" > /dev/null
+
+psql -q -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+pg_restore --no-owner --exit-on-error --dbname="$PGDATABASE" "$dir/database.dump"
+find /photos -mindepth 1 -delete
+tar -xzf "$dir/photos.tar.gz" -C /photos
+
+echo "Copy $stamp restored."

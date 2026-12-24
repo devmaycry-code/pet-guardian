@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\DeleteAccountRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Services\Auth\AuthService;
+use App\Services\Auth\DeleteAccountService;
 use App\Services\Auth\GoogleIdentity;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -67,6 +69,14 @@ class AuthController extends Controller
         $payload['user'] = new UserResource($payload['user']);
 
         return $this->success($payload, 200, 'Sessão renovada');
+    }
+
+    /** The session ends by itself: its account no longer exists. */
+    public function destroy(DeleteAccountRequest $request, DeleteAccountService $service): JsonResponse
+    {
+        $service->delete($request->user('api'));
+
+        return $this->success(null, 200, 'Conta excluída');
     }
 
     public function logout(): JsonResponse

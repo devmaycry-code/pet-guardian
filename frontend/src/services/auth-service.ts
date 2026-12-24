@@ -136,6 +136,14 @@ export const authService = {
     await this.startSession(response.data?.result);
   },
 
+  /** Removes the account for good; the browser forgets the session with it. */
+  async deleteAccount(currentPassword: string) {
+    await http.delete('/auth/account', {
+      data: { current_password: currentPassword },
+    });
+    useAuthStore.getState().clearSession();
+  },
+
   async requestEmailChange(data: { email: string; currentPassword: string }) {
     await http.post('/auth/email/change', {
       email: data.email,

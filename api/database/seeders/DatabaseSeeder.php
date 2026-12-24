@@ -13,11 +13,15 @@ use App\Models\TransparencyRecord;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // These accounts have a known password.
+        throw_if(app()->isProduction(), RuntimeException::class, 'The demo data cannot be used in production.');
+
         $admin = User::forceCreate([
             'name' => 'Admin PetGuardian',
             'email' => 'admin@petguardian.local',

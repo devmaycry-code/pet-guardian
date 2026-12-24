@@ -12,6 +12,8 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PetService
@@ -38,11 +40,7 @@ class PetService
             ->when($filters['followed'] ?? false, fn ($query) => $query->whereHas(
                 'followers', fn ($followers) => $followers->whereKey($viewer?->id)
             ))
-            ->when($filters['managed'] ?? false, fn ($query) => $query->where(fn ($managed) => $managed
-                ->whereRelation('organization', 'user_id', $viewer?->id)
-                ->orWhereRelation('temporaryHome', 'user_id', $viewer?->id)
-                ->orWhere('user_id', $viewer?->id)
-            ), fn ($query) => $query->visible())
+            ->when($filters['managed'] ?? false, fn ($query) => $query->managedBy($viewer), fn ($query) => $query->visible())
             ->when($filters['help'] ?? null, fn ($query, $help) => $query->whereHas(
                 'openHelpRequest', fn ($request) => $request->when($help !== '1', fn ($typed) => $typed->where('type', $help))
             ))
@@ -113,6 +111,13 @@ class PetService
             return;
         }
 
+        $this->remove($pet);
+    }
+
+    /** Also removes the photos, once the database confirms. */
+    public function remove(Pet $pet): void
+    {
         $pet->delete();
+        DB::afterCommit(fn () => Storage::disk('public')->deleteDirectory("pets/{$pet->id}"));
     }
 }

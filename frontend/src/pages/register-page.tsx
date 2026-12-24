@@ -65,6 +65,17 @@ export function RegisterPage() {
           ))}
         </div>
       </fieldset>
+      <p className="mb-5 text-muted">
+        Ao criar a conta, você diz que tem 18 anos ou mais e concorda com os{' '}
+        <Link className="link" to="/terms">
+          termos de uso
+        </Link>{' '}
+        e a{' '}
+        <Link className="link" to="/privacy">
+          política de privacidade
+        </Link>
+        .
+      </p>
       <GoogleSignIn role={role} busy={submitting} setBusy={setSubmitting} />
       <form
         className="space-y-5"

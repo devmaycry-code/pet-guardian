@@ -1,0 +1,35 @@
+#!/bin/sh
+# Copies the database and the photos, here and to the outside storage. Keeps 14 days.
+set -eu
+umask 077
+
+DAYS=14
+stamp=$(date +%Y%m%d-%H%M%S)
+dir=/backups/$stamp
+partial=/backups/.partial-$stamp
+trap 'rm -rf "$partial"' EXIT
+
+mkdir -p "$partial"
+pg_dump --format=custom --no-owner --file="$partial/database.dump"
+tar -czf "$partial/photos.tar.gz" -C /photos .
+mv "$partial" "$dir"
+
+# The name holds the date; what does not look like a copy is left alone.
+limit=$(date -d "@$(($(date +%s) - DAYS * 86400))" +%Y%m%d)
+for old in /backups/[0-9]*-[0-9]*; do
+    day=$(basename "$old" | cut -d- -f1)
+    if [ "$day" -lt "$limit" ]; then rm -rf "$old"; fi
+done
+
+if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+    rclone copy "$dir" "offsite:$BACKUP_S3_BUCKET/$stamp"
+    rclone delete --min-age "${DAYS}d" --rmdirs "offsite:$BACKUP_S3_BUCKET"
+else
+    echo "WARNING: no outside storage configured; the copy is only on this server."
+fi
+
+if [ -n "${BACKUP_PING_URL:-}" ]; then
+    wget -q -O /dev/null "$BACKUP_PING_URL" || echo "WARNING: the monitor did not answer."
+fi
+
+echo "Backup $stamp done."

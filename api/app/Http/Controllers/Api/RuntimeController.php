@@ -17,6 +17,7 @@ class RuntimeController extends Controller
     {
         return $this->success([
             'environment' => app()->environment(),
+            'legal' => config('app.legal'),
             'payments_enabled' => (bool) config('services.payments.enabled'),
             'payment_simulation_enabled' => PaymentSimulation::enabled(),
             'push_public_key' => PushService::publicKey(),

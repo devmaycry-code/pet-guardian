@@ -2,14 +2,19 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { http } from '../api/http';
 import { AppShell } from '../components/layout/app-shell';
 import { useAuthStore } from '../context/auth-store';
+import { useRuntimeStore } from '../context/runtime-store';
 import { authService } from '../services/auth-service';
 import { initialAppData } from '../test/app-data';
 import { AccountPage } from './account-page';
 import { ForgotPasswordPage } from './forgot-password-page';
 import { LoginPage } from './login-page';
+import { PrivacyPage } from './privacy-page';
+import { RegisterPage } from './register-page';
 import { ResetPasswordPage } from './reset-password-page';
+import { TermsPage } from './terms-page';
 
 vi.mock('react-router-dom', async (original) => ({
   ...(await original<typeof import('react-router-dom')>()),
@@ -160,6 +165,61 @@ describe('account access', () => {
       currentPassword: 'password',
     });
     expect(text()).toContain('Senha alterada.');
+  });
+
+  it('deletes the account after the password and says it is gone', async () => {
+    act(() =>
+      useAuthStore
+        .getState()
+        .setCurrentUser({ ...initialAppData.users[0], role: 'admin' }),
+    );
+    await render(<AccountPage />);
+    expect(text()).not.toContain('Excluir conta');
+
+    act(() =>
+      useAuthStore
+        .getState()
+        .setCurrentUser({ ...initialAppData.users[0], role: 'pawdrinho' }),
+    );
+    expect(text()).toContain('Entendo que não há como desfazer.');
+    const remove = vi
+      .spyOn(http, 'delete')
+      .mockRejectedValueOnce(
+        apiError(422, {
+          errors: { current_password: ['A senha atual não confere.'] },
+        }),
+      )
+      .mockResolvedValueOnce({});
+    await submit(['on', 'errada'], 2);
+    expect(text()).toContain('A senha atual não confere.');
+    expect(useAuthStore.getState().currentUser).not.toBeNull();
+
+    await submit(['on', 'password'], 2);
+    expect(remove).toHaveBeenLastCalledWith('/auth/account', {
+      data: { current_password: 'password' },
+    });
+    expect(useAuthStore.getState().currentUser).toBeNull();
+    expect(text()).toContain('Sua conta foi excluída');
+  });
+
+  it('shows who answers for the site in the terms and in the policy', async () => {
+    await render(<PrivacyPage />);
+    expect(text()).toContain('ainda não informado');
+
+    act(() => {
+      useRuntimeStore.setState({
+        legal: { responsible: 'Ana Souza', email: 'contato@exemplo.test' },
+      });
+    });
+    await render(<TermsPage />);
+    expect(text()).toContain('Responsável: Ana Souza');
+    expect(
+      container.querySelector('a[href="mailto:contato@exemplo.test"]'),
+    ).not.toBeNull();
+
+    await render(<RegisterPage />);
+    expect(container.querySelector('a[href="/terms"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/privacy"]')).not.toBeNull();
   });
 
   it('links to the account from the header and from the e-mail banner', async () => {

@@ -8,12 +8,15 @@ interface RuntimeState {
   stripeTestMode: boolean;
   /** Null while the API has no keys to send notifications to devices. */
   pushPublicKey: string | null;
+  /** Who answers for the site and how to reach them. */
+  legal: { responsible: string | null; email: string | null };
   setRuntime: (payload: {
     environment: string;
     paymentsEnabled: boolean;
     paymentSimulationEnabled: boolean;
     stripeTestMode: boolean;
     pushPublicKey: string | null;
+    legal: { responsible: string | null; email: string | null };
   }) => void;
 }
 
@@ -25,6 +28,7 @@ export const useRuntimeStore = create<RuntimeState>()(
       paymentSimulationEnabled: false,
       stripeTestMode: false,
       pushPublicKey: null,
+      legal: { responsible: null, email: null },
       setRuntime: (payload) =>
         set({
           environment: payload.environment,
@@ -32,6 +36,7 @@ export const useRuntimeStore = create<RuntimeState>()(
           paymentSimulationEnabled: payload.paymentSimulationEnabled,
           stripeTestMode: payload.stripeTestMode,
           pushPublicKey: payload.pushPublicKey,
+          legal: payload.legal,
         }),
     }),
     {
@@ -42,6 +47,7 @@ export const useRuntimeStore = create<RuntimeState>()(
         paymentSimulationEnabled: state.paymentSimulationEnabled,
         stripeTestMode: state.stripeTestMode,
         pushPublicKey: state.pushPublicKey,
+        legal: state.legal,
       }),
     },
   ),

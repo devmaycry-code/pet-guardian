@@ -15,12 +15,14 @@ function AccountForm({
   title,
   description,
   submitLabel,
+  submitClass = 'btn-act',
   children,
   save,
 }: {
   title: string;
   description: ReactNode;
   submitLabel: string;
+  submitClass?: string;
   children: ReactNode;
   /** Applies the change and returns the message shown afterwards. */
   save: (currentPassword: string) => Promise<string>;
@@ -69,7 +71,11 @@ function AccountForm({
         </FormField>
         <FormError message={error} />
         {message ? <Notice tone="success">{message}</Notice> : null}
-        <button className="btn btn-act" disabled={submitting} type="submit">
+        <button
+          className={`btn ${submitClass}`}
+          disabled={submitting}
+          type="submit"
+        >
           {submitting ? 'Salvando...' : submitLabel}
         </button>
       </form>
@@ -77,7 +83,13 @@ function AccountForm({
   );
 }
 
-function AccountForms({ user }: { user: User }) {
+function AccountForms({
+  user,
+  onDeleted,
+}: {
+  user: User;
+  onDeleted: () => void;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -140,6 +152,30 @@ function AccountForms({ user }: { user: User }) {
         </Link>
       </p>
       <NotificationPreferences user={user} />
+      {user.role === 'admin' ? null : (
+        <div className="mt-6">
+          <AccountForm
+            description="Apaga para sempre a conta, os pets que você cuida com fotos e novidades, inclusive os que estão em memória, seus comentários e suas conversas. As conversas somem também para a outra pessoa."
+            save={async (currentPassword) => {
+              await authService.deleteAccount(currentPassword);
+              onDeleted();
+              return 'Conta excluída.';
+            }}
+            submitClass="btn-danger"
+            submitLabel="Excluir conta"
+            title="Excluir conta"
+          >
+            <label className="flex min-h-12 cursor-pointer items-center gap-3">
+              <input
+                className="size-5 shrink-0 accent-care"
+                required
+                type="checkbox"
+              />
+              Entendo que não há como desfazer.
+            </label>
+          </AccountForm>
+        </div>
+      )}
       {/* On phones the header has no room for it. */}
       <button
         className="btn btn-quiet mt-6 w-full sm:hidden"
@@ -156,6 +192,7 @@ function AccountForms({ user }: { user: User }) {
 
 export function AccountPage() {
   const user = useAuthStore((state) => state.currentUser);
+  const [deleted, setDeleted] = useState(false);
 
   return (
     <div className="page">
@@ -164,7 +201,12 @@ export function AccountPage() {
         title="Minha conta"
       />
       {user ? (
-        <AccountForms user={user} />
+        <AccountForms user={user} onDeleted={() => setDeleted(true)} />
+      ) : deleted ? (
+        <Notice tone="success">
+          Sua conta foi excluída. Obrigado por ter cuidado dos animais com a
+          gente.
+        </Notice>
       ) : (
         <LoginPrompt
           description="Depois de entrar, você pode trocar o e-mail e a senha."

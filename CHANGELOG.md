@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 ### Security
+- O seed com contas de teste se recusa a rodar em producao.
 - A oferta de ajuda nao mostra mais o e-mail de quem ofereceu.
 - Trocar ou redefinir a senha encerra as sessoes abertas em outros aparelhos.
 - E-mails na fila ficam criptografados, porque alguns levam links que dao acesso a conta.
@@ -16,6 +17,9 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Exclusao da propria conta em `/account`, com os pets, fotos e conversas dela.
+- Politica de privacidade (`/privacy`) e termos de uso (`/terms`).
+- Publicacao em servidor proprio (`deploy/` e `docs/deploy.md`): HTTPS, copia de seguranca diaria e botao no GitHub que volta a versao anterior se o site nao responder.
 - Pagina inicial da equipe em `/admin`, com pendencias e totais do site. A verificacao de responsaveis passou para `/admin/responsibles`.
 - Busca de contas para a equipe (`/admin/users`), que pode impedir ou liberar comentarios e conversas sem depender de uma denuncia. Contas de administrador nao podem ser impedidas.
 - Aviso no aparelho com o site fechado (web push) para mensagens, ofertas de ajuda e comentarios nos proprios pets. Diz quem escreveu, nunca o texto, e cada pessoa liga em Minha conta ou na conversa. Precisa de chaves proprias (`VAPID_*`).
@@ -90,6 +94,8 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Fotos entre 1 e 5 MB deixam de ser recusadas pelo servidor web e pelo PHP.
+- Excluir um pet apaga tambem as fotos dele do servidor.
 - Novidades de um pet fora do ar ainda aceitavam curtidas pela API.
 - Botao dos e-mails aparecia em dois tons no modo escuro do Gmail no celular.
 - Renovar a sessao respondia erro 500, e a pessoa era deslogada quando o token vencia. Buscas simultaneas, outra aba ou falta de conexao tambem nao derrubam mais a sessao.

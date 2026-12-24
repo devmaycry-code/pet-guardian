@@ -1,0 +1,2 @@
+# These run on Linux; Windows line endings would break them.
+deploy/** text eol=lf

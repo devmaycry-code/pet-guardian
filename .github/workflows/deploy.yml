@@ -1,0 +1,58 @@
+name: Deploy
+
+# Only by hand: Actions > Deploy > Run workflow.
+on:
+  workflow_dispatch:
+
+concurrency: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: api
+            args: --target production api
+          - image: web
+            args: --file deploy/web.Dockerfile .
+          - image: backup
+            args: --file deploy/backup.Dockerfile .
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and store
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.image }}:${{ github.sha }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$IMAGE" ${{ matrix.args }}
+          docker push "$IMAGE"
+
+  publish:
+    needs: images
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Publish on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/key && chmod 600 ~/.ssh/key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server accepts nothing but a commit from this key; see deploy/update.sh.
+          ssh -i ~/.ssh/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$TARGET" "$GITHUB_SHA"

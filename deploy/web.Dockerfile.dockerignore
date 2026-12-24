@@ -1,0 +1,7 @@
+*
+!deploy/Caddyfile
+!frontend
+frontend/.env*
+frontend/*.local
+frontend/dist
+frontend/node_modules

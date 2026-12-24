@@ -117,7 +117,12 @@ Admin: `GET /api/admin/overview`, `GET /api/admin/users`.
 - `overview` traz `pending` (`open_reports`, `reviewing_reports`, `organizations`, `temporary_homes`), `totals` (`users`, `pets`, `help_requests`, cada um com `total` e `recent`, dos ultimos 7 dias) e `open_help_requests`.
 - `users` aceita `search` (nome ou e-mail), `role` e `restricted=1`, em paginas de 20. `pets_count` soma os pets proprios, da ONG e do lar.
 
-Runtime: `GET /api/runtime`.
+Conta: `DELETE /api/auth/account`.
+
+- Recebe `current_password` e apaga a conta, os pets que ela cuida, fotos, comentarios e conversas. Denuncias contra a conta ficam, com a copia do texto.
+- Responde 403 para administradores e 409 com apoio mensal ativo.
+
+Runtime: `GET /api/runtime`. `legal` traz `responsible` e `email`, mostrados nos termos e na politica de privacidade.
 
 Apoio recorrente:
 

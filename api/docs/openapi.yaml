@@ -167,6 +167,11 @@ paths:
       summary: Replace the list of notification types the current user turned off
       security:
         - bearerAuth: []
+  /api/auth/account:
+    delete:
+      summary: Delete the account of the current user for good, with the pets it takes care of; asks for the current password
+      security:
+        - bearerAuth: []
   /api/push-subscription:
     put:
       summary: Register the current browser to receive push notifications

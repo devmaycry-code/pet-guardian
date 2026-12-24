@@ -49,6 +49,7 @@ Route::prefix('auth')->group(function (): void {
         Route::post('email/resend', [EmailConfirmationController::class, 'resend'])->middleware('throttle:confirm-email');
         Route::post('email/change', [EmailConfirmationController::class, 'requestChange'])->middleware('throttle:account');
         Route::patch('password', [PasswordController::class, 'update'])->middleware('throttle:account');
+        Route::delete('account', [AuthController::class, 'destroy'])->middleware('throttle:account');
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });

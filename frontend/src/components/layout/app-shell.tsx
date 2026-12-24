@@ -194,6 +194,12 @@ export function AppShell() {
             <Link className="hover:underline" to="/register">
               Cadastrar ONG ou lar temporário
             </Link>
+            <Link className="hover:underline" to="/terms">
+              Termos de uso
+            </Link>
+            <Link className="hover:underline" to="/privacy">
+              Política de privacidade
+            </Link>
           </nav>
           <div>
             <p className="font-semibold">Viu algo errado?</p>

@@ -142,6 +142,10 @@ Mostram mensagens, ofertas de ajuda e comentarios com o site fechado. Sem as cha
 - No iPhone e no iPad (iOS 16.4 ou mais novo), so funciona com o site adicionado a tela de inicio.
 - O aviso sai 15 segundos depois, se ainda nao foi lido.
 
+## Publicar
+
+O passo a passo de producao esta em [docs/deploy.md](docs/deploy.md), e os arquivos, em `deploy/`.
+
 ## Containers
 
 - `pet-guardian-server`: nginx.
@@ -180,6 +184,7 @@ docker compose exec app vendor/bin/pint --test
 - `Conversa`: mensagens privadas entre quem ofereceu ajuda e quem cuida do pet. So os dois leem; a equipe recebe uma copia se houver denuncia.
 - `Notificacao`: aviso no sino do site, agrupado ate ser lido. Atualiza a cada minuto com o site aberto.
 - `Aviso no aparelho`: o que pede resposta aparece na tela mesmo com o site fechado, uma vez por assunto ate ser lido.
+- `Privacidade` (`/privacy`) e `Termos` (`/terms`): o responsavel e o contato vem de `LEGAL_RESPONSIBLE` e `LEGAL_EMAIL`, em `api/.env`.
 - `Minha conta` (`/account`): troca de e-mail e de senha e escolha das notificacoes. Quem esqueceu a senha usa `/forgot-password`.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.
 - `Transparencia` (desligada): registros publicos de uso de recursos, necessidades e sinais de verificacao.

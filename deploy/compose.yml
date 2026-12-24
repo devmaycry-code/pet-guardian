@@ -1,0 +1,133 @@
+# Production. Start it with deploy.sh, which also fills in TAG.
+name: petguardian
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-api: &api
+  image: ${IMAGE_PREFIX:-ghcr.io/devmaycry-code/pet-guardian}/api:${TAG:?Use deploy.sh}
+  restart: unless-stopped
+  logging: *logging
+  env_file: .env
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://${SITE_DOMAIN:?}
+    FRONTEND_URL: https://${SITE_DOMAIN:?}
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_DATABASE: petguardian
+    DB_USERNAME: petguardian
+    REDIS_HOST: redis
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    PAYMENTS_ENABLED: "false"
+    PAYMENT_SIMULATION_ENABLED: "false"
+  volumes:
+    - photos:/var/www/html/storage/app/public
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    image: ${IMAGE_PREFIX:-ghcr.io/devmaycry-code/pet-guardian}/web:${TAG:?Use deploy.sh}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - photos:/srv/storage:ro
+      - certificates:/data
+    depends_on:
+      - api
+
+  api:
+    <<: *api
+
+  worker:
+    <<: *api
+    command: php artisan horizon
+    # Lets the current job finish.
+    stop_grace_period: 70s
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      start_interval: 3s
+
+  scheduler:
+    <<: *api
+    command: php artisan schedule:work
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: petguardian
+      POSTGRES_USER: petguardian
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "petguardian"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: redis-server --appendonly yes
+    volumes:
+      - queue:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 1s
+
+  backup:
+    image: ${IMAGE_PREFIX:-ghcr.io/devmaycry-code/pet-guardian}/backup:${TAG:?Use deploy.sh}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      TZ: America/Sao_Paulo
+      PGHOST: postgres
+      PGDATABASE: petguardian
+      PGUSER: petguardian
+      PGPASSWORD: ${DB_PASSWORD:?}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+      RCLONE_CONFIG_OFFSITE_TYPE: s3
+      RCLONE_CONFIG_OFFSITE_PROVIDER: Other
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_OFFSITE_REGION: ${BACKUP_S3_REGION:-}
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${BACKUP_S3_KEY:-}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET:-}
+    volumes:
+      - photos:/photos
+      - backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  backups:
+  certificates:
+  database:
+  photos:
+  queue:

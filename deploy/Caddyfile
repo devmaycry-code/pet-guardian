@@ -1,0 +1,48 @@
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Same limit as api/docker/php/uploads.ini.
+	request_body {
+		max_size 8MB
+	}
+
+	# Only the API is reachable: the queue panel and the other Laravel pages stay out.
+	handle /api/* {
+		rewrite * /index.php
+		reverse_proxy api:9000 {
+			transport fastcgi {
+				root /var/www/html/public
+				split .php
+			}
+		}
+	}
+
+	handle_path /storage/* {
+		root * /srv/storage
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# The names of these files change with their content.
+	handle /assets/* {
+		root * /srv/site
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else asks the server again, so nobody stays on an old version.
+	handle {
+		root * /srv/site
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

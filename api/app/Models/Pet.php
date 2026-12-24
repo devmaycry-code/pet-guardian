@@ -97,6 +97,15 @@ class Pet extends Model
         return $this->organization?->name ?? ($caretaker ? Str::before($caretaker->name, ' ') : null);
     }
 
+    /** Same rule as `isManagedBy`, for queries. */
+    public function scopeManagedBy(Builder $query, ?User $user): void
+    {
+        $query->where(fn (Builder $managed) => $managed
+            ->whereRelation('organization', 'user_id', $user?->id)
+            ->orWhereRelation('temporaryHome', 'user_id', $user?->id)
+            ->orWhere('user_id', $user?->id));
+    }
+
     /** Pets the team has not taken down. */
     public function scopeVisible(Builder $query): void
     {
