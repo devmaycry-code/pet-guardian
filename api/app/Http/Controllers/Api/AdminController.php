@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\ReportStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateReportRequest;
 use App\Http\Resources\Admin\AdminReportResource;
+use App\Http\Resources\Admin\AdminUserResource;
 use App\Http\Resources\Admin\ResponsibleResource;
 use App\Models\Organization;
 use App\Models\Pet;
@@ -23,6 +25,24 @@ class AdminController extends Controller
     use ApiResponse;
 
     public function __construct(private readonly ReviewService $reviewService) {}
+
+    public function overview(): JsonResponse
+    {
+        return $this->success($this->reviewService->overview());
+    }
+
+    public function users(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:160'],
+            'role' => ['nullable', Rule::enum(UserRole::class)],
+            'restricted' => ['nullable', 'boolean'],
+        ]);
+
+        return $this->success(
+            AdminUserResource::collection($this->reviewService->users($filters))->response()->getData(true)
+        );
+    }
 
     public function organizations(Request $request): JsonResponse
     {

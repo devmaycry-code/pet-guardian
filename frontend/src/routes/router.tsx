@@ -5,6 +5,8 @@ import {
   ReportsPanel,
   ResponsiblesPanel,
 } from '../pages/admin-page';
+import { OverviewPanel } from '../pages/admin-overview';
+import { UsersPanel } from '../pages/admin-users';
 import { AccountPage } from '../pages/account-page';
 import { DashboardPage } from '../pages/dashboard-page';
 import { ForgotPasswordPage } from '../pages/forgot-password-page';
@@ -75,7 +77,9 @@ export const router = createBrowserRouter([
           </ProtectedRoute>
         ),
         children: [
-          { index: true, element: <ResponsiblesPanel /> },
+          { index: true, element: <OverviewPanel /> },
+          { path: 'users', element: <UsersPanel /> },
+          { path: 'responsibles', element: <ResponsiblesPanel /> },
           { path: 'reports', element: <ReportsPanel /> },
         ],
       },

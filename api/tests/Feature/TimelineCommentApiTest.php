@@ -186,7 +186,7 @@ class TimelineCommentApiTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::ADMIN]);
         $this->actingAs($admin, 'api')->patchJson($url, ['restricted' => true])->assertOk()->assertJsonPath('result.restricted', true);
         $this->actingAs($author->refresh(), 'api')->postJson($this->url, ['content' => 'Oi'])->assertForbidden()
-            ->assertJsonPath('detail', 'A equipe suspendeu seus comentários e conversas por causa de uma denúncia.');
+            ->assertJsonPath('detail', 'A equipe suspendeu seus comentários e conversas.');
         $this->postJson("/api/timeline/{$this->post->id}/like")->assertOk();
 
         $this->actingAs($admin, 'api')->patchJson($url, ['restricted' => false])->assertOk();

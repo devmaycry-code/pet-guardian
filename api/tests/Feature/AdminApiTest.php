@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\HelpRequest;
 use App\Models\Organization;
 use App\Models\Pet;
 use App\Models\Report;
@@ -23,6 +24,9 @@ class AdminApiTest extends TestCase
     public static function adminRoutes(): array
     {
         return [
+            ['GET', 'overview'],
+            ['GET', 'users'],
+            ['PATCH', 'users/1/restriction'],
             ['GET', 'organizations'],
             ['GET', 'temporary-homes'],
             ['GET', 'reports'],
@@ -167,6 +171,94 @@ class AdminApiTest extends TestCase
         $this->artisan('admin:promote', ['email' => $user->email])->assertSuccessful();
         $this->assertSame(UserRole::ADMIN, $user->refresh()->role);
         $this->artisan('admin:promote', ['email' => 'nao@existe.test'])->assertFailed();
+    }
+
+    public function test_overview_counts_what_waits_and_what_is_new(): void
+    {
+        $admin = $this->user(UserRole::ADMIN);
+        $admin->forceFill(['created_at' => now()->subDays(8)])->save();
+        $owner = $this->user(UserRole::ONG);
+        $owner->forceFill(['created_at' => now()->subDays(7)->addMinute()])->save();
+        $owner->organization()->create(self::ORGANIZATION + ['slug' => 'patas']);
+        $owner->temporaryHome()->create(self::HOME + ['verified' => true]);
+        $this->report('pet', 1, $owner);
+        $this->report('pet', 2, $owner)->update(['status' => 'REVIEWING']);
+        $this->report('pet', 3, $owner)->update(['status' => 'DISMISSED']);
+        $pet = $this->pet('luna', ['user_id' => $owner->id]);
+        $pet->helpRequests()->create(['type' => 'FOOD', 'description' => 'Ração', 'closed_at' => now()]);
+        $pet->helpRequests()->create(['type' => 'FOOD', 'description' => 'Ração']);
+        HelpRequest::query()->whereNotNull('closed_at')->update(['created_at' => now()->subMonth()]);
+
+        $this->actingAs($admin, 'api')->getJson('/api/admin/overview')->assertOk()->assertJsonPath('result', [
+            'pending' => ['open_reports' => 1, 'reviewing_reports' => 1, 'organizations' => 1, 'temporary_homes' => 0],
+            'totals' => [
+                'users' => ['total' => 2, 'recent' => 1],
+                'pets' => ['total' => 1, 'recent' => 1],
+                'help_requests' => ['total' => 2, 'recent' => 1],
+            ],
+            'open_help_requests' => 1,
+        ]);
+    }
+
+    public function test_team_finds_accounts(): void
+    {
+        $admin = $this->user(UserRole::ADMIN);
+        $owner = User::factory()->create(['role' => UserRole::ONG, 'name' => 'Marina Alves', 'email' => 'contato@patas.test']);
+        $organization = $owner->organization()->create(self::ORGANIZATION + ['slug' => 'patas']);
+        $home = $owner->temporaryHome()->create(self::HOME);
+        $this->pet('luna', ['user_id' => $owner->id, 'organization_id' => $organization->id, 'temporary_home_id' => $home->id]);
+        $this->pet('bidu', ['organization_id' => $organization->id]);
+        $this->pet('mel', ['temporary_home_id' => $home->id]);
+        $this->pet('rex', ['user_id' => $owner->id]);
+        $restricted = User::factory()->unverified()->create(['name' => 'Caio Melo', 'email' => 'caio@exemplo.test']);
+        $restricted->forceFill(['restricted_at' => now(), 'google_sub' => 'google-caio'])->save();
+        $this->actingAs($admin, 'api');
+
+        $find = fn (string $query) => $this->getJson("/api/admin/users?{$query}")->assertOk();
+
+        $find('search=MARINA')->assertJsonPath('result.meta.total', 1)->assertJsonPath('result.data.0.pets_count', 4);
+        $find('search=PATAS.test')->assertJsonPath('result.data.0.id', $owner->id);
+        $find('role=ONG')->assertJsonPath('result.meta.total', 1);
+        $find('search=marina&role=USER')->assertJsonPath('result.meta.total', 0);
+        $response = $find('restricted=1')->assertJsonPath('result.meta.total', 1);
+        $this->assertSame([
+            'id' => $restricted->id, 'name' => 'Caio Melo', 'email' => 'caio@exemplo.test', 'email_verified' => false,
+            'role' => 'USER', 'city' => $restricted->city, 'state' => $restricted->state, 'restricted' => true,
+            'pets_count' => 0, 'created_at' => $restricted->created_at->toJSON(),
+        ], $response->json('result.data.0'));
+
+        $this->getJson('/api/admin/users?role=INVALIDO')->assertStatus(422);
+
+        User::factory()->count(20)->create();
+        $find('')->assertJsonPath('result.meta.total', 23)->assertJsonCount(20, 'result.data');
+        $find('page=2')->assertJsonCount(3, 'result.data')->assertJsonPath('result.data.2.id', $admin->id);
+    }
+
+    public function test_admin_accounts_cannot_be_restricted(): void
+    {
+        $admin = $this->user(UserRole::ADMIN);
+        $other = $this->user(UserRole::ADMIN);
+        $this->actingAs($admin, 'api');
+
+        foreach ([$admin, $other] as $target) {
+            $this->patchJson("/api/admin/users/{$target->id}/restriction", ['restricted' => true])
+                ->assertStatus(422)
+                ->assertJsonPath('detail', 'Contas de administrador não podem ser suspensas.');
+            $this->assertNull($target->refresh()->restricted_at);
+        }
+
+        // Promoted after being restricted.
+        $other->forceFill(['restricted_at' => now()])->save();
+        $this->patchJson("/api/admin/users/{$other->id}/restriction", ['restricted' => false])->assertOk();
+        $this->assertNull($other->refresh()->restricted_at);
+    }
+
+    private function pet(string $slug, array $owner): Pet
+    {
+        return Pet::create($owner + [
+            'name' => $slug, 'slug' => $slug, 'species' => 'cat', 'gender' => 'female', 'age' => '1',
+            'size' => 'small', 'story' => 's', 'city' => 'Curitiba', 'state' => 'PR',
+        ]);
     }
 
     private function user(UserRole $role): User

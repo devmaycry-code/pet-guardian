@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import type { Page } from '../api/collection';
+import { AccountRestriction } from '../components/ui/account-restriction';
 import { EmptyState } from '../components/ui/empty-state';
 import { FormError } from '../components/ui/form-field';
+import { Pager } from '../components/ui/pager';
 import { PageHeader } from '../components/layout/page-header';
 import { commentsService } from '../services/comments-service';
+import { useAddressFilters } from '../hooks/use-address-filters';
 import { useAdminList } from '../hooks/use-admin-list';
 import {
   adminService,
@@ -39,42 +41,14 @@ const targetLabels: Record<string, string> = {
   conversation: 'Conversa com',
 };
 
-function Pager({
-  page,
-  onChange,
-}: {
-  page: Page<unknown>;
-  onChange: (page: number) => void;
-}) {
-  const { current_page: current, last_page: last } = page.meta;
-
-  return last > 1 ? (
-    <div className="mt-6 flex items-center gap-3 text-sm text-muted">
-      <button
-        className={secondaryButton}
-        disabled={current <= 1}
-        onClick={() => onChange(current - 1)}
-        type="button"
-      >
-        Anterior
-      </button>
-      Página {current} de {last}
-      <button
-        className={secondaryButton}
-        disabled={current >= last}
-        onClick={() => onChange(current + 1)}
-        type="button"
-      >
-        Próxima
-      </button>
-    </div>
-  ) : null;
-}
-
 export function ResponsiblesPanel() {
-  const [type, setType] = useState<ResponsibleType>('organization');
-  const [verified, setVerified] = useState(false);
-  const [pageNumber, setPageNumber] = useState(1);
+  const filters = useAddressFilters();
+  const pageNumber = filters.page;
+  const type: ResponsibleType =
+    filters.get('type') === 'temporary_home'
+      ? 'temporary_home'
+      : 'organization';
+  const verified = filters.get('verified') === '1';
   const { loading, page, actionError, busy, run } = useAdminList(
     useCallback(
       () => adminService.responsibles(type, verified, pageNumber),
@@ -94,7 +68,7 @@ export function ResponsiblesPanel() {
 
     void run(async () => {
       await adminService.setVerified(target, !target.verified);
-      setPageNumber(1);
+      filters.set('page', 1);
     });
   };
 
@@ -106,8 +80,7 @@ export function ResponsiblesPanel() {
           className="field"
           value={type}
           onChange={(event) => {
-            setType(event.target.value as ResponsibleType);
-            setPageNumber(1);
+            filters.set('type', event.target.value);
           }}
         >
           {Object.entries(responsibleLabels).map(([value, label]) => (
@@ -119,14 +92,13 @@ export function ResponsiblesPanel() {
         <select
           aria-label="Situação"
           className="field"
-          value={verified ? 'verified' : 'pending'}
+          value={verified ? '1' : ''}
           onChange={(event) => {
-            setVerified(event.target.value === 'verified');
-            setPageNumber(1);
+            filters.set('verified', event.target.value);
           }}
         >
-          <option value="pending">Aguardando verificação</option>
-          <option value="verified">Verificados</option>
+          <option value="">Aguardando verificação</option>
+          <option value="1">Verificados</option>
         </select>
       </div>
       <FormError message={actionError} />
@@ -178,7 +150,10 @@ export function ResponsiblesPanel() {
               </article>
             ))}
           </div>
-          <Pager page={page} onChange={setPageNumber} />
+          <Pager
+            page={page}
+            onChange={(number) => filters.set('page', number)}
+          />
         </>
       )}
     </section>
@@ -254,36 +229,6 @@ function ReportedConversation({
   );
 }
 
-function AuthorRestriction({
-  author,
-  busy,
-  onRestrict,
-}: {
-  author: NonNullable<AdminReport['author']>;
-  busy: boolean;
-  onRestrict: (userId: number, restricted: boolean) => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <button
-        className={secondaryButton}
-        disabled={busy}
-        onClick={() => onRestrict(author.id, !author.restricted)}
-        type="button"
-      >
-        {author.restricted
-          ? 'Permitir de novo'
-          : 'Impedir de comentar e conversar'}
-      </button>
-      {author.restricted ? (
-        <span className="font-semibold text-danger">
-          Conta impedida de comentar e conversar
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 function ReportCard({
   report,
   busy,
@@ -295,7 +240,7 @@ function ReportCard({
   report: AdminReport;
   busy: boolean;
   onHide: (hidden: boolean) => void;
-  onRestrict: (userId: number, restricted: boolean) => void;
+  onRestrict: (restricted: boolean) => void;
   onDeleteComment: () => void;
   onReview: (status: Exclude<ReviewStatus, 'OPEN'>, note: string) => void;
 }) {
@@ -329,10 +274,10 @@ function ReportCard({
         <ReportedConversation messages={report.conversation} />
       ) : null}
       {report.author ? (
-        <AuthorRestriction
-          author={report.author}
+        <AccountRestriction
           busy={busy}
-          onRestrict={onRestrict}
+          restricted={report.author.restricted}
+          onChange={onRestrict}
         />
       ) : null}
       {report.target_slug ? (
@@ -400,8 +345,12 @@ function ReportCard({
 }
 
 export function ReportsPanel() {
-  const [status, setStatus] = useState<ReviewStatus>('OPEN');
-  const [pageNumber, setPageNumber] = useState(1);
+  const filters = useAddressFilters();
+  const pageNumber = filters.page;
+  const requested = filters.get('status');
+  const status = Object.hasOwn(statusLabels, requested)
+    ? (requested as ReviewStatus)
+    : 'OPEN';
   const { loading, page, actionError, busy, run } = useAdminList(
     useCallback(
       () => adminService.reports(status, pageNumber),
@@ -416,8 +365,7 @@ export function ReportsPanel() {
         className="field"
         value={status}
         onChange={(event) => {
-          setStatus(event.target.value as ReviewStatus);
-          setPageNumber(1);
+          filters.set('status', event.target.value);
         }}
       >
         {Object.entries(statusLabels).map(([value, label]) => (
@@ -447,10 +395,13 @@ export function ReportsPanel() {
                 key={report.id}
                 busy={busy}
                 report={report}
-                onRestrict={(userId, restricted) => {
-                  void run(() =>
-                    adminService.setRestricted(userId, restricted),
-                  );
+                onRestrict={(restricted) => {
+                  const { author } = report;
+                  if (author) {
+                    void run(() =>
+                      adminService.setRestricted(author.id, restricted),
+                    );
+                  }
                 }}
                 onDeleteComment={() => {
                   void run(() =>
@@ -469,13 +420,16 @@ export function ReportsPanel() {
                       nextStatus,
                       note,
                     );
-                    setPageNumber(1);
+                    filters.set('page', 1);
                   });
                 }}
               />
             ))}
           </div>
-          <Pager page={page} onChange={setPageNumber} />
+          <Pager
+            page={page}
+            onChange={(number) => filters.set('page', number)}
+          />
         </>
       )}
     </section>
@@ -486,12 +440,14 @@ export function AdminPage() {
   return (
     <div className="page max-w-4xl">
       <PageHeader
-        description="Verifique quem cuida dos pets e decida sobre as denúncias."
+        description="Veja o que espera a equipe, encontre contas e decida sobre as denúncias."
         title="Análise da equipe"
       />
-      <nav aria-label="Análise" className="mb-6 flex gap-2">
+      <nav aria-label="Análise" className="mb-6 flex flex-wrap gap-2">
         {[
-          ['/admin', 'Responsáveis'],
+          ['/admin', 'Início'],
+          ['/admin/users', 'Usuários'],
+          ['/admin/responsibles', 'Responsáveis'],
           ['/admin/reports', 'Denúncias'],
         ].map(([to, label]) => (
           <NavLink

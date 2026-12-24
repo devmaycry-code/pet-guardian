@@ -176,6 +176,16 @@ paths:
       summary: Stop push notifications on a browser of the current user
       security:
         - bearerAuth: []
+  /api/admin/overview:
+    get:
+      summary: Count what waits for the team and the totals of the site (admin)
+      security:
+        - bearerAuth: []
+  /api/admin/users:
+    get:
+      summary: Find accounts by name or e-mail, role and restriction, newest first, paginated (admin)
+      security:
+        - bearerAuth: []
   /api/admin/users/{user}/restriction:
     patch:
       summary: Stop or restore the comments, help offers and messages of an account (admin)

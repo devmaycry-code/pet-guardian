@@ -11,7 +11,7 @@ class EnsureNotRestricted
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user('api')?->restricted_at !== null, 403, 'A equipe suspendeu seus comentários e conversas por causa de uma denúncia.');
+        abort_if($request->user('api')?->restricted_at !== null, 403, 'A equipe suspendeu seus comentários e conversas.');
 
         return $next($request);
     }

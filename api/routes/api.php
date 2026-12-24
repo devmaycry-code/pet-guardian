@@ -85,6 +85,8 @@ Route::middleware(EnsurePaymentsEnabled::class)->group(function (): void {
 });
 
 Route::prefix('admin')->middleware(['auth:api', 'can:admin'])->group(function (): void {
+    Route::get('overview', [AdminController::class, 'overview']);
+    Route::get('users', [AdminController::class, 'users']);
     Route::get('organizations', [AdminController::class, 'organizations']);
     Route::patch('organizations/{organization}/verification', [AdminController::class, 'verifyOrganization']);
     Route::get('temporary-homes', [AdminController::class, 'temporaryHomes']);

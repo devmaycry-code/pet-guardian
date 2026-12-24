@@ -161,7 +161,7 @@ class ConversationApiTest extends TestCase
         $this->send($this->tutor, 'Oi')->assertForbidden()->assertJsonPath('detail', 'Confirme seu e-mail para continuar.');
 
         $this->helper->forceFill(['restricted_at' => now()])->save();
-        $this->send($this->helper, 'Oi')->assertForbidden()->assertJsonPath('detail', 'A equipe suspendeu seus comentários e conversas por causa de uma denúncia.');
+        $this->send($this->helper, 'Oi')->assertForbidden()->assertJsonPath('detail', 'A equipe suspendeu seus comentários e conversas.');
         $this->postJson('/api/pets/luna/help/offers', ['message' => 'x'])->assertForbidden();
         $this->getJson("$this->url/messages")->assertOk();
 

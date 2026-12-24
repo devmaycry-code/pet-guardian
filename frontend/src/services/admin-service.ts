@@ -51,12 +51,62 @@ export interface AdminReport {
   created_at: string;
 }
 
+export type AdminUserRole =
+  'USER' | 'ONG' | 'TEMPORARY_HOME' | 'VETERINARIAN' | 'ADMIN';
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  email_verified: boolean;
+  role: AdminUserRole;
+  city: string | null;
+  state: string | null;
+  restricted: boolean;
+  pets_count: number;
+  created_at: string;
+}
+
+type Total = { total: number; recent: number };
+
+export interface AdminOverview {
+  pending: {
+    open_reports: number;
+    reviewing_reports: number;
+    organizations: number;
+    temporary_homes: number;
+  };
+  /** `recent`: created in the last 7 days. */
+  totals: { users: Total; pets: Total; help_requests: Total };
+  open_help_requests: number;
+}
+
 const paths: Record<ResponsibleType, string> = {
   organization: '/admin/organizations',
   temporary_home: '/admin/temporary-homes',
 };
 
 export const adminService = {
+  async overview() {
+    const response = await http.get<{ result: AdminOverview }>('/admin/overview');
+    return response.data.result;
+  },
+
+  async users(
+    filters: { search: string; role: string; restricted: boolean },
+    page: number,
+  ) {
+    const response = await http.get<{ result: Page<AdminUser> }>('/admin/users', {
+      params: {
+        search: filters.search || undefined,
+        role: filters.role || undefined,
+        restricted: filters.restricted ? 1 : undefined,
+        page,
+      },
+    });
+    return response.data.result;
+  },
+
   async responsibles(type: ResponsibleType, verified: boolean, page: number) {
     const response = await http.get<{ result: Page<Responsible> }>(paths[type], {
       params: { verified: verified ? 1 : 0, page },

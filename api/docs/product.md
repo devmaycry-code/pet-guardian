@@ -12,4 +12,6 @@ As novidades aceitam comentarios, sem links. Quem cuida do pet modera a propria 
 
 Uma oferta de ajuda abre uma conversa privada entre quem ofereceu e quem cuida do pet, sem mostrar o e-mail de ninguem. Os dois podem bloquear e denunciar. A equipe nao le conversas: recebe so a copia das ultimas 50 mensagens da que foi denunciada.
 
+A equipe comeca pelo que esta pendente, ve os totais do site e encontra qualquer conta por nome ou e-mail. Contra uma conta, so pode impedir comentarios, ofertas de ajuda e mensagens.
+
 Mensagens, ofertas de ajuda e comentarios nos proprios pets tambem podem aparecer no aparelho com o site fechado, se a pessoa ligar. O aviso diz quem escreveu e nunca mostra o texto. Sair da conta ou trocar a senha encerra os avisos daquela sessao.

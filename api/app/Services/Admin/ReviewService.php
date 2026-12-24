@@ -3,6 +3,8 @@
 namespace App\Services\Admin;
 
 use App\Enums\ReportStatus;
+use App\Enums\UserRole;
+use App\Models\HelpRequest;
 use App\Models\Organization;
 use App\Models\Pet;
 use App\Models\Report;
@@ -15,6 +17,55 @@ use Illuminate\Support\Collection;
 class ReviewService
 {
     private const PER_PAGE = 20;
+
+    /** What waits for the team, and how much there is in the site. */
+    public function overview(): array
+    {
+        $totals = fn (string $model): array => [
+            'total' => $model::query()->count(),
+            'recent' => $model::query()->where('created_at', '>=', now()->subDays(7))->count(),
+        ];
+
+        return [
+            'pending' => [
+                'open_reports' => Report::query()->where('status', ReportStatus::OPEN)->count(),
+                'reviewing_reports' => Report::query()->where('status', ReportStatus::REVIEWING)->count(),
+                'organizations' => Organization::query()->where('verified', false)->count(),
+                'temporary_homes' => TemporaryHome::query()->where('verified', false)->count(),
+            ],
+            'totals' => [
+                'users' => $totals(User::class),
+                'pets' => $totals(Pet::class),
+                'help_requests' => $totals(HelpRequest::class),
+            ],
+            'open_help_requests' => HelpRequest::query()->whereNull('closed_at')->count(),
+        ];
+    }
+
+    /**
+     * @param  array{search?: string|null, role?: string|null, restricted?: mixed}  $filters
+     */
+    public function users(array $filters): LengthAwarePaginator
+    {
+        // Every pet the account takes care of: its own, of its organization and of its temporary home.
+        $pets = Pet::query()->selectRaw('count(*)')->where(fn ($query) => $query
+            ->whereColumn('pets.user_id', 'users.id')
+            ->orWhereIn('organization_id', Organization::query()->select('id')->whereColumn('organizations.user_id', 'users.id'))
+            ->orWhereIn('temporary_home_id', TemporaryHome::query()->select('id')->whereColumn('temporary_homes.user_id', 'users.id')));
+
+        return User::query()
+            ->select('users.*')
+            ->selectSub($pets, 'pets_count')
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->whereAny(
+                ['name', 'email'],
+                $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like',
+                "%{$search}%"
+            ))
+            ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
+            ->when($filters['restricted'] ?? false, fn ($query) => $query->whereNotNull('restricted_at'))
+            ->latest('id')
+            ->paginate(self::PER_PAGE);
+    }
 
     /**
      * @param  class-string<Organization|TemporaryHome>  $model
@@ -46,6 +97,8 @@ class ReviewService
 
     public function setRestricted(User $user, bool $restricted): void
     {
+        abort_if($restricted && $user->role === UserRole::ADMIN, 422, 'Contas de administrador não podem ser suspensas.');
+
         $user->forceFill(['restricted_at' => $restricted ? now() : null])->save();
     }
 

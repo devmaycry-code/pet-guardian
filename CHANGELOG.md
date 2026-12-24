@@ -16,6 +16,8 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Pagina inicial da equipe em `/admin`, com pendencias e totais do site. A verificacao de responsaveis passou para `/admin/responsibles`.
+- Busca de contas para a equipe (`/admin/users`), que pode impedir ou liberar comentarios e conversas sem depender de uma denuncia. Contas de administrador nao podem ser impedidas.
 - Aviso no aparelho com o site fechado (web push) para mensagens, ofertas de ajuda e comentarios nos proprios pets. Diz quem escreveu, nunca o texto, e cada pessoa liga em Minha conta ou na conversa. Precisa de chaves proprias (`VAPID_*`).
 - O site pode ser adicionado a tela de inicio do celular.
 - Conversa privada entre quem oferece ajuda e quem cuida do pet (`/messages`), com bloqueio e denuncia. A equipe so ve a copia da conversa denunciada.
