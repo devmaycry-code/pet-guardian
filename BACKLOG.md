@@ -19,7 +19,6 @@ O PetGuardian nao trabalha com dinheiro; as vaquinhas ficam em sites externos. O
 
 ## Rede social
 
-- Recuperar a senha e trocar o e-mail da conta.
 - Comentarios nas novidades, com denuncia e moderacao.
 
 ## Prioridade 1

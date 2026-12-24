@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\EmailConfirmationController;
 use App\Http\Controllers\Api\HelpController;
 use App\Http\Controllers\Api\NeedController;
 use App\Http\Controllers\Api\OrganizationController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PetController;
 use App\Http\Controllers\Api\PetFollowController;
 use App\Http\Controllers\Api\ReportController;
@@ -24,15 +25,25 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:auth');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth');
+    Route::get('google', [AuthController::class, 'googleOptions'])->middleware('throttle:60,1');
+    Route::post('google', [AuthController::class, 'google'])->middleware('throttle:auth');
     Route::post('refresh', [AuthController::class, 'refresh'])->middleware('throttle:auth');
 
-    // Works without a login: the link may be opened on another device.
+    Route::post('password/forgot', [PasswordController::class, 'forgot'])->middleware(['throttle:auth', 'throttle:forgot-password']);
+    Route::post('password/reset', [PasswordController::class, 'reset'])->middleware('throttle:auth');
+
+    // These work without a login: the link may be opened on another device.
     Route::post('email/verify/{id}/{hash}', [EmailConfirmationController::class, 'verify'])
         ->middleware('throttle:auth')
         ->name('email.verify');
+    Route::post('email/change/{id}/{hash}', [EmailConfirmationController::class, 'change'])
+        ->middleware('throttle:auth')
+        ->name('email.change');
 
     Route::middleware('auth:api')->group(function (): void {
         Route::post('email/resend', [EmailConfirmationController::class, 'resend'])->middleware('throttle:confirm-email');
+        Route::post('email/change', [EmailConfirmationController::class, 'requestChange'])->middleware('throttle:account');
+        Route::patch('password', [PasswordController::class, 'update'])->middleware('throttle:account');
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
     });

@@ -9,6 +9,7 @@ return [
         'numeric' => 'O campo :attribute deve estar entre :min e :max.',
         'string' => 'O campo :attribute deve ter entre :min e :max caracteres.',
     ],
+    'current_password' => 'A senha atual não confere.',
     'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
     'confirmed' => 'A confirmação do campo :attribute não confere.',
     'date' => 'O campo :attribute deve ser uma data válida.',
@@ -58,12 +59,15 @@ return [
     'url' => 'O campo :attribute deve ser um endereço válido.',
 
     'custom' => [
+        'email' => ['unique' => 'Este e-mail já tem uma conta.', 'not_in' => 'Este já é o e-mail da sua conta.'],
+        'password' => ['different' => 'Escolha uma senha diferente da atual.'],
         'cnpj' => ['regex' => 'O CNPJ deve ter 14 números, sem pontos nem traços.'],
         'species_name' => ['required_if' => 'Escreva qual é o animal.', 'required' => 'Escreva qual é o animal.'],
         'avatar_file' => ['max' => 'A foto deve ter no máximo 5 MB.'],
     ],
 
     'attributes' => [
+        'current_password' => 'senha atual',
         'donation_url' => 'link da vaquinha',
         'age' => 'idade',
         'amount' => 'valor',
@@ -112,6 +116,7 @@ return [
         'target_type' => 'tipo de alvo',
         'temporary_home_id' => 'lar temporário',
         'title' => 'título',
+        'token' => 'link',
         'type' => 'tipo',
         'urgency_level' => 'urgência',
         'verified' => 'verificação',

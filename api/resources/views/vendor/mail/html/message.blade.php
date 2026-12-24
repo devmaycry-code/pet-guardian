@@ -35,7 +35,7 @@
 <x-slot:footer>
 <x-mail::footer>
 **{{ config('app.name') }}**<br>
-Cuidado de perto e contas abertas para animais resgatados.
+Uma rede de cuidado para todos os animais.
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

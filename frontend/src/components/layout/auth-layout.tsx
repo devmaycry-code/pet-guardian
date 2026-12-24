@@ -4,7 +4,7 @@ import { Icon, type IconName } from '../ui/icons';
 const reasons: { icon: IconName; text: string }[] = [
   { icon: 'bookmark', text: 'Siga pets e receba as novidades deles' },
   { icon: 'heart', text: 'Ajude com ração, transporte ou lar temporário' },
-  { icon: 'receipt', text: 'Confira as despesas publicadas' },
+  { icon: 'paw', text: 'Conte a história do seu pet' },
 ];
 
 export function AuthLayout({

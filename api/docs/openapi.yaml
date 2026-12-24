@@ -6,6 +6,26 @@ paths:
   /api/auth/login:
     post:
       summary: Login with JWT
+  /api/auth/google:
+    get:
+      summary: Get the web client ID and a single-use nonce, or null when disabled
+    post:
+      summary: Sign in with Google, optionally linking an existing verified account with its password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential]
+              properties:
+                credential: { type: string, maxLength: 10000 }
+                role: { type: string, enum: [USER, ONG, TEMPORARY_HOME], default: USER }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: PetGuardian session and user }
+        '422': { description: Invalid credential or password required for linking }
+        '503': { description: Google sign-in unavailable }
   /api/auth/register:
     post:
       summary: Register as USER, ONG or TEMPORARY_HOME
@@ -15,6 +35,25 @@ paths:
   /api/auth/email/resend:
     post:
       summary: Send the confirmation link again, once a minute and 5 times an hour
+      security:
+        - bearerAuth: []
+  /api/auth/email/change:
+    post:
+      summary: Ask to change the e-mail with the current password; the link goes to the new address
+      security:
+        - bearerAuth: []
+  /api/auth/email/change/{id}/{hash}:
+    post:
+      summary: Change the e-mail with the signed values of the e-mail link; no token required
+  /api/auth/password/forgot:
+    post:
+      summary: Send a password link; the answer is the same whether or not the account exists
+  /api/auth/password/reset:
+    post:
+      summary: Set a new password with the single-use link and end every session
+  /api/auth/password:
+    patch:
+      summary: Change the password with the current one, end the other sessions and return a new token
       security:
         - bearerAuth: []
   /api/auth/me:

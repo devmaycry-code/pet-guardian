@@ -32,9 +32,20 @@ export function VerifyEmailPage() {
         >
           {enter}
         </EmptyState>
+      ) : outcome === 'changed' ? (
+        <EmptyState
+          description="A partir de agora, entre com o novo endereço. Os avisos também chegam nele."
+          title="E-mail alterado"
+        >
+          {enter}
+        </EmptyState>
       ) : outcome === 'invalid' ? (
         <EmptyState
-          description="Entre na sua conta e toque em Reenviar, no topo da página, para receber outro."
+          description={
+            params.has('address')
+              ? 'Peça a troca de novo em Minha conta.'
+              : 'Entre na sua conta e toque em Reenviar, no topo da página, para receber outro.'
+          }
           title="Este link venceu ou não é válido"
         >
           {enter}

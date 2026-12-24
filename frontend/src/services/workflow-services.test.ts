@@ -11,7 +11,7 @@ import { reportsService } from './reports-service';
 import { sponsorshipService } from './sponsorship-service';
 
 const httpMock = vi.hoisted(() => ({
-  http: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+  http: { get: vi.fn(), post: vi.fn(), delete: vi.fn(), patch: vi.fn() },
   publicHttp: { get: vi.fn(), post: vi.fn() },
 }));
 
@@ -236,5 +236,43 @@ describe('payments switch in the services', () => {
 
     httpMock.publicHttp.post.mockReturnValueOnce(Promise.reject(new Error('offline')));
     await expect(authService.confirmEmail(link)).rejects.toThrow('offline');
+  });
+
+  it('sends the signed values of an e-mail change in the order the API checks', async () => {
+    httpMock.publicHttp.post.mockReturnValueOnce(response(null));
+
+    await expect(
+      authService.confirmEmail(new URLSearchParams('id=7&hash=abc&address=6162&expires=99&signature=xyz')),
+    ).resolves.toBe('changed');
+
+    const [url, , options] = httpMock.publicHttp.post.mock.calls[0] as [string, unknown, { params: object }];
+    expect(url).toBe('/auth/email/change/7/abc');
+    expect(Object.entries(options.params)).toEqual([
+      ['address', '6162'],
+      ['expires', '99'],
+      ['signature', 'xyz'],
+    ]);
+  });
+
+  it('ends the local session after a password reset and swaps the token after a change', async () => {
+    useAuthStore.getState().setTokens({ accessToken: 'old' });
+    const refused = Object.assign(new Error('refused'), { response: { status: 403 } });
+    const data = { email: 'a@b.co', token: 'x', password: 'nova-senha' };
+
+    httpMock.publicHttp.post.mockReturnValueOnce(Promise.reject(refused));
+    await expect(authService.resetPassword(data)).resolves.toBe('invalid');
+    expect(useAuthStore.getState().accessToken).toBe('old');
+
+    httpMock.publicHttp.post.mockReturnValueOnce(response(null));
+    await expect(authService.resetPassword(data)).resolves.toBe('done');
+    expect(useAuthStore.getState().accessToken).toBeNull();
+
+    httpMock.http.patch.mockReturnValueOnce(response({ access_token: 'new', user: apiUser }));
+    await authService.changePassword({ password: 'nova-senha', currentPassword: 'password' });
+    expect(httpMock.http.patch).toHaveBeenCalledWith('/auth/password', {
+      password: 'nova-senha',
+      current_password: 'password',
+    });
+    expect(useAuthStore.getState().accessToken).toBe('new');
   });
 });

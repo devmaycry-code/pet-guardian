@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 class PromoteAdminCommand extends Command
 {
@@ -14,7 +15,7 @@ class PromoteAdminCommand extends Command
 
     public function handle(): int
     {
-        $user = User::query()->where('email', $this->argument('email'))->first();
+        $user = User::query()->where('email', Str::lower($this->argument('email')))->first();
 
         if (! $user) {
             $this->error('User not found.');

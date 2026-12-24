@@ -24,8 +24,18 @@ Erro RFC7807:
 
 Auth: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`.
 
+- `GET /api/auth/google` fornece `client_id` e `nonce` válido por 30 minutos para o Google Identity Services. Sem configuração, `result` é nulo.
+- `POST /api/auth/google` recebe `credential` e, opcionalmente, `role` para um cadastro novo. Retorna a mesma sessão do login por senha. Se o e-mail confirmado já existir, o erro 422 com `errors.password` pede repetir a solicitação com a senha local para vincular a conta. O primeiro sucesso consome o nonce.
+
 - `POST /api/auth/email/verify/{id}/{hash}?expires=&signature=`: confirma o e-mail com os valores do link enviado, valido por 24 horas. Nao exige login. Link vencido ou alterado responde 403.
 - `POST /api/auth/email/resend`: envia outro link, no maximo 1 por minuto e 5 por hora.
+- `POST /api/auth/email/change` (`email`, `current_password`): envia um link ao novo endereco. O e-mail so muda em `POST /api/auth/email/change/{id}/{hash}?address=&expires=&signature=`, sem login, em ate 24 horas. O link deixa de valer se a senha ou o e-mail mudar antes. O endereco antigo, se confirmado, recebe um aviso.
+- `POST /api/auth/password/forgot` (`email`): responde sempre igual, exista ou nao a conta. No maximo 1 por minuto e 5 por hora para cada endereco.
+- `POST /api/auth/password/reset` (`email`, `token`, `password`): link de uso unico, valido por 60 minutos; vencido ou usado responde 403. Encerra todas as sessoes e confirma o e-mail.
+- `PATCH /api/auth/password` (`current_password`, `password`): encerra as outras sessoes e devolve um token novo.
+- Senha atual errada responde 422. As trocas com senha atual aceitam 5 tentativas por minuto e 20 por hora.
+- O token traz `session`, comparado com `users.session_version`; sessao encerrada responde 401, inclusive em `refresh`.
+- E-mails sao guardados e comparados em minusculas.
 - O usuario traz `email_verified`. Sem e-mail confirmado, criar ou editar pet, criar perfil de ONG ou lar, publicar novidade, pedir ou oferecer ajuda e denunciar respondem 403 ("Confirme seu e-mail para continuar.").
 
 Runtime: `GET /api/runtime`.

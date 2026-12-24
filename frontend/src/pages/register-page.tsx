@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/layout/auth-layout';
 import { FormError, FormField } from '../components/ui/form-field';
+import { GoogleSignIn } from '../components/ui/google-sign-in';
 import { authService, type RegistrationRole } from '../services/auth-service';
 import { apiErrorMessage } from '../api/http';
 import { pathAfterLogin } from '../utils/access';
@@ -41,35 +42,36 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Criar conta">
+      <fieldset className="mb-5" disabled={submitting}>
+        <legend className="mb-1.5 font-semibold">
+          Como você quer participar?
+        </legend>
+        <div className="grid gap-2">
+          {accountTypes.map(([value, label]) => (
+            <label
+              key={value}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#8fa497] px-3.5 py-2 has-checked:border-care has-checked:bg-care-soft"
+            >
+              <input
+                checked={role === value}
+                className="size-4 accent-care"
+                name="role"
+                type="radio"
+                value={value}
+                onChange={() => setRole(value)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <GoogleSignIn role={role} busy={submitting} setBusy={setSubmitting} />
       <form
         className="space-y-5"
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
       >
-        <fieldset>
-          <legend className="mb-1.5 font-semibold">
-            Como você quer participar?
-          </legend>
-          <div className="grid gap-2">
-            {accountTypes.map(([value, label]) => (
-              <label
-                key={value}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#8fa497] px-3.5 py-2 has-checked:border-care has-checked:bg-care-soft"
-              >
-                <input
-                  checked={role === value}
-                  className="size-4 accent-care"
-                  name="role"
-                  type="radio"
-                  value={value}
-                  onChange={() => setRole(value)}
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <FormField
           label={role === 'USER' ? 'Seu nome' : 'Nome da pessoa responsável'}
         >

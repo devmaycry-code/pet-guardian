@@ -210,10 +210,10 @@ li {
     text-decoration: none;
 }
 
+/* A single fill: Gmail's dark mode recolors borders and backgrounds differently. */
 .button-primary {
     background-color: #c1480f;
-    border: 1px solid #c1480f;
-    border-width: 12px 24px;
+    padding: 12px 24px;
 }
 
 /* Panel: the pet's letter on ruled paper. */

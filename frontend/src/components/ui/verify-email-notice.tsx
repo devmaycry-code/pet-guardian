@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiErrorMessage } from '../../api/http';
 import { useAuthStore } from '../../context/auth-store';
 import { authService } from '../../services/auth-service';
@@ -48,7 +49,10 @@ export function VerifyEmailBanner() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
         <p className="min-w-0 flex-1 basis-80 break-words">
           <strong>Confirme seu e-mail</strong> para publicar e ajudar. Enviamos
-          um link para {user.email}.
+          um link para {user.email}.{' '}
+          <Link className="font-semibold underline" to="/account">
+            E-mail errado? Corrigir
+          </Link>
         </p>
         <div className="flex gap-5">
           <button

@@ -24,7 +24,7 @@ Frontend:
 - Timeline, necessidades, cartinhas, vacinas e transparencia por pet.
 - Fluxo de seguir pets.
 - Feed pessoal de pets seguidos.
-- Login demo com autenticacao real no backend.
+- Login por e-mail e senha ou pelo Google.
 - Dashboard com persistencia local e tentativa de sincronizacao com a API.
 - Paginas publicas de transparencia e denuncias.
 - Apoio recorrente por pet ou ONG com painel de controle, Stripe Checkout e historico.
@@ -70,6 +70,14 @@ O Vite abre a aplicacao em uma porta local como:
 ```text
 http://localhost:5173
 ```
+
+## Login com Google
+
+Defina `GOOGLE_CLIENT_ID` em `api/.env` com o ID de um cliente OAuth do tipo Aplicativo da Web. No Google Cloud, inclua a origem exata do frontend em **Origens JavaScript autorizadas** (por exemplo, `http://localhost:5173`). Para uma instalação existente, rode `docker compose exec app php artisan migrate` na pasta `api`.
+
+O frontend recebe o ID público da API. Sem esse valor, o botão fica oculto. O fluxo usa Google Identity Services e dispensa segredo de cliente. Em produção, use um cliente próprio do PetGuardian para isolar os aplicativos e exibir a marca correta.
+
+Para vincular uma conta existente, confirme o e-mail e informe a senha do PetGuardian na primeira vez. Quem criou a conta pelo Google pode definir uma senha em **Esqueci minha senha**. A troca do e-mail local desvincula a conta Google.
 
 ## Rodando A API
 
@@ -150,6 +158,7 @@ docker compose exec app vendor/bin/pint --test
 - `Pawdrinho`: quem acompanha e ajuda os pets, sem ligacao com dinheiro.
 - `Vaquinha`: link externo publicado por quem cuida do pet; o PetGuardian nao recebe nem confere o valor.
 - `E-mail confirmado`: necessario para publicar, pedir ou oferecer ajuda e denunciar.
+- `Minha conta` (`/account`): troca de e-mail e de senha. Quem esqueceu a senha usa `/forgot-password`.
 - `ONG ou lar temporario`: responsavel por cadastrar pets, necessidades e atualizacoes.
 - `Transparencia` (desligada): registros publicos de uso de recursos, necessidades e sinais de verificacao.
 - `Denuncia`: canal para sinalizar suspeita de fraude, abuso ou informacao inconsistente.

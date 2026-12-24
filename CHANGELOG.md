@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 ### Security
+- Trocar ou redefinir a senha encerra as sessoes abertas em outros aparelhos.
+- E-mails na fila ficam criptografados, porque alguns levam links que dao acesso a conta.
 - Webhook do Stripe recusa eventos com mais de 5 minutos e aceita a troca do segredo de assinatura.
 - Doacao nao aceita mais identificador externo informado por quem a cria.
 - Cadastro publico aceita apenas os papeis USER, ONG e TEMPORARY_HOME.
@@ -13,6 +15,8 @@ All notable changes to this project are documented in this file.
 - Dependencias da API e do frontend atualizadas dentro das versoes principais atuais.
 
 ### Added
+- Recuperacao de senha por e-mail (`/forgot-password` e `/reset-password`).
+- Pagina `/account` (Minha conta) para trocar o e-mail e a senha. O e-mail so muda depois de confirmado no novo endereco.
 - Novidades podem levar a uma vaquinha externa em sites conhecidos, com aviso de que o PetGuardian nao recebe nem confere o dinheiro.
 - Quem cuida do pet e a equipe podem excluir novidades (`DELETE /api/timeline/{id}`).
 - Confirmacao de e-mail: sem ela, a conta entra, ve, segue e curte, mas nao publica nem contata. Contas ja existentes foram marcadas como confirmadas.
@@ -76,6 +80,9 @@ All notable changes to this project are documented in this file.
 - Backlog vivo foi centralizado em `BACKLOG.md` e os `done.md` passaram a apontar apenas para entregas concluidas.
 
 ### Fixed
+- Botao dos e-mails aparecia em dois tons no modo escuro do Gmail no celular.
+- Renovar a sessao respondia erro 500, e a pessoa era deslogada quando o token vencia. Buscas simultaneas, outra aba ou falta de conexao tambem nao derrubam mais a sessao.
+- O mesmo e-mail escrito com maiusculas criava outra conta e nao entrava na original.
 - Pet excluido ou tirado do ar nao reaparece mais pela copia guardada no navegador.
 - Excluir um pet respondia erro 500.
 - Porte dos pets de exemplo aparece certo (antes todos apareciam como medio).

@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
+    use LowercasesEmail;
+
     public function authorize(): bool
     {
         return true;
@@ -19,11 +21,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['sometimes', Rule::enum(UserRole::class)->only([
-                UserRole::USER,
-                UserRole::ONG,
-                UserRole::TEMPORARY_HOME,
-            ])],
+            'role' => ['sometimes', Rule::enum(UserRole::class)->only(UserRole::REGISTRATION_ROLES)],
             'city' => ['nullable', 'string', 'max:120'],
             'state' => ['nullable', 'string', 'size:2'],
         ];

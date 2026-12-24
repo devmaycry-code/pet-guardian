@@ -5,7 +5,9 @@ import {
   ReportsPanel,
   ResponsiblesPanel,
 } from '../pages/admin-page';
+import { AccountPage } from '../pages/account-page';
 import { DashboardPage } from '../pages/dashboard-page';
+import { ForgotPasswordPage } from '../pages/forgot-password-page';
 import { HomePage } from '../pages/home-page';
 import { LoginPage } from '../pages/login-page';
 import { NotFoundPage } from '../pages/not-found-page';
@@ -16,6 +18,7 @@ import { PetProfilePage } from '../pages/pet-profile-page';
 import { PetsPage } from '../pages/pets-page';
 import { SupportsPage } from '../pages/supports-page';
 import { RegisterPage } from '../pages/register-page';
+import { ResetPasswordPage } from '../pages/reset-password-page';
 import { ResponsiblePage } from '../pages/responsible-page';
 import { ReportsPage } from '../pages/reports-page';
 import { TransparencyPage } from '../pages/transparency-page';
@@ -31,6 +34,9 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
+      { path: 'account', element: <AccountPage /> },
       { path: 'responsible-profile', element: <ResponsiblePage /> },
       { path: 'pets', element: <PetsPage /> },
       { path: 'pets/:slug', element: <PetProfilePage /> },

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/layout/auth-layout';
 import { FormError, FormField } from '../components/ui/form-field';
+import { GoogleSignIn } from '../components/ui/google-sign-in';
+import { Notice } from '../components/ui/notice';
 import { authService } from '../services/auth-service';
 import { pathAfterLogin } from '../utils/access';
 
@@ -28,8 +30,20 @@ export function LoginPage() {
     }
   };
 
+  const passwordReset =
+    (location.state as { passwordReset?: unknown } | null)?.passwordReset ===
+    true;
+
   return (
     <AuthLayout title="Entrar">
+      {passwordReset ? (
+        <div className="mb-5">
+          <Notice tone="success">
+            Senha alterada. Entre com a nova senha.
+          </Notice>
+        </div>
+      ) : null}
+      <GoogleSignIn busy={loading} setBusy={setLoading} />
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -61,7 +75,12 @@ export function LoginPage() {
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
-      <p className="mt-6 text-muted">
+      <p className="mt-6">
+        <Link className="link" to="/forgot-password">
+          Esqueci minha senha
+        </Link>
+      </p>
+      <p className="mt-3 text-muted">
         Ainda não tem conta?{' '}
         <Link className="link" state={location.state as unknown} to="/register">
           Criar conta

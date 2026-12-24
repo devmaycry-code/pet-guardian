@@ -59,7 +59,8 @@ function Logo() {
       <span className="flex size-10 items-center justify-center rounded-xl bg-sun text-care-deep">
         <Icon className="size-7" name="paw" />
       </span>
-      PetGuardian
+      {/* Leaves room for the account link on the narrowest phones. */}
+      <span className="max-[359px]:hidden">PetGuardian</span>
     </span>
   );
 }
@@ -106,12 +107,22 @@ export function AppShell() {
           </nav>
           {currentUser ? (
             <div className="flex items-center gap-3">
-              <div className="hidden text-right text-sm leading-tight sm:block">
-                <p className="max-w-44 truncate font-semibold">
-                  {currentUser.name}
-                </p>
-                <p className="text-white/75">{roleLabels[currentUser.role]}</p>
-              </div>
+              <Link
+                aria-label={`Minha conta: ${currentUser.name}`}
+                className="flex min-h-11 min-w-11 items-center justify-center gap-3 rounded-xl hover:bg-white/12 sm:px-3"
+                title="Minha conta"
+                to="/account"
+              >
+                <span className="hidden text-right text-sm leading-tight sm:block">
+                  <span className="block max-w-44 truncate font-semibold">
+                    {currentUser.name}
+                  </span>
+                  <span className="block text-white/75">
+                    {roleLabels[currentUser.role]}
+                  </span>
+                </span>
+                <Icon className="size-6" name="user" />
+              </Link>
               <button
                 className="min-h-11 rounded-xl border border-white/40 px-4 font-semibold hover:bg-white/12"
                 onClick={() => {

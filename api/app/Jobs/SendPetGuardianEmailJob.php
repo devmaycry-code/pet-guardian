@@ -3,12 +3,14 @@
 namespace App\Jobs;
 
 use App\Models\User;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 
-class SendPetGuardianEmailJob implements ShouldQueue
+/** Encrypted because some messages carry links that open an account. */
+class SendPetGuardianEmailJob implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 
@@ -17,15 +19,16 @@ class SendPetGuardianEmailJob implements ShouldQueue
     /** @var list<int> */
     public array $backoff = [10, 60];
 
-    public function __construct(public readonly int $userId, public readonly Mailable $mailable) {}
+    public function __construct(public readonly int $userId, public readonly Mailable $mailable, public readonly ?string $address = null) {}
 
     /**
+     * Sends to the account's address unless another one is given.
      * Queues without propagating failures: unavailable e-mail must not break the user's action.
      */
-    public static function queueFor(User $user, Mailable $mailable): void
+    public static function queueFor(User $user, Mailable $mailable, ?string $address = null): void
     {
-        rescue(function () use ($user, $mailable): void {
-            self::dispatch($user->id, $mailable);
+        rescue(function () use ($user, $mailable, $address): void {
+            self::dispatch($user->id, $mailable, $address);
         });
     }
 
@@ -34,7 +37,7 @@ class SendPetGuardianEmailJob implements ShouldQueue
         $user = User::query()->find($this->userId);
 
         if ($user) {
-            Mail::to($user->email)->send($this->mailable);
+            Mail::to($this->address ?? $user->email)->send($this->mailable);
         }
     }
 }

@@ -11,6 +11,7 @@ PetGuardian e uma rede social de pets administrada por tutores, lares temporario
 - Reduzir desconfianca com sinais visuais de verificacao, historico, administradores identificados e denuncias.
 
 - Nao trabalhar com dinheiro: vaquinhas ficam em sites externos conhecidos, ligadas a uma novidade do pet. As telas de apoio e transparencia so aparecem se a API estiver com `PAYMENTS_ENABLED=true`.
+- Dar a cada pessoa o controle do proprio acesso: recuperar a senha por e-mail e trocar e-mail e senha em Minha conta.
 
 ## Objetivo do MVP frontend
 

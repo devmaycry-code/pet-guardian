@@ -175,6 +175,7 @@ describe('payments switch, fundraisers and e-mail confirmation', () => {
 
   it.each([
     ['confirmed', 'E-mail confirmado'],
+    ['changed', 'E-mail alterado'],
     ['invalid', 'Este link venceu ou não é válido'],
   ] as const)('tells when the link is %s', async (outcome, title) => {
     const confirm = vi
